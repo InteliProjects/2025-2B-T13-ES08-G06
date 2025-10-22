@@ -1,7 +1,7 @@
 <Table>
-  <tr>
     <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Centro Paula Souza" border="0"></td>
     <td>
+  <tr>
       <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0"></a>
     </td>
   </tr>
@@ -55,7 +55,60 @@ _(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando s
 - **Volumes operacionais:**  
   _(Informe dados quantitativos como número de usuários, transações, registros, incidentes ou falhas relevantes.)_
 - **Estratégias de crescimento:**  
-  _(Explique planos ou estratégias de evolução do sistema frente aos desafios identificados.)_
+  O projeto prevê sete estratégias quantificáveis de crescimento com metas específicas:
+  
+  **E1: Automação de Entrada e Validação de Dados via IA**
+  - Meta: Reduzir 30% o tempo de entrada/validação de dados
+  - Benefício: 720-1.200 horas economizadas/mês
+  - Impacto: Maior precisão nas decisões e redução de retrabalho
+  
+  **E2: Assistente Inteligente para Esclarecimento de Dúvidas**
+  - Meta: Reduzir 40% o tempo gasto em dúvidas e consultas
+  - Benefício: 400-600 horas economizadas/mês
+  - Impacto: Equipes mais autônomas e menor dependência de especialistas
+  
+  **E3: Geração Automatizada de Relatórios**
+  - Meta: Reduzir 50% o tempo de geração de relatórios
+  - Benefício: 300-500 horas economizadas/mês
+  - Impacto: Agilidade na comunicação e decisões mais rápidas
+  
+  **E4: Sistema de Alertas e Lembretes Proativos**
+  - Meta: Reduzir 25% as pendências não atendidas no prazo
+  - Benefício: 200-350 horas economizadas/mês
+  - Impacto: Maior aderência a prazos e melhoria na reputação institucional
+  
+  **E5: Análise Preditiva de Riscos e Qualidade**
+  - Meta: Aumentar 35% a detecção precoce de riscos
+  - Benefício: 250-400 horas economizadas/mês
+  - Impacto: Projetos mais resilientes e menor taxa de falhas
+  
+  **E6: Otimização de Conformidade com SLA e Rastreabilidade**
+  - Meta: Melhorar 30% a conformidade com SLA
+  - Benefício: 180-300 horas economizadas/mês
+  - Impacto: Conformidade regulatória e redução de penalidades
+  
+  **E7: Integração Inteligente Multi-plataformas**
+  - Meta: Reduzir 40% o tempo de consolidação multiplataforma
+  - Benefício: 350-550 horas economizadas/mês
+  - Impacto: Processos mais fluidos e melhor experiência do usuário
+  
+  **Roadmap de Implementação:**
+  - Fase 1 (2-3 meses): Diagnóstico e planejamento
+  - Fase 2 (3-4 meses): Prototipagem e validação (E1 e E4)
+  - Fase 3 (4-6 meses): Implementação piloto (E1, E2, E4)
+  - Fase 4 (6-12 meses): Expansão e escala (E3, E5, E6, E7)
+  - Fase 5 (Contínuo): Monitoramento e melhoria contínua
+  
+  **Investimento e Retorno:**
+  - Investimento estimado ano 1: R$ 1.000.000
+  - Economia anual projetada: R$ 432.000
+  - Payback: 27,8 meses
+  - ROI ano 2+: 116%
+  
+  **Priorização Estratégica:**
+  - Alta prioridade: E1, E4, E6 (maior impacto e mitigação de riscos)
+  - Média prioridade: E3, E2
+  - Baixa prioridade: E5, E7
 
 ---
 
@@ -223,6 +276,6 @@ _(Analise os ganhos e perdas resultantes das decisões arquiteturais e o impacto
 # 14. [A construir]
 _(As próximas seções serão adicionadas conforme os artefatos da Sprint 5 forem definidos.)_
 
-# Referências
 _conteúdo_
+# Referências
 
