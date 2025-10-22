@@ -53,7 +53,53 @@ _(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando s
 - **Processos de negócio e fluxos críticos suportados:**  
   _(Descreva os fluxos de negócio suportados e o papel do sistema nesses fluxos. Inclua diagramas, fluxogramas ou tabelas se necessário.)_
 - **Volumes operacionais:**  
-  _(Informe dados quantitativos como número de usuários, transações, registros, incidentes ou falhas relevantes.)_
+  
+  **Métricas Operacionais da Rede Metroviária:**
+  
+  | Métrica | Valor | Observação |
+  |---------|-------|------------|
+  | Passageiros diários (rede total) | 4 milhões | Incluindo concessionárias |
+  | Passageiros diários (Metrô-SP) | 3 milhões | Linhas operadas diretamente |
+  | Passageiros transportados (2019 - rede total) | 1,5 bilhão | Ano recorde pré-pandemia |
+  | Passageiros transportados (2019 - Metrô-SP) | 1,1 bilhão | Linhas sob gestão direta |
+  | Linhas em operação | 6 totais / 4 diretas | Metrô-SP opera 4 linhas |
+  | Extensão da rede | 104,2 km / 71,4 km | Total / sob gestão direta |
+  | Estações | 91 totais / 63 diretas | Total / sob responsabilidade direta |
+  
+  **Volumes do PMO Corporativo (Estimativas):**
+  
+  | Métrica | Volume Mensal/Anual | Horas Estimadas |
+  |---------|---------------------|-----------------|
+  | Projetos ativos simultaneamente | 30-50 projetos | - |
+  | Novos projetos por ano | 80-120 projetos/ano | - |
+  | Equipe do PMO | 15-25 pessoas | - |
+  | Horas administrativas | - | 2.400-4.000 horas/mês |
+  | Documentos gerados | 150-300 documentos/mês | - |
+  | Relatórios de status | 30-50 relatórios/mês | - |
+  | Processos de aprovação | 200-400 processos/mês | - |
+  | Reuniões de acompanhamento | 120-200 reuniões/mês | - |
+  
+  **Vulnerabilidades e Taxas de Incidentes em Processos Manuais:**
+  
+  | Área de Vulnerabilidade | Nível de Risco | Taxa de Erro Estimada | Impacto Operacional |
+  |-------------------------|----------------|----------------------|---------------------|
+  | Processos Manuais de Entrada de Dados | Alto | 15-25% | Retrabalho, dados inconsistentes |
+  | Verificação de Qualidade das Informações | Alto | 10-20% | Decisões baseadas em informações imprecisas |
+  | Acompanhamento de Pendências | Médio-Alto | 20-30% | Atrasos em entregas, não conformidades |
+  | Geração de Relatórios | Médio | 10-15% | Tempo excessivo gasto em tarefas operacionais |
+  | Consolidação Multiplataforma | Alto | 15-25% | Perda de dados, duplicações, inconsistências |
+  | Controle de Conformidade e SLA | Médio-Alto | 12-18% | Multas, penalidades, perda de credibilidade |
+  | Rastreabilidade de Ações | Médio | 8-12% | Dificuldade em auditorias e compliance |
+  | Integração entre Sistemas | Alto | 18-28% | Processos fragmentados, baixa eficiência |
+  | Gestão de Mudanças de Portfólio | Médio | 10-15% | Desalinhamento estratégico |
+  
+  **Contexto de Falhas e Incidentes Críticos:**
+  
+  | Tipo de Incidente | Frequência/Duração | Impacto |
+  |-------------------|-------------------|---------|
+  | Falhas no sistema CCO (Centro de Controle Operacional) | Até 3 dias de duração | Operação comprometida |
+  | Incidentes críticos | A cada 4 dias em períodos de pico | Alta criticidade operacional |
+  | Operação manual emergencial | Velocidade reduzida (30 km/h) | Redução de capacidade operacional |
 - **Estratégias de crescimento:**  
   _(Explique planos ou estratégias de evolução do sistema frente aos desafios identificados.)_
 
