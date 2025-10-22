@@ -111,12 +111,141 @@ O objetivo é evidenciar as melhorias esperadas no sistema novo, considerando **
 ---
 
 ## 4.1 Requisitos Não Funcionais do Sistema Novo
-_(Mapeie os requisitos não funcionais priorizados para orientar o desenvolvimento do novo sistema.)_
 
-- **Requisitos vulneráveis no sistema atual:** _(Liste e descreva sucintamente os RNFs com fragilidades observadas.)_  
-- **Seleção dos RNFs críticos (2 a 4):** _(Justifique a escolha dos RNFs que terão foco no projeto, relacionando-os às estratégias do negócio e aos riscos identificados.)_
+### 4.1.1 Requisitos vulneráveis no sistema atual
+
+Conforme a análise do cenário **AS-IS**, foram identificadas vulnerabilidades associadas aos principais Requisitos Não Funcionais (RNFs) conforme as normas **ISO 25010** e **ISO 10746/ODP**, considerando as perspectivas de **Segurança, Confiabilidade, Eficiência de Desempenho, Usabilidade** e **Manutenibilidade**.
+
+| RNF                                                                 | Vulnerabilidade Observada                                                           | Risco de Negócio                                  | Indicador Atual (Baseline)                                      |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------- |
+| **Rastreabilidade/Auditabilidade** (Segurança: accountability)      | Alterações em documentos (PDF/planilhas) sem trilha completa (quem, o quê, quando). | Fraudes, disputas contratuais, não conformidade.  | % de eventos sem log; nº de incidentes de “autor desconhecido”. |
+| **Disponibilidade** (Confiabilidade)                                | Ambiente sem redundância e alto acoplamento; quedas durante picos de acesso.        | Perda de receita e paralisação operacional.       | Uptime mensal, MTTR, nº de incidentes por pico.                 |
+| **Escalabilidade e Desempenho** (Eficiência de Desempenho)          | Busca e geração de relatórios degradam com volume; ausência de autoscaling e cache. | Respostas lentas e gargalos em horários críticos. | p95/p99 de latência; throughput (req/s).                        |
+| **Usabilidade e Descoberta de Informação** (Usabilidade)            | Busca literal em PDFs; baixa encontrabilidade e navegação não orientada a tarefas.  | Retrabalho, erros e baixa adoção da solução.      | Tempo para localizar artefato; taxa de sucesso na 1ª busca.     |
+| **Integridade/Versionamento de Dados** (Segurança/Manutenibilidade) | Múltiplas cópias divergentes sem controle de versão imutável.                       | Decisões baseadas em documentos desatualizados.   | % de documentos com versão única; incidentes de inconsistência. |
+| **Observabilidade** (Manutenibilidade)                              | Logs dispersos, sem correlação e ausência de métricas/tracing.                      | MTTR elevado e dificuldade de diagnóstico.        | Cobertura de logs por domínio; tempo médio de diagnóstico.      |
+
+Essas vulnerabilidades impactam diretamente a confiabilidade e a eficiência do ambiente atual do **PMO do Metrô-SP**, comprometendo a rastreabilidade e a consistência operacional necessárias para a automação inteligente planejada.
 
 ---
+
+### 4.1.2 Seleção dos RNFs críticos (2 a 4)
+
+Com base na análise de risco e impacto sobre os objetivos estratégicos do Metrô-SP, foram priorizados **quatro RNFs críticos** para o redesenho do sistema (**TO-BE**). A seleção foi fundamentada em critérios de **valor de negócio, risco operacional e alinhamento ao roadmap de IA corporativa**.
+
+| RNF Crítico                                                   | Justificativa de Seleção                                                                        | Conexão com Estratégia e Riscos                                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Disponibilidade (SLO de negócio 99,9%)**                    | Garante continuidade dos serviços críticos e estabilidade operacional durante picos sazonais.   | **Crescimento e sazonalidade:** mitigação de paradas em horários de fechamento e alta demanda. |
+| **Escalabilidade e Desempenho (Eficiência sob carga)**        | Sustenta o aumento de volume de usuários e relatórios sem degradação.                           | **Eficiência e OPEX:** redução de gargalos e melhoria da experiência sob carga.                |
+| **Rastreabilidade e Auditabilidade (Compliance e confiança)** | Permite evidência forense e accountability sobre qualquer modificação.                          | **Compliance e reputação:** reduz risco regulatório e disputas internas/externas.              |
+| **Usabilidade com Busca Inteligente (PLN)**                   | Facilita a encontrabilidade de artefatos e otimiza a navegação por meio de indexação semântica. | **Produtividade e adoção:** melhora a eficiência operacional e reduz o tempo de busca.         |
+
+Esses RNFs endereçam diretamente as dimensões da **ISO 10746/ODP**, conforme os pontos de vista:
+
+* **Empresa:** Políticas de SLO/SLA e trilhas de auditoria.
+* **Informação:** Modelo canônico e versionamento de documentos.
+* **Computacional:** Serviços de *Search*, *Audit*, *AuthZ* e *Document*.
+* **Engenharia:** Observabilidade, filas, cache e métricas de desempenho.
+* **Tecnologia:** Bancos com replicação, message broker e APM para rastreio.
+
+Em conjunto, esses requisitos sustentam a visão de uma arquitetura **resiliente, auditável e centrada em IA**, garantindo confiabilidade e eficiência contínuas para o **portfólio de projetos do Metrô-SP**.
+
+### 4.1.3 Estrutura estática do modelo
+
+#### Elementos por RNF
+
+| RNF                                                           | Elementos Envolvidos                                                                                                                                                                           | Nível de Melhoria                                                                                                       | Descrição da Simulação                                                                       |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **1. Disponibilidade (Confiabilidade)**                       | - Balanceador de carga (Azure Load Balancer / Traffic Manager)<br>- Servidores redundantes em múltiplas zonas (multi-AZ)<br>- Health Checks + Circuit Breaker<br>- Backup/Restore e replicação | **AS-IS:** ambiente único, sem redundância.<br>**TO-BE:** disponibilidade 99,9%, RPO ≤ 15min, RTO ≤ 30min               | Simulação de falhas e failover para verificar uptime e MTTR sob carga simulada.              |
+| **2. Escalabilidade e Desempenho (Eficiência de Desempenho)** | - Filas assíncronas (Azure Service Bus)<br>- Cache distribuído (Redis)<br>- CDN para estáticos<br>- Auto Scaling de contêineres                                                                | **AS-IS:** degradação em picos e lentidão de relatórios.<br>**TO-BE:** throughput ≥ 200 req/s sustentado, p95 ≤ 300 ms. | Simulação de 500 usuários simultâneos com picos de requisição e análise de latência p95/p99. |
+| **3. Rastreabilidade e Auditabilidade (Segurança)**           | - Append-only audit log com hash<br>- Controle RBAC/ABAC<br>- Banco de auditoria separado e imutável                                                                                           | **AS-IS:** logs dispersos e incompletos.<br>**TO-BE:** 100% dos eventos críticos logados, tamper-evidence validada.     | Simulação de operações CRUD com verificação de hash, timestamps e autoria de usuário.        |
+| **4. Usabilidade e Busca Inteligente (Usabilidade/PLN)**      | - Mecanismo híbrido (keyword + semântico)<br>- Indexação com embeddings (Azure Cognitive Search)<br>- UX orientada a tarefas<br>- Curadoria de sinônimos                                       | **AS-IS:** busca literal e pouco eficiente.<br>**TO-BE:** sucesso ≥ 90% na 1ª tentativa, tempo médio ≤ 45s.             | Simulação de buscas por artefatos de projeto com telemetria de tempo e taxa de sucesso.      |
+
+---
+
+#### 4.1.3.1 Estrutura e Conexões do Modelo
+
+**Camadas Arquiteturais (visão ODP/Computacional e Engenharia)**
+
+* **Frontend (UX/Portal PMO):** acessado via SharePoint com integração Power BI; coleta telemetria de busca e interação.
+* **Middleware (API Gateway + Filas):** media chamadas para serviços de auditoria, busca e documentos.
+* **Serviços Principais (Microserviços):**
+
+  * **Audit Service:** registra logs imutáveis com hash e carimbo temporal.
+  * **Search Service:** realiza consultas híbridas (texto + vetor).
+  * **Document Service:** gerencia versões e metadados de portfólio.
+  * **Monitor Service:** coleta métricas (uptime, latência, throughput).
+* **Banco e Infraestrutura (Camada de Dados e Engenharia):**
+
+  * Banco relacional (PostgreSQL/Azure SQL) + Storage para versões.
+  * Redis para cache, Service Bus para mensageria, APM (Application Insights) para tracing.
+
+
+#### 4.1.3.2 Diagrama RM-ODP Simplificado (PlantUML)
+
+<p align="center">
+  <img src="./img/rnfs.png" alt="Diagrama RM-ODP - Estrutura Estática do Modelo" width="750"/>
+  <br/>
+  <em>Figura 1 — Diagrama RM-ODP: Estrutura Estática do Modelo.</em>
+</p>
+
+
+#### 4.1.3.3 Justificativa de Parametrização
+
+| Entrada                          | Saída                              | Métricas-Alvo               | Justificativa                                                              |
+| -------------------------------- | ---------------------------------- | --------------------------- | -------------------------------------------------------------------------- |
+| Nº de usuários simultâneos (500) | Throughput e latência (req/s e ms) | p95 ≤ 300 ms                | Reflete pico realista de uso pelo PMO durante fechamento de portfólio.     |
+| Falhas de nó (1/100h)            | MTTR e uptime (%)                  | 99,9% uptime                | Reproduz incidentes típicos de manutenção e valida resiliência multi-zona. |
+| Eventos CRUD por usuário         | Logs e hashes gerados              | 100% cobertura de log       | Assegura conformidade e rastreabilidade de todas as ações.                 |
+| Consultas de busca (100/dia)     | Taxa de sucesso e tempo médio      | 90% sucesso na 1ª tentativa | Mede eficácia de UX + motor de busca semântico.                            |
+
+---
+
+#### 4.1.3.4 Valor de Negócio (Síntese Técnica)
+
+A estrutura modelada garante **resiliência, performance e confiabilidade auditável**, permitindo que o Metrô tenha uma base sólida para evolução com IA. Cada RNF reforça pilares críticos do negócio: **operacionalidade contínua (disponibilidade)**, **resposta sob pico (desempenho)**, **conformidade (rastreabilidade)** e **eficiência de uso (usabilidade)** — diretamente alinhados à visão de arquitetura sustentável e ao roadmap de automação inteligente do PMO.
+
+---
+
+### 4.1.4 Evidências de Melhoria e Plano de Validação
+
+Para garantir que as melhorias planejadas sejam mensuráveis e alinhadas aos objetivos de negócio do Metrô-SP, foram definidos indicadores de desempenho e critérios de aceitação baseados em medições objetivas e auditorias contínuas.
+
+#### Indicadores e Metas de Usabilidade
+
+| Indicador (Usabilidade) | Baseline (AS-IS)* | Meta 90 dias (TO-BE) | Como Medir |
+|--------------------------|-------------------|----------------------|-------------|
+| **Tempo para encontrar artefato (p95)** | A levantar (ex.: 6 min) | ≤ 45 s | *Product analytics* + *tracing* de buscas |
+| **Sucesso na 1ª busca** | 55–65% | ≥ 90% | Testes moderados + logs de busca |
+| **Erros por uso indevido (edições sem trilha)** | 5/mês | 0/mês | Auditoria mensal do audit log |
+| **SUS (System Usability Scale)** | 62 | ≥ 82 | Pesquisa trimestral com usuários |
+| **Tempo de onboarding (T90)** | 3 dias | ≤ 1 dia | Medição de tempo até “primeira vitória” |
+
+> *O baseline será coletado nas duas primeiras semanas com instrumentação de telemetria e 5–7 testes de usabilidade moderados focados em tarefas críticas.*
+
+#### Plano de Medição e Validação
+
+- **Telemetria:** Coleta de eventos de busca, abertura e edição; uso de *trace IDs* ponta a ponta; *RUM* (Real User Monitoring) para latência.  
+- **Testes de Carga:** Simulações de pico realistas para validar o cumprimento de SLOs (p95 ≤ 300 ms, uptime ≥ 99,9%).  
+- **Auditoria:** Execução mensal de queries de completude de logs e verificação de integridade de versões imutáveis.  
+- **UX Research:** Aplicação trimestral do questionário SUS e mensuração de sucesso em 5 tarefas críticas do PMO.  
+
+#### Mapa “Risco → Controle → Evidência” (por RNF selecionado)
+
+| Risco Identificado | Controle Implementado | Evidência de Melhoria |
+|--------------------|----------------------|----------------------|
+| **Downtime em fechamento (Disponibilidade)** | Multi-AZ, *circuit breaker*, *health checks* | Relatório de SLO 99,9% + análise de *error budget* |
+| **Degradação em picos (Escalabilidade)** | Autoscaling + cache distribuído + filas assíncronas | Relatórios de carga com p95/p99 e throughput sustentado |
+| **Disputa/autoria de alterações (Rastreabilidade)** | *Append-only log* + hash de conteúdo e timestamps | Amostra auditada com verificação de imutabilidade |
+| **Busca ineficiente (Usabilidade/PLN)** | Índice híbrido (keyword + vetorial) + UX por tarefa | Painel de KPIs de busca (tempo, sucesso, retrabalho) |
+
+#### Valor de Negócio Consolidado
+
+- **Receita protegida:** sistema disponível em picos (SLO 99,9%).  
+- **Redução de OPEX:** tempo de busca reduzido de minutos para segundos.  
+- **Compliance reforçado:** todas as ações auditáveis com evidência forense.  
+- **Produtividade ampliada:** UX simplificada e busca semântica aumentam a taxa de sucesso e reduzem retrabalho.
+
 
 ## 4.2 Justificativas e Melhorias Esperadas
 _(Apresente a argumentação técnica e de negócio para os RNFs selecionados, evidenciando os ganhos projetados para o novo sistema.)_
