@@ -32,24 +32,103 @@ Incluir Sumário
 # 1. Introdução
 
 ## 1.1 Termos e Abreviações
-_(Liste e defina siglas, termos técnicos e nomenclaturas utilizadas no projeto.)_
+| Termo / Abreviação | Definição |
+|---------------------|------------|
+| Metrô-SP | Companhia do Metropolitano de São Paulo, responsável pela operação e expansão da rede metroviária da Região Metropolitana de São Paulo. |
+| PMO Corporativo | Escritório de Gerenciamento de Projetos do Metrô-SP, responsável por estruturar e gerenciar o portfólio estratégico, garantindo alinhamento com os objetivos organizacionais e com o Planejamento Plurianual do Governo do Estado. |
+| Portfólio de Projetos | Conjunto de programas e projetos estratégicos gerenciados pelo PMO, que visam atender às metas corporativas e de governo. |
+| Arquitetura de Software | Estrutura organizacional de um sistema composta por componentes, interfaces e padrões que definem como o software é desenvolvido, mantido e integrado. |
+| Agente Inteligente | Sistema de software capaz de atuar de forma autônoma, analisando dados e executando tarefas ou recomendações com base em critérios pré-estabelecidos. |
+| Governança de Portfólio | Conjunto de processos, papéis e responsabilidades que garantem que os projetos estejam alinhados à estratégia organizacional, otimizando recursos e priorizando entregas. |
+| Integração de Sistemas | Processo de conectar diferentes aplicações ou bases de dados para permitir a troca de informações e o funcionamento coordenado de processos digitais. |
+| Rastreabilidade | Capacidade de acompanhar a origem, o histórico e as ações realizadas sobre os dados de um sistema, garantindo auditoria e confiabilidade. |
+| Escalabilidade | Propriedade de um sistema que permite expandir sua capacidade de processamento ou armazenamento sem comprometer o desempenho. |
+| Sustentabilidade Tecnológica | Capacidade de uma solução de se manter eficiente, atualizável e compatível com novas tecnologias ao longo do tempo, sem demandar reestruturações profundas. |
 
 ## 1.2 Contexto e Motivação
-_(Descreva o contexto do parceiro, o problema identificado e a motivação para o desenvolvimento da solução.)_
+A Companhia do Metropolitano de São Paulo é responsável pela operação e expansão da rede metroviária da Região Metropolitana de São Paulo, transportando diariamente milhões de passageiros e desempenhando papel central na mobilidade urbana da maior metrópole do país. Além de suas atividades operacionais, a empresa conduz um extenso portfólio de projetos estratégicos voltados à expansão, modernização e eficiência operacional, todos gerenciados sob a governança do PMO Corporativo.
 
-## 1.3 Objetivo
-_(Apresente o objetivo geral e os objetivos específicos do projeto.)_
+O atual processo de gestão do portfólio é robusto e estruturado, porém ainda exige grande esforço manual para coleta, validação e atualização de informações. Essa realidade gera dependência de planilhas, diferentes plataformas e verificações repetitivas, o que consome tempo e reduz a agilidade na análise dos resultados. Diante desse cenário, surgiu a necessidade de evoluir a arquitetura tecnológica que sustenta o ambiente de gestão do portfólio, criando uma base sólida e escalável para futuras integrações com soluções de automação e inteligência artificial.
+
+A motivação do projeto está em apoiar o Metrô-SP no avanço de sua transformação digital, promovendo uma arquitetura moderna que garanta segurança, rastreabilidade e eficiência no fluxo de informações. Essa evolução permitirá reduzir riscos operacionais, aumentar a confiabilidade dos dados e preparar a organização para incorporar tecnologias inteligentes de forma sustentável e estratégica.
 
 ---
+
+## 1.3 Objetivo
+### Objetivo Geral
+Desenvolver uma arquitetura de software flexível e sustentável para o ambiente de gestão de portfólio de projetos do Metrô de São Paulo, com foco em preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial.
+
+### Objetivos Específicos
+- Mapear os processos e fluxos críticos do portfólio atual, identificando pontos de ineficiência e oportunidades de automação.  
+- Definir uma arquitetura modular que permita escalabilidade, interoperabilidade e rastreabilidade das informações.  
+- Garantir padrões de segurança, confidencialidade e conformidade com as políticas internas da empresa.  
+- Propor camadas de integração que facilitem a adoção futura de soluções inteligentes sem necessidade de reestruturações profundas.  
+- Contribuir para a maturidade digital do PMO Corporativo, promovendo eficiência operacional e melhor aproveitamento dos recursos tecnológicos existentes.  
+
+---
+
 
 # 2. Descrição do Sistema Atual
 
 ## 2.1 Visão Geral e Contexto de Negócio
-_(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando seus pontos fortes e oportunidades de melhoria.)_
+
+O Metrô de São Paulo é uma das principais operadoras de transporte público do país e desempenha um papel estratégico na mobilidade urbana da Região Metropolitana. A empresa não apenas executa operações diárias de transporte, como também conduz uma série de programas e projetos voltados à expansão, modernização e sustentabilidade de sua rede. Para gerenciar esse ecossistema complexo, o PMO Corporativo coordena o portfólio estratégico, garantindo o alinhamento entre os objetivos corporativos e as metas de governo.
+
+O sistema atual de gestão de portfólio funciona como o núcleo de controle dessas iniciativas. Ele reúne informações sobre o desempenho físico, financeiro e operacional dos projetos, consolidando dados que subsidiam a tomada de decisão pela alta gestão. Apesar de possuir uma base sólida de governança, o processo ainda é fortemente dependente de controles manuais e da utilização de planilhas externas, o que limita a escalabilidade e aumenta a probabilidade de inconsistências.
+
+Entre os pontos fortes do modelo atual estão a maturidade metodológica do PMO, o alinhamento estratégico com o Planejamento Plurianual e o compromisso institucional com a transparência. Entretanto, há oportunidades claras de melhoria, especialmente na automação dos fluxos de informação, na padronização das integrações entre sistemas e na rastreabilidade dos dados.
+
+O projeto propõe, portanto, o desenvolvimento de uma arquitetura de software flexível e sustentável, capaz de suportar evoluções tecnológicas futuras e integrar, de forma segura, novos componentes de automação. Essa arquitetura atuará como base para reduzir retrabalhos, fortalecer a confiabilidade das informações e ampliar a capacidade analítica do Metrô, contribuindo diretamente para uma governança de portfólio mais eficiente, transparente e orientada por dados.
+
+---
 
 ### Business Drivers e Finalidade Baseada em Dados
-- **Setor de aplicação:** _(Informe o(s) setor(es) ou domínio(s) de atuação do sistema.)_
-- **Adição de valor:** _(Explique como o sistema agrega valor ao negócio ou aos usuários.)_
+- **Setor de aplicação:** 
+O projeto está inserido no setor de transporte público metropolitano, mais especificamente no sistema metroviário de São Paulo. A Companhia do Metrô é uma empresa pública fundada em 1968 e vinculada à Secretaria de Transportes Metropolitanos do Estado. É responsável pela operação, planejamento e expansão da rede sobre trilhos da Região Metropolitana de São Paulo, que transporta milhões de pessoas todos os dias e integra diversos modais, como trens e ônibus urbanos. Além de sua função operacional, o Metrô atua como agente de inovação e planejamento estratégico, conduzindo obras de alta complexidade técnica e social, que exigem governança sólida, eficiência de recursos e integração entre áreas de engenharia, operação e gestão.
+- **Adição de valor:** 
+O projeto gera valor para o Metrô de São Paulo ao propor uma arquitetura moderna, flexível e sustentável, pensada para preparar o ambiente tecnológico da companhia para a futura integração de soluções de inteligência artificial na gestão do portfólio de projetos. Hoje, grande parte das atividades relacionadas ao controle de dados, conformidade e acompanhamento de indicadores ainda depende de intervenções manuais, o que limita a agilidade e a consistência das informações.
+
+A nova arquitetura cria as bases para superar essas limitações, organizando os fluxos de dados, padronizando integrações e estabelecendo princípios de segurança, rastreabilidade e escalabilidade. Dessa forma, o Metrô passa a dispor de uma infraestrutura sólida que permitirá, no futuro, a adoção de agentes inteligentes e automações sem a necessidade de grandes reestruturações. Além de reduzir riscos e retrabalho, o projeto contribui para a evolução digital da empresa, fortalecendo a governança de portfólio e criando um ecossistema mais eficiente, transparente e preparado para decisões orientadas por dados.
+
+- **Processos de negócio e fluxos críticos suportados:**  
+  ## 2.1 Processos de Negócio e Fluxos Críticos Suportados
+
+O processo de gestão de portfólio do Metrô de São Paulo envolve diversas etapas que garantem o acompanhamento físico, financeiro e estratégico dos projetos corporativos. Esse fluxo é coordenado pelo PMO Corporativo, que consolida dados de diferentes áreas e gera relatórios de desempenho para a diretoria e para o Governo do Estado.  
+
+Apesar da maturidade do processo, boa parte das atividades ainda depende de intervenções manuais, planilhas e verificações repetitivas. Isso gera vulnerabilidades como retrabalho, inconsistência de dados e defasagem na atualização das informações.  
+
+O projeto propõe uma arquitetura tecnológica que organiza e padroniza esse fluxo, preparando o ambiente do portfólio para futuras integrações com sistemas inteligentes. Assim, a nova estrutura garantirá que os dados sejam processados de forma segura, rastreável e eficiente, reduzindo falhas humanas e aumentando a confiabilidade das informações.  
+
+---
+
+### **Fluxos Principais do Portfólio**
+
+| Etapa | Descrição | Responsável | Vulnerabilidades Atuais | Valor Esperado com a Nova Arquitetura |
+|-------|------------|--------------|--------------------------|----------------------------------------|
+| **1. Entrada de Dados dos Projetos** | Inserção de informações sobre escopo, cronograma, orçamento e indicadores. | Gerentes de projetos | Falta de padronização e alto risco de erro humano. | Padronização de formulários e registro centralizado de dados. |
+| **2. Consolidação e Validação** | Conferência e consolidação das informações enviadas pelas áreas. | PMO Corporativo | Processos manuais e lentos, sem integração entre sistemas. | Automação das validações e sincronização entre bases internas. |
+| **3. Monitoramento de Indicadores** | Acompanhamento de metas e desempenho do portfólio. | Diretoria e PMO | Indicadores defasados e consolidados tardiamente. | Atualização em tempo real e visualização integrada. |
+| **4. Geração de Relatórios** | Criação de relatórios corporativos e de governança. | PMO e Planejamento | Alto tempo de consolidação e divergências de dados. | Relatórios automatizados e integrados ao banco principal. |
+| **5. Armazenamento e Auditoria** | Registro histórico e rastreabilidade de alterações. | Governança e Compliance | Falta de logs e dificuldade em auditar mudanças. | Log estruturado, versionamento e trilhas de auditoria automatizadas. |
+
+---
+
+<p align="center">
+  <img src="./img/fluxograma.png" alt="Fluxograma de processos - situação atual e proposta" width="700"/>
+</p>
+
+**Figura 1 – Fluxo atual e proposto de gestão de portfólio do Metrô-SP**
+
+---
+
+### **Principais Benefícios Esperados**
+- Redução de erros e inconsistências nos dados.  
+- Eliminação de retrabalho e otimização do tempo de análise.  
+- Aumento da rastreabilidade e da confiabilidade das informações.  
+- Melhoria na governança e transparência dos resultados.  
+- Estrutura tecnológica pronta para suportar futuras automações e agentes inteligentes.
+
+
 - **Processos de negócio e fluxos críticos suportados:**  
   _(Descreva os fluxos de negócio suportados e o papel do sistema nesses fluxos. Inclua diagramas, fluxogramas ou tabelas se necessário.)_
 - **Volumes operacionais:**  
