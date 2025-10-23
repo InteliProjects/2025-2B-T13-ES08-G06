@@ -80,20 +80,19 @@ Esta seção deve apresentar a **modelagem comportamental** do sistema atual e o
 ---
 
 ## 3.1 Estrutura Estática do Modelo
-_(Apresente os elementos e parâmetros da simulação, evidenciando como o modelo representa o comportamento do sistema atual.)_
 
 ### 3.1.1 Tipos de Acesso e Contexto Operacional
 
-O sistema do Metrô possui **dois tipos distintos de acesso**, cada um com características e exigências próprias em termos de carga, segurança e disponibilidade:
+&emsp;O sistema do Metrô possui **dois tipos distintos de acesso**, cada um com características e exigências próprias em termos de carga, segurança e disponibilidade:
 
 | Tipo de Acesso | Público-Alvo | Características | RNFs mais impactados |
 |----------------|---------------|-----------------|----------------------|
 | **1. Acesso Interno** | Colaboradores e gestores do Metrô-SP | Ambiente autenticado; uso controlado; até ~500 usuários simultâneos; operações administrativas e de gestão de projetos. | **Rastreabilidade**, **Segurança** e **Integridade dos dados**. |
 | **2. Acesso Público** | Cidadãos e sociedade civil | Consulta aberta de documentos; alto volume de acessos em horários de pico; comportamento imprevisível. | **Disponibilidade**, **Desempenho** e **Usabilidade da busca**. |
 
-Essas distinções afetam diretamente a modelagem dos cenários de simulação.  
-O **acesso público** tende a apresentar picos de requisições significativamente maiores, especialmente durante períodos de divulgação de novos projetos ou relatórios.  
-Já o **acesso interno** tem menor variação de carga, mas exige rastreabilidade e segurança mais rigorosas.
+&emsp;Essas distinções afetam diretamente a modelagem dos cenários de simulação.  
+&emsp;O **acesso público** tende a apresentar picos de requisições significativamente maiores, especialmente durante períodos de divulgação de novos projetos ou relatórios.  
+&emsp;Já o **acesso interno** tem menor variação de carga, mas exige rastreabilidade e segurança mais rigorosas.
 
 ---
 
@@ -209,7 +208,7 @@ Já o **acesso interno** tem menor variação de carga, mas exige rastreabilidad
 
 ---
 
-### Tabela de traço (RNF × Cenários × Métricas)
+**Tabela de traço (RNF × Cenários × Métricas)**
 
 <div align="center">
 
@@ -221,17 +220,6 @@ Já o **acesso interno** tem menor variação de carga, mas exige rastreabilidad
 | Usabilidade / Busca Inteligente | S4 | sucesso 1ª busca, p95 1º resultado, cliques/tarefa, abandono |
 
 </div>
-
----
-
-**Plano de execução (somente planejamento):**  
-  1. Preparar dados de entrada (curvas λ(t) específicas para acessos interno e público, corpus de documentos, consultas, operações CRUD e perfis de ataque).  
-  2. Parametrizar o simulador (c pods, w threads, timeout, fila máx, cache-hit).  
-  3. Executar cenários AS-IS × TO-BE e coletar KPIs.  
-  4. Gerar gráficos (linhas, boxplots, barras, séries temporais).  
-  5. Comparar com as metas e documentar conclusões por RNF.  
-
----
 
 
 ## 3.3 Consolidação dos Resultados da Simulação
