@@ -66,10 +66,94 @@ _(Identifique riscos e oportunidades associados ao sistema atual, considerando a
 _(Insira aqui uma tabela com probabilidade × impacto dos riscos identificados.)_
 
 ### Riscos ligados ao sistema
-_(Liste vulnerabilidades técnicas, de negócio ou de conformidade legal observadas no sistema.)_
+
+**Riscos Técnicos:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Fragmentação de plataformas | Sistema atual distribuído em múltiplas ferramentas (SharePoint, Power BI, MIRO, MS Office) sem integração adequada | Alto - Perda de dados, duplicações, inconsistências (15-25% taxa de erro) | Alta |
+| Dependência de processos manuais | 15-25% de erros em entrada de dados manual, 10-20% em verificação de qualidade | Alto - Retrabalho constante e dados inconsistentes | Alta |
+| Baixa rastreabilidade de ações | Dificuldade em auditorias e compliance (8-12% taxa de erro) | Médio - Riscos em auditorias e não repúdio de ações | Média |
+| Integração precária entre sistemas | 18-28% de taxa de erro em processos de integração | Alto - Processos fragmentados e baixa eficiência | Alta |
+| Vulnerabilidade a falhas do CCO | Histórico de falhas com duração de até 3 dias | Alto - Operação comprometida, necessidade de operação manual reduzida | Média |
+
+**Riscos de Negócio:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Não conformidade com SLA | 12-18% de taxa de erro em controle de conformidade | Alto - Multas, penalidades, perda de credibilidade | Média-Alta |
+| Atrasos em entregas | 20-30% de pendências não atendidas no prazo | Médio-Alto - Atrasos em entregas, não conformidades | Alta |
+| Desalinhamento estratégico | 10-15% de erros em gestão de mudanças de portfólio | Médio - Projetos desalinhados com objetivos organizacionais | Média |
+| Sobrecarga operacional | 2.400-4.000 horas/mês em tarefas administrativas manuais | Alto - Equipe focada em tarefas operacionais ao invés de estratégicas | Alta |
+| Decisões baseadas em dados imprecisos | 10-20% de erros na verificação de qualidade das informações | Alto - Decisões estratégicas comprometidas | Média-Alta |
+
+**Riscos de Conformidade e Legal:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Violação de confidencialidade | Risco de compartilhamento de dados por serviços externos não homologados | Crítico - Vazamento de dados estratégicos, questões legais | Baixa-Média |
+| Falta de não repúdio | Ausência de registro imutável de ações realizadas no sistema | Médio-Alto - Dificuldade em comprovar ações em processos legais | Média |
+| Não conformidade regulatória | Dificuldade em atender requisitos de compliance e auditorias | Alto - Penalidades, multas, perda de credibilidade institucional | Média |
+| Integridade de dados comprometida | Perda ou corrupção de dados em consolidações multiplataforma (15-25%) | Alto - Impacto em relatórios e decisões estratégicas | Média-Alta |
 
 ### Oportunidades de melhoria dos SLAs
-_(Descreva possibilidades de aprimorar níveis de serviço, incluindo segurança, disponibilidade, desempenho e tolerância a falhas.)_
+
+**Segurança e Confidencialidade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Implementação de controles de acesso baseados em perfil | Garantir que cada usuário acesse apenas informações permitidas ao seu perfil | Conformidade com LGPD e normas de segurança | Redução de 100% em acessos não autorizados |
+| Rastreabilidade com não repúdio | Registro imutável de todas as ações realizadas no sistema, incluindo consultas | Auditabilidade completa e evidências irrefutáveis | Melhoria de 30% na rastreabilidade (de 88-92% para 100%) |
+| Criptografia e confidencialidade de dados | Garantir que dados não sejam compartilhados por serviços externos não homologados | Proteção total de informações estratégicas | Eliminação de riscos de vazamento |
+| Integridade em integrações | Mecanismos de validação e checksum em todas as integrações | Dados íntegros em todas as plataformas | Redução de 15-25% para <5% em erros de consolidação |
+
+**Disponibilidade e Tolerância a Falhas:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Arquitetura resiliente com redundância | Implementar mecanismos de failover e backup automático | Continuidade operacional mesmo em falhas críticas | SLA de disponibilidade >99,5% |
+| Recuperação automática de falhas | Sistema capaz de se recuperar de falhas sem intervenção manual | Redução de tempo de inatividade | Redução de falhas de 3 dias para <4 horas |
+| Monitoramento proativo | Alertas automáticos de anomalias e falhas iminentes | Prevenção de incidentes antes que afetem operação | Detecção 35% mais precoce de riscos |
+| Operação contínua multiplataforma | Sistema resiliente mesmo com mudança de plataformas subjacentes | Flexibilidade para evolução tecnológica | Zero downtime em migrações |
+
+**Desempenho e Eficiência:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Automação de entrada de dados | Redução de processos manuais com IA | Economia de 720-1.200 horas/mês | Redução de 30% no tempo de entrada/validação |
+| Geração automatizada de relatórios | Relatórios gerados em minutos ao invés de dias | Economia de 300-500 horas/mês | Redução de 50% no tempo de geração |
+| Assistente inteligente de dúvidas | Respostas instantâneas sem dependência de especialistas | Economia de 400-600 horas/mês | Redução de 40% no tempo gasto com dúvidas |
+| Consolidação inteligente multiplataforma | Integração automática entre sistemas | Economia de 350-550 horas/mês | Redução de 40% no tempo de consolidação |
+| Otimização de processos de aprovação | Workflows automatizados e inteligentes | Agilidade em 200-400 aprovações/mês | Redução de 25% no tempo de aprovação |
+
+**Precisão e Qualidade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Validação automática de dados | Verificação de qualidade via IA | Dados mais confiáveis para decisões | Redução de erros de 10-20% para <5% |
+| Análise preditiva de riscos | Detecção precoce de problemas em projetos | Projetos mais resilientes | Aumento de 35% na detecção precoce |
+| Avaliação de qualidade de planejamento | Nota automática com sugestões de melhoria | Planos de projeto mais robustos | Melhoria de 40% na qualidade do planejamento |
+| Controle de conformidade automatizado | Verificação contínua de aderência a normativos | Conformidade garantida | Melhoria de 30% na conformidade com SLA |
+
+**Transparência e Proatividade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Dashboards em tempo real | Visibilidade instantânea do status de todos os projetos | Decisões mais rápidas e informadas | Acesso a informações em <5 segundos |
+| Alertas e lembretes proativos | Sistema identifica e notifica pendências automaticamente | Maior aderência a prazos | Redução de 25% em pendências não atendidas |
+| Relatórios auditáveis | Geração automática com trilha de auditoria | Transparência total para stakeholders | 100% de rastreabilidade em relatórios |
+| Comunicação automatizada | Notificações e atualizações automáticas para partes interessadas | Melhor comunicação com stakeholders | Redução de 40% em tempo de comunicação |
+
+**Métricas Consolidadas de SLA:**
+
+| Indicador | Valor Atual | Meta Novo Sistema | Melhoria Esperada |
+|-----------|-------------|-------------------|-------------------|
+| Disponibilidade do sistema | ~95% | >99,5% | +4,5% |
+| Tempo de resposta médio | Minutos/Horas | <5 segundos | Redução de 95% |
+| Taxa de erros em dados | 10-25% | <5% | Redução de 50-80% |
+| Conformidade com prazos | 70-80% | >95% | +15-25% |
+| Tempo de geração de relatórios | Dias | Minutos | Redução de 99% |
+| Tempo de recuperação (MTTR) | Até 3 dias | <4 horas | Redução de 95% |
 
 ---
 
