@@ -60,18 +60,100 @@ _(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando s
 ---
 
 ## 2.2 Riscos e Oportunidades
-_(Identifique riscos e oportunidades associados ao sistema atual, considerando aspectos técnicos, de negócio e legais.)_
 
 ### Matriz de Riscos
-_(Insira aqui uma tabela com probabilidade × impacto dos riscos identificados.)_
+
+A matriz abaixo foi elaborada com base na análise do sistema atual de gestão de portfólio do Metrô-SP, considerando seus fluxos, limitações e potenciais de evolução. O objetivo é identificar vulnerabilidades técnicas, operacionais e de conformidade que possam impactar o desempenho e, ao mesmo tempo, apontar oportunidades de melhoria nos níveis de serviço (SLA) — especialmente em segurança, disponibilidade, rastreabilidade e desempenho.
+
+<div align="center">
+  <sub>Figura 2.2.1 - Matriz de Riscos</sub>
+  <br><br>
+  <img src="./img/matriz de risco.png" alt="Matriz SWOT" width="100%">
+  <br><br>
+  <sup>Fonte: Material produzido pela equipe do projeto (2025)</sup>
+</div>
 
 ### Riscos ligados ao sistema
-_(Liste vulnerabilidades técnicas, de negócio ou de conformidade legal observadas no sistema.)_
+**1. Falhas no Controle de Acesso Manual (SharePoint)**
+
+-  O controle de permissões é feito manualmente, sem automação, gerando vulnerabilidades.
+
+- Impacto: Possibilidade de acesso indevido a dados estratégicos, violando políticas de segurança e compliance.
+
+- Mitigação: Automação via Power Automate ou integração com Active Directory, criando regras automáticas de acesso.
+
+**2. Falta de Padronização nos Cronogramas dos Projetos**
+
+- Cada área utiliza ferramentas e formatos distintos (Excel, Project, etc.), dificultando a consolidação de informações.
+
+- Impacto: Dificuldade na leitura automatizada dos cronogramas e inconsistência em relatórios de desempenho.
+
+- Mitigação: Padronização de templates e integração direta com Power BI para leitura automatizada via Power Query.
+
+**3. Ausência de Rastreabilidade e Auditoria nas Alterações**
+
+- Falta de logs e versionamento estruturado nos artefatos, como TAPs e relatórios.
+
+- Impacto: Compromete a governança e a confiabilidade das informações durante auditorias internas.
+
+- Mitigação: Implementar trilhas automáticas de auditoria e versionamento no SharePoint.
+
+**4. Dependência de Preenchimentos Manuais nos Relatórios**
+
+- Os relatórios mensais de status são preenchidos manualmente pelos líderes de projeto.
+
+- Impacto: Reduz a eficiência do monitoramento e pode afetar indicadores de desempenho.
+
+- Mitigação: Uso de formulários padronizados e automação da coleta de dados via IA integrada ao BI.
+
+**5. Falhas de Segurança nas Integrações com Inteligência Artificial**
+
+- A integração futura com IA pode expor dados sensíveis se não houver conformidade e anonimização adequadas.
+
+- Impacto: Alto risco legal e reputacional por vazamento de informações sigilosas.
+
+- Mitigação: Aplicar políticas de anonimização e auditoria de acesso em todas as integrações com IA.
 
 ### Oportunidades de melhoria dos SLAs
-_(Descreva possibilidades de aprimorar níveis de serviço, incluindo segurança, disponibilidade, desempenho e tolerância a falhas.)_
+**1. Automação de Permissões e Hierarquias de Acesso**
 
----
+- Implantar controle automatizado de acessos e herança de permissões em nível de projeto e portfólio.
+
+- Benefício: Reduz erros humanos, aumenta a segurança e agiliza o processo de gestão de usuários.
+
+- Ganho: Maior confiabilidade e eficiência no controle de acessos.
+
+**2. Integração dos Cronogramas ao BI Corporativo**
+
+- Possibilitar a leitura e consolidação automática de cronogramas via Power Query.
+
+- Benefício: Reduz retrabalho e garante rastreabilidade e atualização em tempo real.
+
+- Ganho: Aumento da eficiência e confiabilidade dos relatórios de desempenho.
+
+**3. Implementação de Logs Estruturados e Versionamento Automático**
+
+- Criar trilhas de auditoria automáticas e versionamento centralizado nos artefatos.
+
+- Benefício: Maior integridade e conformidade nas auditorias internas.
+
+- Ganho: Reforça a governança e facilita o histórico de alterações.
+
+**4. Adoção de Inteligência Artificial para Monitoramento Automático**
+
+- Utilizar IA para gerar e resumir relatórios mensais automaticamente.
+
+- Benefício: Reduz erros manuais e otimiza o tempo de atualização dos indicadores.
+
+- Ganho: Aumento da agilidade e precisão nas informações estratégicas.
+
+**5. Uso de IA para Apoio Estratégico e Simulação de Portfólios**
+
+- Empregar IA para prever cenários e simular diferentes combinações de projetos e portfólios.
+
+- Benefício: Melhora na tomada de decisão e na priorização de investimentos.
+
+- Ganho: Aumenta o alinhamento entre portfólio, estratégia e resultados esperados.
 
 # 3. Visão de Modelo Comportamental (Simulação do Sistema Atual)
 
