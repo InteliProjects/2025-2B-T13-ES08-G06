@@ -197,7 +197,7 @@ A matriz abaixo foi elaborada com base na análise do sistema atual de gestão d
   <br><br>
   <sup>Fonte: Material produzido pela equipe do projeto (2025)</sup>
 </div>
-### Riscos ligados ao sistema
+
 
 **Riscos Técnicos:**
 
