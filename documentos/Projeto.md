@@ -188,8 +188,15 @@ O projeto propõe uma arquitetura tecnológica que organiza e padroniza esse flu
 _(Identifique riscos e oportunidades associados ao sistema atual, considerando aspectos técnicos, de negócio e legais.)_
 
 ### Matriz de Riscos
-_(Insira aqui uma tabela com probabilidade × impacto dos riscos identificados.)_
+A matriz abaixo foi elaborada com base na análise do sistema atual de gestão de portfólio do Metrô-SP, considerando seus fluxos, limitações e potenciais de evolução. O objetivo é identificar vulnerabilidades técnicas, operacionais e de conformidade que possam impactar o desempenho e, ao mesmo tempo, apontar oportunidades de melhoria nos níveis de serviço (SLA) — especialmente em segurança, disponibilidade, rastreabilidade e desempenho.
 
+<div align="center">
+  <sub>Figura 2.2.1 - Matriz de Riscos</sub>
+  <br><br>
+  <img src="./img/matriz de risco.png" alt="Matriz SWOT" width="100%">
+  <br><br>
+  <sup>Fonte: Material produzido pela equipe do projeto (2025)</sup>
+</div>
 ### Riscos ligados ao sistema
 
 **Riscos Técnicos:**
