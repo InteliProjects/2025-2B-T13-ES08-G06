@@ -32,28 +32,153 @@ Incluir Sumário
 # 1. Introdução
 
 ## 1.1 Termos e Abreviações
-_(Liste e defina siglas, termos técnicos e nomenclaturas utilizadas no projeto.)_
+| Termo / Abreviação | Definição |
+|---------------------|------------|
+| Metrô-SP | Companhia do Metropolitano de São Paulo, responsável pela operação e expansão da rede metroviária da Região Metropolitana de São Paulo. |
+| PMO Corporativo | Escritório de Gerenciamento de Projetos do Metrô-SP, responsável por estruturar e gerenciar o portfólio estratégico, garantindo alinhamento com os objetivos organizacionais e com o Planejamento Plurianual do Governo do Estado. |
+| Portfólio de Projetos | Conjunto de programas e projetos estratégicos gerenciados pelo PMO, que visam atender às metas corporativas e de governo. |
+| Arquitetura de Software | Estrutura organizacional de um sistema composta por componentes, interfaces e padrões que definem como o software é desenvolvido, mantido e integrado. |
+| Agente Inteligente | Sistema de software capaz de atuar de forma autônoma, analisando dados e executando tarefas ou recomendações com base em critérios pré-estabelecidos. |
+| Governança de Portfólio | Conjunto de processos, papéis e responsabilidades que garantem que os projetos estejam alinhados à estratégia organizacional, otimizando recursos e priorizando entregas. |
+| Integração de Sistemas | Processo de conectar diferentes aplicações ou bases de dados para permitir a troca de informações e o funcionamento coordenado de processos digitais. |
+| Rastreabilidade | Capacidade de acompanhar a origem, o histórico e as ações realizadas sobre os dados de um sistema, garantindo auditoria e confiabilidade. |
+| Escalabilidade | Propriedade de um sistema que permite expandir sua capacidade de processamento ou armazenamento sem comprometer o desempenho. |
+| Sustentabilidade Tecnológica | Capacidade de uma solução de se manter eficiente, atualizável e compatível com novas tecnologias ao longo do tempo, sem demandar reestruturações profundas. |
 
 ## 1.2 Contexto e Motivação
-_(Descreva o contexto do parceiro, o problema identificado e a motivação para o desenvolvimento da solução.)_
+A Companhia do Metropolitano de São Paulo é responsável pela operação e expansão da rede metroviária da Região Metropolitana de São Paulo, transportando diariamente milhões de passageiros e desempenhando papel central na mobilidade urbana da maior metrópole do país. Além de suas atividades operacionais, a empresa conduz um extenso portfólio de projetos estratégicos voltados à expansão, modernização e eficiência operacional, todos gerenciados sob a governança do PMO Corporativo.
 
-## 1.3 Objetivo
-_(Apresente o objetivo geral e os objetivos específicos do projeto.)_
+O atual processo de gestão do portfólio é robusto e estruturado, porém ainda exige grande esforço manual para coleta, validação e atualização de informações. Essa realidade gera dependência de planilhas, diferentes plataformas e verificações repetitivas, o que consome tempo e reduz a agilidade na análise dos resultados. Diante desse cenário, surgiu a necessidade de evoluir a arquitetura tecnológica que sustenta o ambiente de gestão do portfólio, criando uma base sólida e escalável para futuras integrações com soluções de automação e inteligência artificial.
+
+A motivação do projeto está em apoiar o Metrô-SP no avanço de sua transformação digital, promovendo uma arquitetura moderna que garanta segurança, rastreabilidade e eficiência no fluxo de informações. Essa evolução permitirá reduzir riscos operacionais, aumentar a confiabilidade dos dados e preparar a organização para incorporar tecnologias inteligentes de forma sustentável e estratégica.
 
 ---
+
+## 1.3 Objetivo
+### Objetivo Geral
+Desenvolver uma arquitetura de software flexível e sustentável para o ambiente de gestão de portfólio de projetos do Metrô de São Paulo, com foco em preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial.
+
+### Objetivos Específicos
+- Mapear os processos e fluxos críticos do portfólio atual, identificando pontos de ineficiência e oportunidades de automação.  
+- Definir uma arquitetura modular que permita escalabilidade, interoperabilidade e rastreabilidade das informações.  
+- Garantir padrões de segurança, confidencialidade e conformidade com as políticas internas da empresa.  
+- Propor camadas de integração que facilitem a adoção futura de soluções inteligentes sem necessidade de reestruturações profundas.  
+- Contribuir para a maturidade digital do PMO Corporativo, promovendo eficiência operacional e melhor aproveitamento dos recursos tecnológicos existentes.  
+
+---
+
 
 # 2. Descrição do Sistema Atual
 
 ## 2.1 Visão Geral e Contexto de Negócio
-_(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando seus pontos fortes e oportunidades de melhoria.)_
+
+O Metrô de São Paulo é uma das principais operadoras de transporte público do país e desempenha um papel estratégico na mobilidade urbana da Região Metropolitana. A empresa não apenas executa operações diárias de transporte, como também conduz uma série de programas e projetos voltados à expansão, modernização e sustentabilidade de sua rede. Para gerenciar esse ecossistema complexo, o PMO Corporativo coordena o portfólio estratégico, garantindo o alinhamento entre os objetivos corporativos e as metas de governo.
+
+O sistema atual de gestão de portfólio funciona como o núcleo de controle dessas iniciativas. Ele reúne informações sobre o desempenho físico, financeiro e operacional dos projetos, consolidando dados que subsidiam a tomada de decisão pela alta gestão. Apesar de possuir uma base sólida de governança, o processo ainda é fortemente dependente de controles manuais e da utilização de planilhas externas, o que limita a escalabilidade e aumenta a probabilidade de inconsistências.
+
+Entre os pontos fortes do modelo atual estão a maturidade metodológica do PMO, o alinhamento estratégico com o Planejamento Plurianual e o compromisso institucional com a transparência. Entretanto, há oportunidades claras de melhoria, especialmente na automação dos fluxos de informação, na padronização das integrações entre sistemas e na rastreabilidade dos dados.
+
+O projeto propõe, portanto, o desenvolvimento de uma arquitetura de software flexível e sustentável, capaz de suportar evoluções tecnológicas futuras e integrar, de forma segura, novos componentes de automação. Essa arquitetura atuará como base para reduzir retrabalhos, fortalecer a confiabilidade das informações e ampliar a capacidade analítica do Metrô, contribuindo diretamente para uma governança de portfólio mais eficiente, transparente e orientada por dados.
+
+---
 
 ### Business Drivers e Finalidade Baseada em Dados
-- **Setor de aplicação:** _(Informe o(s) setor(es) ou domínio(s) de atuação do sistema.)_
-- **Adição de valor:** _(Explique como o sistema agrega valor ao negócio ou aos usuários.)_
+- **Setor de aplicação:** 
+O projeto está inserido no setor de transporte público metropolitano, mais especificamente no sistema metroviário de São Paulo. A Companhia do Metrô é uma empresa pública fundada em 1968 e vinculada à Secretaria de Transportes Metropolitanos do Estado. É responsável pela operação, planejamento e expansão da rede sobre trilhos da Região Metropolitana de São Paulo, que transporta milhões de pessoas todos os dias e integra diversos modais, como trens e ônibus urbanos. Além de sua função operacional, o Metrô atua como agente de inovação e planejamento estratégico, conduzindo obras de alta complexidade técnica e social, que exigem governança sólida, eficiência de recursos e integração entre áreas de engenharia, operação e gestão.
+- **Adição de valor:** 
+O projeto gera valor para o Metrô de São Paulo ao propor uma arquitetura moderna, flexível e sustentável, pensada para preparar o ambiente tecnológico da companhia para a futura integração de soluções de inteligência artificial na gestão do portfólio de projetos. Hoje, grande parte das atividades relacionadas ao controle de dados, conformidade e acompanhamento de indicadores ainda depende de intervenções manuais, o que limita a agilidade e a consistência das informações.
+
+A nova arquitetura cria as bases para superar essas limitações, organizando os fluxos de dados, padronizando integrações e estabelecendo princípios de segurança, rastreabilidade e escalabilidade. Dessa forma, o Metrô passa a dispor de uma infraestrutura sólida que permitirá, no futuro, a adoção de agentes inteligentes e automações sem a necessidade de grandes reestruturações. Além de reduzir riscos e retrabalho, o projeto contribui para a evolução digital da empresa, fortalecendo a governança de portfólio e criando um ecossistema mais eficiente, transparente e preparado para decisões orientadas por dados.
+
+- **Processos de negócio e fluxos críticos suportados:**  
+  ## 2.1 Processos de Negócio e Fluxos Críticos Suportados
+
+O processo de gestão de portfólio do Metrô de São Paulo envolve diversas etapas que garantem o acompanhamento físico, financeiro e estratégico dos projetos corporativos. Esse fluxo é coordenado pelo PMO Corporativo, que consolida dados de diferentes áreas e gera relatórios de desempenho para a diretoria e para o Governo do Estado.  
+
+Apesar da maturidade do processo, boa parte das atividades ainda depende de intervenções manuais, planilhas e verificações repetitivas. Isso gera vulnerabilidades como retrabalho, inconsistência de dados e defasagem na atualização das informações.  
+
+O projeto propõe uma arquitetura tecnológica que organiza e padroniza esse fluxo, preparando o ambiente do portfólio para futuras integrações com sistemas inteligentes. Assim, a nova estrutura garantirá que os dados sejam processados de forma segura, rastreável e eficiente, reduzindo falhas humanas e aumentando a confiabilidade das informações.  
+
+---
+
+### **Fluxos Principais do Portfólio**
+
+| Etapa | Descrição | Responsável | Vulnerabilidades Atuais | Valor Esperado com a Nova Arquitetura |
+|-------|------------|--------------|--------------------------|----------------------------------------|
+| **1. Entrada de Dados dos Projetos** | Inserção de informações sobre escopo, cronograma, orçamento e indicadores. | Gerentes de projetos | Falta de padronização e alto risco de erro humano. | Padronização de formulários e registro centralizado de dados. |
+| **2. Consolidação e Validação** | Conferência e consolidação das informações enviadas pelas áreas. | PMO Corporativo | Processos manuais e lentos, sem integração entre sistemas. | Automação das validações e sincronização entre bases internas. |
+| **3. Monitoramento de Indicadores** | Acompanhamento de metas e desempenho do portfólio. | Diretoria e PMO | Indicadores defasados e consolidados tardiamente. | Atualização em tempo real e visualização integrada. |
+| **4. Geração de Relatórios** | Criação de relatórios corporativos e de governança. | PMO e Planejamento | Alto tempo de consolidação e divergências de dados. | Relatórios automatizados e integrados ao banco principal. |
+| **5. Armazenamento e Auditoria** | Registro histórico e rastreabilidade de alterações. | Governança e Compliance | Falta de logs e dificuldade em auditar mudanças. | Log estruturado, versionamento e trilhas de auditoria automatizadas. |
+
+---
+
+<p align="center">
+  <img src="./img/fluxograma.png" alt="Fluxograma de processos - situação atual e proposta" width="700"/>
+</p>
+
+**Figura 1 – Fluxo atual e proposto de gestão de portfólio do Metrô-SP**
+
+---
+
+### **Principais Benefícios Esperados**
+- Redução de erros e inconsistências nos dados.  
+- Eliminação de retrabalho e otimização do tempo de análise.  
+- Aumento da rastreabilidade e da confiabilidade das informações.  
+- Melhoria na governança e transparência dos resultados.  
+- Estrutura tecnológica pronta para suportar futuras automações e agentes inteligentes.
+
+
 - **Processos de negócio e fluxos críticos suportados:**  
   _(Descreva os fluxos de negócio suportados e o papel do sistema nesses fluxos. Inclua diagramas, fluxogramas ou tabelas se necessário.)_
 - **Volumes operacionais:**  
-  _(Informe dados quantitativos como número de usuários, transações, registros, incidentes ou falhas relevantes.)_
+  
+  **Métricas Operacionais da Rede Metroviária:**
+  
+  | Métrica | Valor | Observação |
+  |---------|-------|------------|
+  | Passageiros diários (rede total) | 4 milhões | Incluindo concessionárias |
+  | Passageiros diários (Metrô-SP) | 3 milhões | Linhas operadas diretamente |
+  | Passageiros transportados (2019 - rede total) | 1,5 bilhão | Ano recorde pré-pandemia |
+  | Passageiros transportados (2019 - Metrô-SP) | 1,1 bilhão | Linhas sob gestão direta |
+  | Linhas em operação | 6 totais / 4 diretas | Metrô-SP opera 4 linhas |
+  | Extensão da rede | 104,2 km / 71,4 km | Total / sob gestão direta |
+  | Estações | 91 totais / 63 diretas | Total / sob responsabilidade direta |
+  
+  **Volumes do PMO Corporativo (Estimativas):**
+  
+  | Métrica | Volume Mensal/Anual | Horas Estimadas |
+  |---------|---------------------|-----------------|
+  | Projetos ativos simultaneamente | 30-50 projetos | - |
+  | Novos projetos por ano | 80-120 projetos/ano | - |
+  | Equipe do PMO | 15-25 pessoas | - |
+  | Horas administrativas | - | 2.400-4.000 horas/mês |
+  | Documentos gerados | 150-300 documentos/mês | - |
+  | Relatórios de status | 30-50 relatórios/mês | - |
+  | Processos de aprovação | 200-400 processos/mês | - |
+  | Reuniões de acompanhamento | 120-200 reuniões/mês | - |
+  
+  **Vulnerabilidades e Taxas de Incidentes em Processos Manuais:**
+  
+  | Área de Vulnerabilidade | Nível de Risco | Taxa de Erro Estimada | Impacto Operacional |
+  |-------------------------|----------------|----------------------|---------------------|
+  | Processos Manuais de Entrada de Dados | Alto | 15-25% | Retrabalho, dados inconsistentes |
+  | Verificação de Qualidade das Informações | Alto | 10-20% | Decisões baseadas em informações imprecisas |
+  | Acompanhamento de Pendências | Médio-Alto | 20-30% | Atrasos em entregas, não conformidades |
+  | Geração de Relatórios | Médio | 10-15% | Tempo excessivo gasto em tarefas operacionais |
+  | Consolidação Multiplataforma | Alto | 15-25% | Perda de dados, duplicações, inconsistências |
+  | Controle de Conformidade e SLA | Médio-Alto | 12-18% | Multas, penalidades, perda de credibilidade |
+  | Rastreabilidade de Ações | Médio | 8-12% | Dificuldade em auditorias e compliance |
+  | Integração entre Sistemas | Alto | 18-28% | Processos fragmentados, baixa eficiência |
+  | Gestão de Mudanças de Portfólio | Médio | 10-15% | Desalinhamento estratégico |
+  
+  **Contexto de Falhas e Incidentes Críticos:**
+  
+  | Tipo de Incidente | Frequência/Duração | Impacto |
+  |-------------------|-------------------|---------|
+  | Falhas no sistema CCO (Centro de Controle Operacional) | Até 3 dias de duração | Operação comprometida |
+  | Incidentes críticos | A cada 4 dias em períodos de pico | Alta criticidade operacional |
+  | Operação manual emergencial | Velocidade reduzida (30 km/h) | Redução de capacidade operacional |
 - **Estratégias de crescimento:**  
   _(Explique planos ou estratégias de evolução do sistema frente aos desafios identificados.)_
 
@@ -63,13 +188,104 @@ _(Descreva o sistema atual sob a ótica arquitetural e de negócio, destacando s
 _(Identifique riscos e oportunidades associados ao sistema atual, considerando aspectos técnicos, de negócio e legais.)_
 
 ### Matriz de Riscos
-_(Insira aqui uma tabela com probabilidade × impacto dos riscos identificados.)_
+A matriz abaixo foi elaborada com base na análise do sistema atual de gestão de portfólio do Metrô-SP, considerando seus fluxos, limitações e potenciais de evolução. O objetivo é identificar vulnerabilidades técnicas, operacionais e de conformidade que possam impactar o desempenho e, ao mesmo tempo, apontar oportunidades de melhoria nos níveis de serviço (SLA) — especialmente em segurança, disponibilidade, rastreabilidade e desempenho.
 
-### Riscos ligados ao sistema
-_(Liste vulnerabilidades técnicas, de negócio ou de conformidade legal observadas no sistema.)_
+<div align="center">
+  <sub>Figura 2.2.1 - Matriz de Riscos</sub>
+  <br><br>
+  <img src="./img/matriz de risco.png" alt="Matriz SWOT" width="100%">
+  <br><br>
+  <sup>Fonte: Material produzido pela equipe do projeto (2025)</sup>
+</div>
+
+
+**Riscos Técnicos:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Fragmentação de plataformas | Sistema atual distribuído em múltiplas ferramentas (SharePoint, Power BI, MIRO, MS Office) sem integração adequada | Alto - Perda de dados, duplicações, inconsistências (15-25% taxa de erro) | Alta |
+| Dependência de processos manuais | 15-25% de erros em entrada de dados manual, 10-20% em verificação de qualidade | Alto - Retrabalho constante e dados inconsistentes | Alta |
+| Baixa rastreabilidade de ações | Dificuldade em auditorias e compliance (8-12% taxa de erro) | Médio - Riscos em auditorias e não repúdio de ações | Média |
+| Integração precária entre sistemas | 18-28% de taxa de erro em processos de integração | Alto - Processos fragmentados e baixa eficiência | Alta |
+| Vulnerabilidade a falhas do CCO | Histórico de falhas com duração de até 3 dias | Alto - Operação comprometida, necessidade de operação manual reduzida | Média |
+
+**Riscos de Negócio:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Não conformidade com SLA | 12-18% de taxa de erro em controle de conformidade | Alto - Multas, penalidades, perda de credibilidade | Média-Alta |
+| Atrasos em entregas | 20-30% de pendências não atendidas no prazo | Médio-Alto - Atrasos em entregas, não conformidades | Alta |
+| Desalinhamento estratégico | 10-15% de erros em gestão de mudanças de portfólio | Médio - Projetos desalinhados com objetivos organizacionais | Média |
+| Sobrecarga operacional | 2.400-4.000 horas/mês em tarefas administrativas manuais | Alto - Equipe focada em tarefas operacionais ao invés de estratégicas | Alta |
+| Decisões baseadas em dados imprecisos | 10-20% de erros na verificação de qualidade das informações | Alto - Decisões estratégicas comprometidas | Média-Alta |
+
+**Riscos de Conformidade e Legal:**
+
+| Risco | Descrição | Impacto | Probabilidade |
+|-------|-----------|---------|---------------|
+| Violação de confidencialidade | Risco de compartilhamento de dados por serviços externos não homologados | Crítico - Vazamento de dados estratégicos, questões legais | Baixa-Média |
+| Falta de não repúdio | Ausência de registro imutável de ações realizadas no sistema | Médio-Alto - Dificuldade em comprovar ações em processos legais | Média |
+| Não conformidade regulatória | Dificuldade em atender requisitos de compliance e auditorias | Alto - Penalidades, multas, perda de credibilidade institucional | Média |
+| Integridade de dados comprometida | Perda ou corrupção de dados em consolidações multiplataforma (15-25%) | Alto - Impacto em relatórios e decisões estratégicas | Média-Alta |
 
 ### Oportunidades de melhoria dos SLAs
-_(Descreva possibilidades de aprimorar níveis de serviço, incluindo segurança, disponibilidade, desempenho e tolerância a falhas.)_
+
+**Segurança e Confidencialidade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Implementação de controles de acesso baseados em perfil | Garantir que cada usuário acesse apenas informações permitidas ao seu perfil | Conformidade com LGPD e normas de segurança | Redução de 100% em acessos não autorizados |
+| Rastreabilidade com não repúdio | Registro imutável de todas as ações realizadas no sistema, incluindo consultas | Auditabilidade completa e evidências irrefutáveis | Melhoria de 30% na rastreabilidade (de 88-92% para 100%) |
+| Criptografia e confidencialidade de dados | Garantir que dados não sejam compartilhados por serviços externos não homologados | Proteção total de informações estratégicas | Eliminação de riscos de vazamento |
+| Integridade em integrações | Mecanismos de validação e checksum em todas as integrações | Dados íntegros em todas as plataformas | Redução de 15-25% para <5% em erros de consolidação |
+
+**Disponibilidade e Tolerância a Falhas:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Arquitetura resiliente com redundância | Implementar mecanismos de failover e backup automático | Continuidade operacional mesmo em falhas críticas | SLA de disponibilidade >99,5% |
+| Recuperação automática de falhas | Sistema capaz de se recuperar de falhas sem intervenção manual | Redução de tempo de inatividade | Redução de falhas de 3 dias para <4 horas |
+| Monitoramento proativo | Alertas automáticos de anomalias e falhas iminentes | Prevenção de incidentes antes que afetem operação | Detecção 35% mais precoce de riscos |
+| Operação contínua multiplataforma | Sistema resiliente mesmo com mudança de plataformas subjacentes | Flexibilidade para evolução tecnológica | Zero downtime em migrações |
+
+**Desempenho e Eficiência:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Automação de entrada de dados | Redução de processos manuais com IA | Economia de 720-1.200 horas/mês | Redução de 30% no tempo de entrada/validação |
+| Geração automatizada de relatórios | Relatórios gerados em minutos ao invés de dias | Economia de 300-500 horas/mês | Redução de 50% no tempo de geração |
+| Assistente inteligente de dúvidas | Respostas instantâneas sem dependência de especialistas | Economia de 400-600 horas/mês | Redução de 40% no tempo gasto com dúvidas |
+| Consolidação inteligente multiplataforma | Integração automática entre sistemas | Economia de 350-550 horas/mês | Redução de 40% no tempo de consolidação |
+| Otimização de processos de aprovação | Workflows automatizados e inteligentes | Agilidade em 200-400 aprovações/mês | Redução de 25% no tempo de aprovação |
+
+**Precisão e Qualidade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Validação automática de dados | Verificação de qualidade via IA | Dados mais confiáveis para decisões | Redução de erros de 10-20% para <5% |
+| Análise preditiva de riscos | Detecção precoce de problemas em projetos | Projetos mais resilientes | Aumento de 35% na detecção precoce |
+| Avaliação de qualidade de planejamento | Nota automática com sugestões de melhoria | Planos de projeto mais robustos | Melhoria de 40% na qualidade do planejamento |
+| Controle de conformidade automatizado | Verificação contínua de aderência a normativos | Conformidade garantida | Melhoria de 30% na conformidade com SLA |
+
+**Transparência e Proatividade:**
+
+| Oportunidade | Descrição | Benefício Esperado | Indicador de Melhoria |
+|--------------|-----------|-------------------|----------------------|
+| Dashboards em tempo real | Visibilidade instantânea do status de todos os projetos | Decisões mais rápidas e informadas | Acesso a informações em <5 segundos |
+| Alertas e lembretes proativos | Sistema identifica e notifica pendências automaticamente | Maior aderência a prazos | Redução de 25% em pendências não atendidas |
+| Relatórios auditáveis | Geração automática com trilha de auditoria | Transparência total para stakeholders | 100% de rastreabilidade em relatórios |
+| Comunicação automatizada | Notificações e atualizações automáticas para partes interessadas | Melhor comunicação com stakeholders | Redução de 40% em tempo de comunicação |
+
+**Métricas Consolidadas de SLA:**
+
+| Indicador | Valor Atual | Meta Novo Sistema | Melhoria Esperada |
+|-----------|-------------|-------------------|-------------------|
+| Disponibilidade do sistema | ~95% | >99,5% | +4,5% |
+| Tempo de resposta médio | Minutos/Horas | <5 segundos | Redução de 95% |
+| Taxa de erros em dados | 10-25% | <5% | Redução de 50-80% |
+| Conformidade com prazos | 70-80% | >95% | +15-25% |
+| Tempo de geração de relatórios | Dias | Minutos | Redução de 99% |
+| Tempo de recuperação (MTTR) | Até 3 dias | <4 horas | Redução de 95% |
 
 ---
 
@@ -80,23 +296,147 @@ Esta seção deve apresentar a **modelagem comportamental** do sistema atual e o
 ---
 
 ## 3.1 Estrutura Estática do Modelo
-_(Apresente os elementos e parâmetros da simulação, evidenciando como o modelo representa o comportamento do sistema atual.)_
 
-- **Elementos do sistema envolvidos nos RNFs selecionados:**  
-  _(Liste os componentes, módulos, serviços ou processos do sistema que serão considerados na simulação, e associe-os aos RNFs analisados.)_
+### 3.1.1 Tipos de Acesso e Contexto Operacional
 
-- **Estrutura e conexões entre os elementos:**  
-  _(Descreva as relações entre os componentes simulados e justifique a escolha dos parâmetros de simulação. Pode incluir diagramas, fluxos de dados, filas, threads e elementos paralelos de processamento.)_
+&emsp;O sistema do Metrô possui **dois tipos distintos de acesso**, cada um com características e exigências próprias em termos de carga, segurança e disponibilidade:
+
+| Tipo de Acesso | Público-Alvo | Características | RNFs mais impactados |
+|----------------|---------------|-----------------|----------------------|
+| **1. Acesso Interno** | Colaboradores e gestores do Metrô-SP | Ambiente autenticado; uso controlado; até ~500 usuários simultâneos; operações administrativas e de gestão de projetos. | **Rastreabilidade**, **Segurança** e **Integridade dos dados**. |
+| **2. Acesso Público** | Cidadãos e sociedade civil | Consulta aberta de documentos; alto volume de acessos em horários de pico; comportamento imprevisível. | **Disponibilidade**, **Desempenho** e **Usabilidade da busca**. |
+
+&emsp;Essas distinções afetam diretamente a modelagem dos cenários de simulação.  
+&emsp;O **acesso público** tende a apresentar picos de requisições significativamente maiores, especialmente durante períodos de divulgação de novos projetos ou relatórios.  
+&emsp;Já o **acesso interno** tem menor variação de carga, mas exige rastreabilidade e segurança mais rigorosas.
+
+---
+
+### 3.1.2 Elementos do sistema envolvidos nos RNFs selecionados
+
+- **RNF 1 — Disponibilidade (Confiabilidade):**  
+  - Traffic Manager / Azure Load Balancer; health checks (5 s); circuit breaker (abre com 50 % de falhas em 30 s); ambiente multi-AZ; replicação assíncrona (RPO 15 min); autoscaling com mínimo de 2 pods por zona.  
+  - **Níveis simulados:** AS-IS (única zona, sem redundância) × TO-BE (multi-AZ com failover automático).  
+  - **Métricas:** uptime, MTTR, janelas de indisponibilidade e backlog durante failover.  
+
+- **RNF 2 — Escalabilidade e Desempenho (Eficiência):**  
+  - API Gateway → Service Bus (fila) → workers (pods) com threads; Redis (cache 60–80 %); CDN de estáticos.  
+  - **Níveis simulados:** c pods ∈ {2, 4, 8}; w threads/pod ∈ {4, 8}; picos variam conforme o tipo de acesso:  
+    - **Interno:** até 500 usuários (~200 req/s).  
+    - **Público:** acesso público (~2000–4000 req/s).  
+  - **Métricas:** throughput (req/s), latência p50/p95/p99, Wq (fila) e timeouts.  
+
+- **RNF 3 — Rastreabilidade / Auditabilidade (Segurança):**  
+  - Serviço de auditoria append-only com hash (SHA-256); carimbo temporal; RBAC/ABAC; banco dedicado replicado.  
+  - **Níveis simulados:** 1k, 5k e 10k eventos/min com perda de rede de 0,5–1 %.  
+  - **Métricas:** cobertura de log, latência p95 de escrita, taxa de reprocesso e detecção de adulteração.  
+
+- **RNF 4 — Usabilidade e Busca Inteligente (PLN):**  
+  - Mecanismo híbrido (keyword + semântico); índice de embeddings; curadoria de sinônimos; telemetria de busca.  
+  - **Níveis simulados:** coleções de 50k e 250k documentos; cold-start × cache aquecido.  
+  - **Métricas:** tempo até o 1º resultado (p95), sucesso na 1ª busca, cliques/tarefa e abandono.  
+
+---
+
+### 3.1.3 Estrutura e conexões entre os elementos
+
+- **Pipeline de requisições:**  
+  - **Entradas λ(t):** 
+    - **Interno:** base 100 req/s; picos de 200 req/s entre 10 h e 16 h.  
+    - **Público:** base 500 req/s; picos de 2000–4000 req/s; jitter ± 10 %.  
+
+  - **Processamento:** API Gateway → fila (Service Bus) → c pods × w threads. Tempos de serviço log-normal: 
+    - Document ≈ 60 ms (σ 20);
+    - Search keyword ≈ 80 ms; 
+    - Semântico ≈ 120 ms (com cache 45–60 ms);
+    - Timeout 300 ms; 
+    - DLQ em estouro; 
+    - Circuit-breaker abre com 50 % de falhas em 30 s (meia-vida 60 s).  
+
+  - **Saídas:** throughput, latência p95/p99, Wq, timeouts e tamanho médio de fila.  
+
+- **Fluxo de consultas e ataques (privacidade):**  
+  - 2–5 % de consultas maliciosas (SQLi, scraping, authZ-bypass) com bursts às 12 h e 18 h.  
+
+  - WAF (detecção 99 %, FP 0,3 %) → AuthN (OIDC) → ABAC → Audit → Search.  
+
+  - **Métricas:** consultas seguras, bloqueadas, incidentes (FN) e latência por classe.  
+
+- **Auditoria append-only:**  
+  - 1k – 10k eventos/min; perda de rede 0,5–1 %; buffer → escrita assíncrona em batch (10–50) → hashing encadeado → replicação.  
+
+  - **Saídas:** cobertura 100 %, p95 de escrita < 50 ms, reprocessos e provas de imutabilidade.  
+
+- **Disponibilidade / failover:**  
+  - Falha de nó (1/100 h), falha de zona (1/1000 h), manutenção (15 min/mês).  
+
+  - Health-checks (5 s), promoção automática (RTO ≤ 30 min), redistribuição de tráfego.  
+
+  - **Saídas:** MTTR, perda de throughput, SLO mensal e error-budget.  
+
+- **Parâmetros-resumo TO-BE:** 
+  - c pods = 4 (→ escala automática até 12–16 em pico público);  
+  - w threads/pod = 8; 
+  - timeout 3 s; 
+  - fila máx 10k; 
+  - cache-hit 70 %; 
+  - pico público 2000–4000 req/s por 20 min.  
 
 ---
 
 ## 3.2 Modelagem Comportamental e Simulação dos RNFs
-_(Descreva os cenários de simulação definidos, os dados utilizados, as execuções realizadas e os resultados obtidos.)_
 
-- **Cenários de simulação:** _(Liste os cenários e parâmetros simulados.)_  
-- **Dados e evidências:** _(Apresente os registros de simulação e as métricas observadas.)_
+### 3.2.1 Cenários de simulação
+  - **S1: Pico controlado de acessos (RNF: Desempenho / Disponibilidade):**  
+    - Simula o acesso **público** simultâneo (λ ≈ 2000–4000 req/s).  
+    - Objetivo: comparar throughput, latência p95/p99 e timeouts entre AS-IS × TO-BE.  
+  - **S2: Falha de zona durante pico (RNF: Disponibilidade):**  
+    - Simula falha de uma zona em meio ao pico público.
+    - Objetivo: medir MTTR efetivo, backlog máximo e SLO.  
+  - **S3: Tráfego misto com ataques (RNF: Segurança / Auditabilidade + Desempenho):**  
+    - Simula o uso combinado (interno + público) com 5 % de requisições maliciosas em bursts.  
+    - Objetivo: avaliar taxa de bloqueio, incidentes (FN) e impacto na latência.  
+  - **S4: Busca híbrida em coleção grande (RNF: Usabilidade / PLN + Desempenho):**  
+    - Simula o comportamento de busca no acesso **público** com 250k documentos.  
+    - Objetivo: medir tempo até 1º resultado (p95) e sucesso na 1ª busca, considerando cold-start × cache aquecido.  
+  - **S5: Auditoria sob carga com perda de rede (RNF: Auditabilidade / Integridade):**  
+    - Simula o acesso **interno**, com 10k eventos/min por 15 min e perda de rede de 1 %.  
+    - Objetivo: avaliar cobertura de log, p95 de escrita e imutabilidade.  
 
 ---
+
+### 3.2.2 Dados e evidências
+  - Registros de simulação salvos em `/documentos/simulacao/dados-cenarios.csv` (séries temporais) e `/documentos/simulacao/metricas-resumo.csv` (KPIs por cenário).  
+  - Gráficos esperados: linhas (λ, throughput, backlog); boxplots (latências); barras (consultas seguras/bloqueadas); séries temporais (cobertura de log).  
+
+  - **KPIs planejados por cenário:**  
+    - **S1:** throughput, p95/p99, Wq, timeouts, DLQ.  
+    - **S2:** MTTR, perda de throughput, backlog máx, SLO, error-budget.  
+    - **S3:** % bloqueio (WAF/ABAC), % incidentes (FN), latência p95 por classe.  
+    - **S4:** p95 1º resultado, sucesso 1ª busca, cliques/tarefa.  
+    - **S5:** cobertura de log, p95 escrita, reprocessos, verificação de hash.  
+
+  - **Critérios de aceitação (TO-BE):**  
+    - Disponibilidade ≥ 99,9 %; MTTR ≤ 30 s em falha de zona; p95 ≤ 300 ms em pico; timeouts ≤ 1 %.  
+    - Bloqueio de ataques ≥ 99 %; FN ≤ 0,1 %.  
+    - Cobertura de auditoria 100 %; p95 escrita ≤ 50 ms.  
+    - Sucesso na 1ª busca ≥ 90 %; p95 ≤ 450 ms (250k docs).  
+
+---
+
+**Tabela de traço (RNF × Cenários × Métricas)**
+
+<div align="center">
+
+| RNF | Cenários | Principais métricas |
+| --- | --- | --- |
+| Disponibilidade | S1, S2 | uptime, MTTR, perda de throughput, backlog, error-budget |
+| Desempenho / Escalabilidade | S1, S2, S4 | throughput, p95/p99, Wq, timeouts, p95 1º resultado |
+| Rastreabilidade / Auditabilidade | S3, S5 | cobertura de log, p95 escrita, reprocessos, tamper-evidence |
+| Usabilidade / Busca Inteligente | S4 | sucesso 1ª busca, p95 1º resultado, cliques/tarefa, abandono |
+
+</div>
+
 
 ## 3.3 Consolidação dos Resultados da Simulação
 _(Apresente uma análise integrada dos resultados obtidos nas simulações, destacando os principais achados e implicações para a arquitetura do sistema.)_
@@ -111,12 +451,141 @@ O objetivo é evidenciar as melhorias esperadas no sistema novo, considerando **
 ---
 
 ## 4.1 Requisitos Não Funcionais do Sistema Novo
-_(Mapeie os requisitos não funcionais priorizados para orientar o desenvolvimento do novo sistema.)_
 
-- **Requisitos vulneráveis no sistema atual:** _(Liste e descreva sucintamente os RNFs com fragilidades observadas.)_  
-- **Seleção dos RNFs críticos (2 a 4):** _(Justifique a escolha dos RNFs que terão foco no projeto, relacionando-os às estratégias do negócio e aos riscos identificados.)_
+### 4.1.1 Requisitos vulneráveis no sistema atual
+
+Conforme a análise do cenário **AS-IS**, foram identificadas vulnerabilidades associadas aos principais Requisitos Não Funcionais (RNFs) conforme as normas **ISO 25010** e **ISO 10746/ODP**, considerando as perspectivas de **Segurança, Confiabilidade, Eficiência de Desempenho, Usabilidade** e **Manutenibilidade**.
+
+| RNF                                                                 | Vulnerabilidade Observada                                                           | Risco de Negócio                                  | Indicador Atual (Baseline)                                      |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------- |
+| **Rastreabilidade/Auditabilidade** (Segurança: accountability)      | Alterações em documentos (PDF/planilhas) sem trilha completa (quem, o quê, quando). | Fraudes, disputas contratuais, não conformidade.  | % de eventos sem log; nº de incidentes de “autor desconhecido”. |
+| **Disponibilidade** (Confiabilidade)                                | Ambiente sem redundância e alto acoplamento; quedas durante picos de acesso.        | Perda de receita e paralisação operacional.       | Uptime mensal, MTTR, nº de incidentes por pico.                 |
+| **Escalabilidade e Desempenho** (Eficiência de Desempenho)          | Busca e geração de relatórios degradam com volume; ausência de autoscaling e cache. | Respostas lentas e gargalos em horários críticos. | p95/p99 de latência; throughput (req/s).                        |
+| **Usabilidade e Descoberta de Informação** (Usabilidade)            | Busca literal em PDFs; baixa encontrabilidade e navegação não orientada a tarefas.  | Retrabalho, erros e baixa adoção da solução.      | Tempo para localizar artefato; taxa de sucesso na 1ª busca.     |
+| **Integridade/Versionamento de Dados** (Segurança/Manutenibilidade) | Múltiplas cópias divergentes sem controle de versão imutável.                       | Decisões baseadas em documentos desatualizados.   | % de documentos com versão única; incidentes de inconsistência. |
+| **Observabilidade** (Manutenibilidade)                              | Logs dispersos, sem correlação e ausência de métricas/tracing.                      | MTTR elevado e dificuldade de diagnóstico.        | Cobertura de logs por domínio; tempo médio de diagnóstico.      |
+
+Essas vulnerabilidades impactam diretamente a confiabilidade e a eficiência do ambiente atual do **PMO do Metrô-SP**, comprometendo a rastreabilidade e a consistência operacional necessárias para a automação inteligente planejada.
 
 ---
+
+### 4.1.2 Seleção dos RNFs críticos (2 a 4)
+
+Com base na análise de risco e impacto sobre os objetivos estratégicos do Metrô-SP, foram priorizados **quatro RNFs críticos** para o redesenho do sistema (**TO-BE**). A seleção foi fundamentada em critérios de **valor de negócio, risco operacional e alinhamento ao roadmap de IA corporativa**.
+
+| RNF Crítico                                                   | Justificativa de Seleção                                                                        | Conexão com Estratégia e Riscos                                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Disponibilidade (SLO de negócio 99,9%)**                    | Garante continuidade dos serviços críticos e estabilidade operacional durante picos sazonais.   | **Crescimento e sazonalidade:** mitigação de paradas em horários de fechamento e alta demanda. |
+| **Escalabilidade e Desempenho (Eficiência sob carga)**        | Sustenta o aumento de volume de usuários e relatórios sem degradação.                           | **Eficiência e OPEX:** redução de gargalos e melhoria da experiência sob carga.                |
+| **Rastreabilidade e Auditabilidade (Compliance e confiança)** | Permite evidência forense e accountability sobre qualquer modificação.                          | **Compliance e reputação:** reduz risco regulatório e disputas internas/externas.              |
+| **Usabilidade com Busca Inteligente (PLN)**                   | Facilita a encontrabilidade de artefatos e otimiza a navegação por meio de indexação semântica. | **Produtividade e adoção:** melhora a eficiência operacional e reduz o tempo de busca.         |
+
+Esses RNFs endereçam diretamente as dimensões da **ISO 10746/ODP**, conforme os pontos de vista:
+
+* **Empresa:** Políticas de SLO/SLA e trilhas de auditoria.
+* **Informação:** Modelo canônico e versionamento de documentos.
+* **Computacional:** Serviços de *Search*, *Audit*, *AuthZ* e *Document*.
+* **Engenharia:** Observabilidade, filas, cache e métricas de desempenho.
+* **Tecnologia:** Bancos com replicação, message broker e APM para rastreio.
+
+Em conjunto, esses requisitos sustentam a visão de uma arquitetura **resiliente, auditável e centrada em IA**, garantindo confiabilidade e eficiência contínuas para o **portfólio de projetos do Metrô-SP**.
+
+### 4.1.3 Estrutura estática do modelo
+
+#### Elementos por RNF
+
+| RNF                                                           | Elementos Envolvidos                                                                                                                                                                           | Nível de Melhoria                                                                                                       | Descrição da Simulação                                                                       |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **1. Disponibilidade (Confiabilidade)**                       | - Balanceador de carga (Azure Load Balancer / Traffic Manager)<br>- Servidores redundantes em múltiplas zonas (multi-AZ)<br>- Health Checks + Circuit Breaker<br>- Backup/Restore e replicação | **AS-IS:** ambiente único, sem redundância.<br>**TO-BE:** disponibilidade 99,9%, RPO ≤ 15min, RTO ≤ 30min               | Simulação de falhas e failover para verificar uptime e MTTR sob carga simulada.              |
+| **2. Escalabilidade e Desempenho (Eficiência de Desempenho)** | - Filas assíncronas (Azure Service Bus)<br>- Cache distribuído (Redis)<br>- CDN para estáticos<br>- Auto Scaling de contêineres                                                                | **AS-IS:** degradação em picos e lentidão de relatórios.<br>**TO-BE:** throughput ≥ 200 req/s sustentado, p95 ≤ 300 ms. | Simulação de 500 usuários simultâneos com picos de requisição e análise de latência p95/p99. |
+| **3. Rastreabilidade e Auditabilidade (Segurança)**           | - Append-only audit log com hash<br>- Controle RBAC/ABAC<br>- Banco de auditoria separado e imutável                                                                                           | **AS-IS:** logs dispersos e incompletos.<br>**TO-BE:** 100% dos eventos críticos logados, tamper-evidence validada.     | Simulação de operações CRUD com verificação de hash, timestamps e autoria de usuário.        |
+| **4. Usabilidade e Busca Inteligente (Usabilidade/PLN)**      | - Mecanismo híbrido (keyword + semântico)<br>- Indexação com embeddings (Azure Cognitive Search)<br>- UX orientada a tarefas<br>- Curadoria de sinônimos                                       | **AS-IS:** busca literal e pouco eficiente.<br>**TO-BE:** sucesso ≥ 90% na 1ª tentativa, tempo médio ≤ 45s.             | Simulação de buscas por artefatos de projeto com telemetria de tempo e taxa de sucesso.      |
+
+---
+
+#### 4.1.3.1 Estrutura e Conexões do Modelo
+
+**Camadas Arquiteturais (visão ODP/Computacional e Engenharia)**
+
+* **Frontend (UX/Portal PMO):** acessado via SharePoint com integração Power BI; coleta telemetria de busca e interação.
+* **Middleware (API Gateway + Filas):** media chamadas para serviços de auditoria, busca e documentos.
+* **Serviços Principais (Microserviços):**
+
+  * **Audit Service:** registra logs imutáveis com hash e carimbo temporal.
+  * **Search Service:** realiza consultas híbridas (texto + vetor).
+  * **Document Service:** gerencia versões e metadados de portfólio.
+  * **Monitor Service:** coleta métricas (uptime, latência, throughput).
+* **Banco e Infraestrutura (Camada de Dados e Engenharia):**
+
+  * Banco relacional (PostgreSQL/Azure SQL) + Storage para versões.
+  * Redis para cache, Service Bus para mensageria, APM (Application Insights) para tracing.
+
+
+#### 4.1.3.2 Diagrama RM-ODP Simplificado (PlantUML)
+
+<p align="center">
+  <img src="./img/rnfs.png" alt="Diagrama RM-ODP - Estrutura Estática do Modelo" width="750"/>
+  <br/>
+  <em>Figura 1 — Diagrama RM-ODP: Estrutura Estática do Modelo.</em>
+</p>
+
+
+#### 4.1.3.3 Justificativa de Parametrização
+
+| Entrada                          | Saída                              | Métricas-Alvo               | Justificativa                                                              |
+| -------------------------------- | ---------------------------------- | --------------------------- | -------------------------------------------------------------------------- |
+| Nº de usuários simultâneos (500) | Throughput e latência (req/s e ms) | p95 ≤ 300 ms                | Reflete pico realista de uso pelo PMO durante fechamento de portfólio.     |
+| Falhas de nó (1/100h)            | MTTR e uptime (%)                  | 99,9% uptime                | Reproduz incidentes típicos de manutenção e valida resiliência multi-zona. |
+| Eventos CRUD por usuário         | Logs e hashes gerados              | 100% cobertura de log       | Assegura conformidade e rastreabilidade de todas as ações.                 |
+| Consultas de busca (100/dia)     | Taxa de sucesso e tempo médio      | 90% sucesso na 1ª tentativa | Mede eficácia de UX + motor de busca semântico.                            |
+
+---
+
+#### 4.1.3.4 Valor de Negócio (Síntese Técnica)
+
+A estrutura modelada garante **resiliência, performance e confiabilidade auditável**, permitindo que o Metrô tenha uma base sólida para evolução com IA. Cada RNF reforça pilares críticos do negócio: **operacionalidade contínua (disponibilidade)**, **resposta sob pico (desempenho)**, **conformidade (rastreabilidade)** e **eficiência de uso (usabilidade)** — diretamente alinhados à visão de arquitetura sustentável e ao roadmap de automação inteligente do PMO.
+
+---
+
+### 4.1.4 Evidências de Melhoria e Plano de Validação
+
+Para garantir que as melhorias planejadas sejam mensuráveis e alinhadas aos objetivos de negócio do Metrô-SP, foram definidos indicadores de desempenho e critérios de aceitação baseados em medições objetivas e auditorias contínuas.
+
+#### Indicadores e Metas de Usabilidade
+
+| Indicador (Usabilidade) | Baseline (AS-IS)* | Meta 90 dias (TO-BE) | Como Medir |
+|--------------------------|-------------------|----------------------|-------------|
+| **Tempo para encontrar artefato (p95)** | A levantar (ex.: 6 min) | ≤ 45 s | *Product analytics* + *tracing* de buscas |
+| **Sucesso na 1ª busca** | 55–65% | ≥ 90% | Testes moderados + logs de busca |
+| **Erros por uso indevido (edições sem trilha)** | 5/mês | 0/mês | Auditoria mensal do audit log |
+| **SUS (System Usability Scale)** | 62 | ≥ 82 | Pesquisa trimestral com usuários |
+| **Tempo de onboarding (T90)** | 3 dias | ≤ 1 dia | Medição de tempo até “primeira vitória” |
+
+> *O baseline será coletado nas duas primeiras semanas com instrumentação de telemetria e 5–7 testes de usabilidade moderados focados em tarefas críticas.*
+
+#### Plano de Medição e Validação
+
+- **Telemetria:** Coleta de eventos de busca, abertura e edição; uso de *trace IDs* ponta a ponta; *RUM* (Real User Monitoring) para latência.  
+- **Testes de Carga:** Simulações de pico realistas para validar o cumprimento de SLOs (p95 ≤ 300 ms, uptime ≥ 99,9%).  
+- **Auditoria:** Execução mensal de queries de completude de logs e verificação de integridade de versões imutáveis.  
+- **UX Research:** Aplicação trimestral do questionário SUS e mensuração de sucesso em 5 tarefas críticas do PMO.  
+
+#### Mapa “Risco → Controle → Evidência” (por RNF selecionado)
+
+| Risco Identificado | Controle Implementado | Evidência de Melhoria |
+|--------------------|----------------------|----------------------|
+| **Downtime em fechamento (Disponibilidade)** | Multi-AZ, *circuit breaker*, *health checks* | Relatório de SLO 99,9% + análise de *error budget* |
+| **Degradação em picos (Escalabilidade)** | Autoscaling + cache distribuído + filas assíncronas | Relatórios de carga com p95/p99 e throughput sustentado |
+| **Disputa/autoria de alterações (Rastreabilidade)** | *Append-only log* + hash de conteúdo e timestamps | Amostra auditada com verificação de imutabilidade |
+| **Busca ineficiente (Usabilidade/PLN)** | Índice híbrido (keyword + vetorial) + UX por tarefa | Painel de KPIs de busca (tempo, sucesso, retrabalho) |
+
+#### Valor de Negócio Consolidado
+
+- **Receita protegida:** sistema disponível em picos (SLO 99,9%).  
+- **Redução de OPEX:** tempo de busca reduzido de minutos para segundos.  
+- **Compliance reforçado:** todas as ações auditáveis com evidência forense.  
+- **Produtividade ampliada:** UX simplificada e busca semântica aumentam a taxa de sucesso e reduzem retrabalho.
+
 
 ## 4.2 Justificativas e Melhorias Esperadas
 _(Apresente a argumentação técnica e de negócio para os RNFs selecionados, evidenciando os ganhos projetados para o novo sistema.)_
