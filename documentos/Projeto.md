@@ -635,7 +635,129 @@ _(Consolide os RNFs aprimorados, detalhando entradas, saídas e controles planej
 ---
 
 ## 6.2 Táticas Arquiteturais e Componentes Adotados
-_(Apresente as táticas e os componentes técnicos que garantem o atendimento dos RNFs.)_
+
+### 6.2.1 Monitoramento de RNFs
+
+&emsp;O monitoramento contínuo dos Requisitos Não Funcionais (RNFs) visa garantir a observabilidade, rastreabilidade e a melhoria contínua da qualidade do sistema. Cada RNF aprimorado possui um componente e técnica de medição associados, permitindo coleta automática de métricas, geração de alertas e visualização em dashboards.
+
+---
+
+#### **Mapa “RNF → Monitorado por”**
+
+<div align="center">
+
+| **RNF** | **Componente de Monitoramento** | **Onde Vive** | **O que é Medido / Alertado** |
+|----------|----------------------------------|----------------|-------------------------------|
+| **Rastreabilidade / Accountability** | **Application Insights + Log Analytics (KQL)** | Middleware de auditoria na API, APIM policies (in/out), App Insights SDK (OpenTelemetry). | Ações por `userId`, `operationName`, `resultCode`, correlacionadas por `traceId/requestId`. Alerta para acessos fora do horário ou a dados sensíveis. |
+| **Disponibilidade / Confiabilidade** | **Azure Monitor + App Insights Availability** | Health endpoints dos microserviços, ping tests de disponibilidade. | Uptime, latência P95/P99, taxa de erro. Alerta para SLO < 99,5% ou latência > 2s. |
+| **Integridade de Dados** | **Azure SQL Auditing/CDC + Log Analytics** | Camada de persistência (SSOT), rotas de quarentena na API. | Falhas de validação, violações de integridade, diffs por CDC. Alerta para aumento anômalo de falhas. |
+| **Eficiência de Desempenho** | **App Insights (Dependency/Requests) + Service Bus Metrics** | Functions/containers de jobs e cache Redis. | Throughput, tempo fim-a-fim, acertos de cache. Alerta para fila acima do limite ou cache hit < 60%. |
+| **Usabilidade / Experiência** | **App Insights (telestrations/customEvents)** | Front-end (web/app) e BFF. | Erros de formulário, abandono por etapa, feedback. Alerta para abandono > 30% em etapa crítica. |
+| **Escalabilidade / Evolutividade** | **Log Analytics + CI/CD (Azure DevOps / GitHub Actions)** | Pipeline CI/CD e headers de versão no APIM. | Erros por versão, rollback rate, tempo de rollout. Alerta para falhas pós-deploy. |
+| **Interoperabilidade** | **APIM Analytics + App Insights Dependencies** | Políticas de transformação e workers adaptadores. | Sucesso/falha por parceiro, latência e mapeamentos. Alerta para taxa de erro > limiar. |
+| **Auditabilidade / Transparência** | **Purview + Log Analytics (KQL Reports)** | Catálogo/datalake e camadas de consulta sensível. | Relatórios “quem alterou o quê/quando/por quê”. Alerta para consultas massivas a PII. |
+| **Manutenibilidade / Governança Técnica** | **Azure Monitor (Workbooks) + Linters/Sonar Logs** | Pipelines e configuração central. | MTTR, falhas por serviço, cobertura de testes, drift IaC. Alerta para drift ou falhas repetidas. |
+| **Segurança / Fraude** | **Microsoft Sentinel (SIEM) + Logic Apps (SOAR)** | WAF, APIM, middleware ABAC e eventos de domínio. | Score de risco, padrão de bot, takeover attempts. Playbooks automáticos para MFA step-up, bloqueio e reprocessamento. |
+
+</div>
+
+---
+
+#### **Onde vivem os principais componentes**
+
+- **APIM/WAF:** rate-limit, bot detection, mTLS/OIDC, analytics de integrações.  
+- **APIs/Functions/Containers:** logs estruturados (`requestId`, `userId`, `claims`), validação de schema, idempotência e ABAC.  
+- **Application Insights / OpenTelemetry:** tracing ponta-a-ponta (`traceId`), métricas de performance e disponibilidade.  
+- **Azure Monitor / Workbooks:** painéis de SLI/SLO e visão executiva.  
+- **Log Analytics (KQL):** consultas, relatórios e correlação de eventos.  
+- **Azure SQL / Dataverse (CDC/Auditing):** auditoria e integridade.  
+- **Service Bus / Event Grid:** métricas de fila/evento e backpressure.  
+- **Redis:** métricas de cache e latência.  
+- **Microsoft Purview:** linhagem de dados, catálogo e retenção.  
+- **Microsoft Sentinel + Logic Apps:** correlação de segurança e orquestração de resposta.
+
+### 6.2.2 Prevenção e Reação do Sistema Novo
+
+&emsp;O sistema novo incorpora mecanismos de **prevenção** (para impedir falhas, fraudes e violações antes que ocorram) e de **reação** (para responder automaticamente ou de forma assistida quando um incidente é detectado).  
+Esses mecanismos utilizam camadas complementares — **WAF/APIM**, **autenticação forte**, **validação de dados**, **monitoramento contínuo** e **orquestração de resposta (SOAR)** — integradas aos serviços do sistema.
+
+---
+
+#### **Tabela – RNF / Prevenção nova / Reação nova**
+
+<div align="center">
+
+| **RNF** | **Prevenção Proposta** | **Reação Proposta** |
+|----------|------------------------|---------------------|
+| **Rastreabilidade / Accountability** | Todas as requisições autenticadas via **OIDC**; inclusão obrigatória de **requestId/userId** em logs e auditorias; **assinatura digital** em documentos. | Correlação automática de logs via **traceId**; disparo de alerta em **Logic Apps** para atividades fora do padrão; bloqueio temporário de credenciais suspeitas. |
+| **Disponibilidade / Confiabilidade** | **Autoscaling** horizontal em picos; **circuit-breaker**, **retry com backoff** e **cache** de resposta; replicação geográfica. | Detecção de degradação via **App Insights Availability**; acionar failover automático; notificar time de operação via **Teams/Email**. |
+| **Integridade de Dados** | **Validação de schema e regra de negócio** no back-end; **idempotency-key** e **Transactional Outbox** para evitar duplicação; FK/unique no SSOT. | Identificação de anomalias por **CDC**; envio a “quarentena” para revisão manual; reprocessamento controlado após correção. |
+| **Eficiência de Desempenho** | **Ingestão assíncrona** e uso de **cache Redis**; compressão e paginação; balanceamento de carga dinâmico. | Aumento automático de pods/threads via **autoscaling**; alerta em caso de filas acima do limite; ajuste de timeout e reprocessamento de eventos pendentes. |
+| **Usabilidade / Experiência** | Validação de formulário em tempo real; mensagens claras de erro; endpoints estáveis com versionamento. | Coleta de telemetria de UX e replay de sessões problemáticas; ajuste dinâmico via **feature flags** para reduzir abandono. |
+| **Escalabilidade / Evolutividade** | Estrutura modular e **contratos versionados (v1/v2)**; **CI/CD** com testes automatizados e canary deploy. | Rollback automático via pipeline se erro P1 detectado; notificação de falhas em canais de operação; versionamento incremental sem downtime. |
+| **Interoperabilidade** | Integrações autenticadas por **mTLS/OIDC** via **APIM**; contratos e schemas versionados; adaptação de payloads. | Bloqueio temporário de integrações com alta taxa de falha; alertas automáticos para APIs externas fora de SLA. |
+| **Auditabilidade / Transparência** | **Log estruturado + evento de domínio** para toda operação sensível; catalogação de dados no **Purview**. | Geração automática de relatórios de auditoria (KQL); alerta em **Sentinel** para volume anômalo de consultas a PII. |
+| **Manutenibilidade / Governança Técnica** | **Infra como Código (IaC)** com validações de política; revisão de código automatizada; ownership por serviço. | Rollback automatizado em falha de deploy; alerta em caso de drift IaC; abertura automática de ticket no pipeline. |
+| **Segurança / Fraude** | **WAF** com rate-limit e bot detection; autenticação **MFA step-up**; **ABAC** (controle por atributos de negócio); análise em tempo real de eventos. | **Microsoft Sentinel (SIEM)** correlaciona tentativas suspeitas e aciona **SOAR (Logic Apps)**: bloqueio de token, MFA obrigatório e reprocessamento seguro da transação. |
+
+</div>
+
+---
+
+#### **Componentes de suporte preventivo e reativo**
+
+- **Prevenção (camada pró-ativa):**
+  - **WAF + APIM:** bloqueio antecipado de bots, DDoS e requisições anômalas.  
+  - **OIDC / MFA / ABAC:** autenticação e autorização baseadas em atributos e fatores.  
+  - **Validação e Idempotência:** schemas JSON, chaves de idempotência e transações atômicas.  
+  - **Autoscaling e Circuit Breaker:** resiliência e estabilidade sob carga.  
+  - **Infra como Código (Bicep/Terraform):** governança e consistência de ambientes.  
+
+- **Reação (camada corretiva):**
+  - **Application Insights + Log Analytics:** detecção de falhas e anomalias.  
+  - **Azure Monitor Alerts + Logic Apps:** respostas automatizadas (restart, notificação, rollback).  
+  - **Service Bus Dead Letter Queue (DLQ):** isolamento de mensagens inválidas para análise.  
+  - **Microsoft Sentinel + SOAR:** resposta a incidentes de segurança e fraude.  
+  - **Purview + KQL Reports:** auditoria pós-incidente e rastreabilidade de dados sensíveis.  
+
+### 6.2.3 Recuperação e Continuidade do Sistema Novo
+
+&emsp;O sistema novo foi projetado com base em uma **arquitetura resiliente e observável**, garantindo que falhas possam ser detectadas, isoladas e recuperadas com mínimo impacto nos usuários e nas operações.  
+Cada RNF crítico possui um **plano de contingência** associado, com procedimentos automáticos de restauração e uma cadeia de notificação definida.
+
+---
+
+<div align="center">
+
+#### **Tabela – Runbook de Incidente por RNF**
+
+| **RNF** | **Recuperação / Continuidade** | **Ação Inicial e Responsável** |
+|----------|--------------------------------|--------------------------------|
+| **Rastreabilidade / Accountability** | Logs e trilhas de auditoria são armazenados de forma imutável em **Log Analytics + Purview**, permitindo restauração completa das evidências. Backups automáticos e redundância de logs garantem não perda de histórico. | **Responsável:** Auditor de Segurança / DevOps. <br> **Passo 1:** Confirmar integridade dos logs via checksum; reexecutar pipeline de sincronização em caso de perda parcial. |
+| **Disponibilidade / Confiabilidade** | **Failover automático** entre regiões (Active/Passive) e **autoscaling** sob demanda. Serviços são orquestrados por **Kubernetes** e monitorados via **Azure Monitor**. | **Responsável:** SRE / Operações. <br> **Passo 1:** Receber alerta (Azure Monitor); validar estado dos pods e filas; aplicar **redeploy automatizado** via pipeline CI/CD. |
+| **Integridade de Dados** | Banco principal (**Azure SQL/Dataverse**) possui **backup contínuo** e **point-in-time restore**. Eventos são reaplicados a partir da **Transactional Outbox** e logs CDC. | **Responsável:** DBA / DevOps. <br> **Passo 1:** Avaliar o escopo da corrupção; restaurar backup incremental mais recente e reprocessar eventos pendentes. |
+| **Eficiência de Desempenho** | Se o desempenho for degradado, **autoscaling** e **cache Redis** são ajustados automaticamente. Processos pesados são reencaminhados para **fila de retry (Service Bus DLQ)**. | **Responsável:** Time de Performance. <br> **Passo 1:** Analisar métricas no App Insights; liberar workers adicionais e reprocessar filas. |
+| **Usabilidade / Experiência** | Aplicação cliente utiliza **mensagens de fallback** e **modo offline** temporário. Métricas UX ajudam a priorizar correções e garantir continuidade mínima de uso. | **Responsável:** Time de Produto / UX. <br> **Passo 1:** Identificar impacto no front; ativar feature flag de fallback e registrar incidente no backlog. |
+| **Escalabilidade / Evolutividade** | Em caso de falha em uma nova versão, há **rollback automático** via pipeline CI/CD e versionamento de contratos na **APIM**. | **Responsável:** DevOps / Tech Lead. <br> **Passo 1:** Confirmar falha pós-deploy; executar rollback automatizado; comunicar stakeholders técnicos. |
+| **Interoperabilidade** | Integrações externas monitoradas pelo **APIM Analytics**. Se um parceiro falhar, o sistema isola o conector e reenvia as mensagens assim que o serviço remoto estabilizar. | **Responsável:** Arquiteto de Integrações. <br> **Passo 1:** Validar status do endpoint; ativar fila de retry e notificar o responsável externo. |
+| **Auditabilidade / Transparência** | Dados de auditoria e linhagem são mantidos no **Purview** e **Log Analytics**, permitindo reconstrução de ações e justificativas em caso de falha. | **Responsável:** Auditor / Compliance. <br> **Passo 1:** Reconciliar diffs de dados com logs; gerar relatório KQL para análise de causa raiz. |
+| **Manutenibilidade / Governança Técnica** | Pipelines e infraestrutura possuem **IaC** (Bicep/Terraform) com **drift detection**. Caso o ambiente seja comprometido, pode ser recriado do zero via script automatizado. | **Responsável:** DevOps / Infra. <br> **Passo 1:** Executar `terraform plan` para detectar drift; restaurar ambiente usando último estado válido. |
+| **Segurança / Fraude** | Incidentes de segurança são tratados via **Microsoft Sentinel + SOAR**, com playbooks de resposta automática (bloqueio, MFA, isolamento). Logs e artefatos são preservados para forense. | **Responsável:** Analista de Segurança / SOC. <br> **Passo 1:** Confirmar alerta no Sentinel; validar escopo do incidente; acionar playbook de contenção e iniciar investigação. |
+
+</div>
+
+---
+
+#### **Componentes-Chave de Continuidade**
+
+- **Azure Monitor + App Insights:** monitora disponibilidade, métricas de desempenho e alertas automáticos.  
+- **Service Bus (DLQ):** reprocessamento de mensagens falhas.  
+- **Azure SQL / Dataverse (PITR + CDC):** restauração de dados e replay de eventos.  
+- **Log Analytics + Purview:** auditoria e rastreabilidade pós-incidente.  
+- **Microsoft Sentinel + Logic Apps (SOAR):** contenção e resposta automatizada.  
+- **Terraform/Bicep:** reconstrução completa da infraestrutura e rollback de estado.  
+- **CI/CD (GitHub Actions / Azure DevOps):** rollback automático de versões defeituosas.  
+- **Redis / Autoscaling / Circuit-breaker:** sustentação de carga e resposta a degradação.
 
 ---
 
