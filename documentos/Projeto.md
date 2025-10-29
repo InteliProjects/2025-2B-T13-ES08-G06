@@ -630,7 +630,23 @@ _(Descreva como a nova arquitetura elimina as vulnerabilidades e implementa melh
 ---
 
 ## 6.1 Revisão do Mapa de RNFs do Sistema Novo
-_(Consolide os RNFs aprimorados, detalhando entradas, saídas e controles planejados.)_
+
+<div align="center">
+
+| RNF | A. Entrada (dados / transações) – **via API** | B. Saída (registros corretos e fraudulentos) | C. Controle do RNF (táticas + componentes pro-code) |
+|---|---|---|---|
+| **Rastreabilidade / Accountability** | Toda ação passa por **API Gateway / API Management** com OIDC; payload JSON **validadas por schema** (JSON Schema) e **policy de rate-limit**. | **Log estruturado** por requestId + userId + claims; **audit trail imutável** (Log Analytics / Purview) de leituras e escritas; report de “quem fez o quê, quando e de onde”. | **Correlações distribuídas** (traceId), **App Insights** + **Purview**; **assinatura digital** para documentos; **versionamento** no SSOT (Azure SQL/Dataverse). |
+| **Disponibilidade / Confiabilidade** | Entrada via **Load Balancer** → **APIM** → **API de domínio** (containers/Functions) com **autoscaling**; fila de contenção em pico. | Painel de **SLA/SLI/SLO** (uptime, latência P95/P99); incidentes e retomadas registrados. | **Health checks**, **circuit-breaker**, **retry com backoff**, **fila (Service Bus)**, **cache** (Azure Cache for Redis), **replicação** e **failover**. |
+| **Integridade de Dados** | **Validação de esquema** e **regras de negócio** na API; FK/unique no **SSOT (Azure SQL/Dataverse)**; **idempotency-key** por transação. | Registro de **transações válidas** e **tentativas inválidas/fraudulentas** (motivo + campos); “quarentena” de dados suspeitos. | **Transactional Outbox** (gravação atômica dado+evento), **idempotência por eventId**, **consistência eventual por upsert** nas projeções; **CDC/Schema Registry**. |
+| **Eficiência de Desempenho** | **Ingestão assíncrona**: API persiste e publica **evento** (“Criado/Atualizado”) no **Service Bus/Event Grid**; trabalhos pesados em **Functions**. | Métricas de **throughput**, **tempo fim-a-fim** e **acertos de cache** em dashboard. | **Caching** (Redis), **compressão** e **paginação**; **autoscaling** em métricas; **pre-compute** de agregações (Fabric/Lakehouse). |
+| **Usabilidade / Experiência** | Formulários front-end chamam **uma API única**; validações inline (via endpoint de regras). | Telemetria de UX (erros de formulário, abandono) e feedback do usuário armazenados. | **Feature flags** (Experimentos A/B), **telestrato App Insights**, **desenho de contratos estáveis**; APIs **idempotentes** e mensagens claras de erro. |
+| **Escalabilidade / Evolutividade** | **Contratos versionados** (v1/v2) no APIM; entradas novas via **eventos** sem quebrar consumidores. | Catálogo de serviços, changelogs e impacto por versão. | **Microserviços**/funções por domínio, **CI/CD** (Azure DevOps/GitHub Actions), **blue/green** e **canary**. |
+| **Interoperabilidade** | Integrações externas **via APIM** (REST/GraphQL) com **mTLS/OIDC**; formatos **JSON/Parquet**. | Relatórios de sucesso/falha por integração, latência e mapeamentos. | **API Contracts** + **Transform policies** no APIM; **adaptação** por workers; **observabilidade ponta-a-ponta**. |
+| **Auditabilidade / Transparência** | Cada request grava **log estruturado** + **evento de domínio**; consultas relevantes também são logadas (consulta a dado sensível). | **Relatórios automáticos** de auditoria: diffs de dados, responsável, justificativa e evidências. | **Purview** (catálogo/linhagem), **KQL** para investigações, **retention & legal hold**; **alertas** (Logic Apps/Functions) para padrões anômalos. |
+| **Manutenibilidade / Governança Técnica** | Toda mudança de regra entra por **config central** (não recompilar); infra como código. | Histórico de builds, deploys, erros, rollbacks e tickets vinculados. | **IaC** (Bicep/Terraform), **linters/tests** em pipeline, **guides** de domínio, **owners** por serviço, **SLA/SLO** definidos. |
+| **Segurança / Fraude (novo foco A/B/C)** | WAF + **rate-limit**, **bot detection**, **ABAC** (atributos de negócio) na API; **detecção em tempo real** (Rules + Anomaly Detection) sobre eventos. | Saída separando **transações corretas** x **fraudulentas** (tipo de fraude, origem, impacto) + **notificações** ao time de segurança. | **SIEM/SOAR** integrados; **listas de bloqueio**, **risk-score** por usuário/cliente, **MFA step-up**; **playbooks** de resposta e **reprocessamento** com trilha. |
+
+</div>
 
 ---
 
