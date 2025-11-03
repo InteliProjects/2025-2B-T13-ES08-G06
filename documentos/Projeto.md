@@ -700,12 +700,32 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 ---
 
 ## 5.2 Táticas Arquiteturais e Componentes Adotados
-_(Descreva os componentes e táticas arquiteturais implementadas para monitorar, atender e recuperar os RNFs.)_
+### 5.2.1 Monitoramento dos RNFs
+
+### 5.2.2 Estratégias Preventivas e Reativas do Sistema Atual
+
+### 5.2.3 Recuperação de Falhas dos RNFs
+| **RNF**                                      | **Passos de Recuperação / Contingência**                                                                                                                                                          | **Responsável / Envolvidos**                                  | **Tempo Estimado de Recuperação** |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------- |
+| **1. Rastreabilidade / Accountability**      | Quando logs e históricos somem (SharePoint, Power Automate), o time recompõe o histórico a partir de atas, e-mails e versões antigas dos documentos. Caso crítico, restaura backup do SharePoint. | PMO + TI corporativa (responsável por backup e logs).         | **1 a 3 dias**                    |
+| **2. Disponibilidade / Confiabilidade**      | Em caso de queda do SharePoint, Power BI ou Teams, o PMO abre chamado para a TI corporativa e utiliza planilhas locais (Excel) para reportar status manualmente até o restabelecimento.           | PMO (usuário final) + TI (Microsoft 365 Admin).               | **2 a 6 horas**                   |
+| **3. Integridade de Dados**                  | Quando dados divergem entre SharePoint, BI e planilhas, o PMO faz reconciliação manual com líderes de portfólio e atualiza a versão “oficial” na lista SharePoint.                                | PMO + Líderes de Projeto.                                     | **1 dia**                         |
+| **4. Eficiência de Desempenho**              | Se automações quebram (Power Automate), refazem cálculos e relatórios manualmente (Excel/PowerPoint). Após o ciclo, revisam e recriam o flow quebrado.                                            | Analistas de Portfólio (execução) + TI de Suporte (correção). | **4 horas a 1 dia**               |
+| **5. Usabilidade / Experiência do Usuário**  | Quando algum usuário não consegue preencher ou atualizar dados, o PMO faz suporte direto via Teams e registra a entrada manualmente.                                                              | PMO (suporte) + Usuário de Negócio.                           | **Até 2 horas**                   |
+| **6. Escalabilidade / Evolutividade**        | Quando novas integrações (ex.: Copilot) falham, o time desativa o conector e retorna ao processo manual até revisão da arquitetura.                                                               | TI (dev e admin) + PMO (validação).                           | **1 a 2 dias**                    |
+| **7. Interoperabilidade**                    | Quando integração externa falha (ex.: exportação Excel ou API Power BI), o PMO faz exportação manual dos dados e envia relatórios por e-mail.                                                     | Analista de Portfólio (operação) + TI (apoio).                | **3 a 4 horas**                   |
+| **8. Auditabilidade / Transparência**        | Se logs ou rastros de alteração forem perdidos, o time recria o histórico com base em versões de arquivo e listas de controle de mudanças.                                                        | PMO (verificação) + Auditoria Interna (validação).            | **1 dia**                         |
+| **9. Manutenibilidade / Governança Técnica** | Quando automação ou campo SharePoint é alterado e quebra dependências, o criador do fluxo revisa o Power Automate e reativa. Caso crítico, restaura versão anterior.                              | Criador do Flow (responsável direto) + TI Admin.              | **4 horas a 1 dia**               |
+<br>
+> - O tempo varia conforme o tipo de incidente e disponibilidade da TI corporativa.
+> - Não há mecanismos automáticos de rollback nem logs centralizados.
+> - A maioria das contingências é manual e corretiva, não preventiva.
 
 ---
 
 ## 5.3 Análise de Causas e Impactos
 _(Apresente uma análise integrada das causas das vulnerabilidades encontradas e seus impactos sobre o negócio e o desempenho do sistema.)_
+
 
 ---
 
