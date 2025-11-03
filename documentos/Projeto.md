@@ -702,6 +702,67 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 ## 5.2 Táticas Arquiteturais e Componentes Adotados
 ### 5.2.1 Monitoramento dos RNFs
 
+Esta subseção descreve **como o sistema atual (AS-IS) monitora os Requisitos Não Funcionais** identificados na seção 5.1, detalhando os mecanismos de acompanhamento, o grau de automação e os critérios de detecção de falhas. A análise revela que o ambiente atual possui **monitoramento fragmentado e predominantemente manual**, o que compromete a detecção precoce de problemas e aumenta o tempo de resposta a incidentes.
+
+---
+
+#### Estrutura de Monitoramento por RNF
+
+A tabela a seguir consolida os principais RNFs do sistema atual, os mecanismos de monitoramento associados, o nível de automação e os indicadores de falha:
+
+| RNF | Mecanismo de Monitoramento | Tipo | Evidência de Funcionamento | Como Detectar Falha |
+|-----|---------------------------|------|----------------------------|---------------------|
+| **Rastreabilidade / Accountability** | Histórico de versões do SharePoint e controle de alterações do Office 365 | Automático | Versionamento habilitado nas listas e bibliotecas; registro de edições com timestamp e autor. | Itens não exibem histórico de versões; ausência de trilha após atualizações; logs de auditoria incompletos. |
+| **Transparência (Visibilidade de Status)** | Dashboards e relatórios do Power BI conectados às listas do SharePoint | Automático | Painéis exibem dados atualizados; refresh agendado executando com sucesso. | Refresh falha ou fica desatualizado; visuais com erro; medidas inconsistentes ou vazias; divergência entre fonte e dashboard. |
+| **Proatividade (Alertas e Lembretes)** | Power BI Activator (alertas baseados em métricas) + Power Automate (notificações via Outlook/Teams) | Automático | Alertas configurados disparam e-mails/mensagens quando condições são atingidas; histórico de execução dos fluxos registrado. | Condição de alerta ocorre mas nenhuma notificação é enviada; fluxos do Power Automate falham silenciosamente; SLA violado sem alarme. |
+| **Relatórios Automatizados (Periódicos)** | Power BI (refresh/export agendado) para dados; PowerPoint/Word para apresentações executivas | Misto (auto + manual) | Datasets atualizados no ciclo correto; relatórios mensais/anuais gerados e entregues no prazo. | Dataset não atualiza no período esperado; números divergem entre painel e documento final; atraso na consolidação manual. |
+| **Confidencialidade e Controle de Acesso** | Permissões nativas do SharePoint/Teams; termo de aceite para acesso a páginas restritas | Automático (permissões) + Manual (revisão) | Usuários autorizados acessam recursos; perfis sem permissão são bloqueados; logs de acesso registrados. | Usuários não autorizados acessam áreas restritas; usuários legítimos ficam bloqueados indevidamente; vazamento de informações sensíveis. |
+| **Integridade de Dados (Completude/Consistência)** | Revisão manual cruzada entre listas SharePoint ⇄ relatórios Power BI ⇄ documentos de saída | Manual | Campos obrigatórios preenchidos; dados consistentes entre fonte e visualizações; reconciliação periódica pelo PMO. | Campos obrigatórios vazios ou inconsistentes; duplicação de registros; divergências não detectadas entre sistemas. |
+| **Precisão (Acurácia do Conteúdo)** | Conferência humana entre listas fonte, painéis e documentos consolidados | Manual | Checagem cruzada periódica (especialmente no fechamento mensal); validação por múltiplos revisores. | Dados do painel não correspondem às listas; documentos finais contêm números incorretos; erros descobertos apenas após divulgação. |
+| **Disponibilidade (Uptime e Refresh)** | Status de acesso ao SharePoint/Teams e execução de jobs de refresh do Power BI; sem observabilidade dedicada | Manual (reativo) | Serviços Microsoft 365 acessíveis; jobs de refresh concluem com sucesso; usuários conseguem acessar recursos. | SharePoint/Teams indisponíveis; jobs de refresh falhando repetidamente; lentidão perceptível sem alarme; downtime descoberto pelos usuários. |
+| **Interoperabilidade e Integração** | Política de uso da Power Platform (conectores padrão; evitar premium); histórico de execução (run history) dos fluxos Power Automate | Misto (governança manual + logs automáticos) | Conectores padrão em uso; fluxos executam com sucesso; limites de API respeitados; sincronização entre listas e relatórios funcional. | Fluxos falham por limite de conectores/API; dados param de sincronizar; erro em integrações sem notificação proativa; uso de conectores não autorizados. |
+| **Escalabilidade e Tolerância a Falhas** | **(Lacuna crítica)** Não há telemetria, monitoramento de carga ou alarmes de degradação no ambiente atual | N/A | Meta arquitetural do projeto TO-BE; inexistente no AS-IS. | Degradação de performance não é detectada automaticamente; gargalos descobertos apenas quando usuários reclamam; ausência de métricas de capacidade. |
+| **Conformidade (Uso de IA/RAG e Dados)** | Checagem de aderência à política da GTI: uso exclusivo de RAG (sem fine-tuning); ingestão controlada pela GTI; recursos em região pr-BR | Manual (verificação periódica) | Documentação de uso conforme diretrizes; ingestões realizadas pela GTI; conectores e recursos em conformidade com política interna. | Uso de features preview não homologadas; ingestões fora do fluxo da GTI; fine-tuning não autorizado; recursos em regiões não permitidas. |
+
+---
+
+#### Análise Crítica do Monitoramento Atual
+
+**Pontos Positivos:**
+- Rastreabilidade básica garantida pelo versionamento nativo do SharePoint e Office 365
+- Transparência através de dashboards do Power BI
+- Alertas automatizados configuráveis via Power BI Activator e Power Automate
+
+**Vulnerabilidades Críticas:**
+1. **Ausência de Observabilidade Integrada:** Não há ferramenta centralizada de APM (Application Performance Monitoring) ou SIEM para correlacionar eventos e métricas
+2. **Monitoramento Reativo:** Falhas de disponibilidade e performance são descobertas pelos usuários, não por sistemas proativos
+3. **Lacuna de Escalabilidade:** Não existem métricas de carga, capacidade ou degradação de desempenho
+4. **Dependência de Processos Manuais:** Integridade, precisão e conformidade dependem de revisão humana periódica (alto risco de erro)
+5. **Logs Dispersos:** Trilhas de auditoria fragmentadas entre SharePoint, Power Automate, Power BI e Office 365, dificultando investigações forenses
+6. **Falta de SLOs Mensuráveis:** Não há definição formal de Service Level Objectives com monitoramento contínuo e error budgets
+
+**Impacto no Negócio:**
+- **MTTR elevado** (1 a 3 dias em incidentes críticos de rastreabilidade)
+- **Decisões baseadas em dados potencialmente desatualizados** (descoberta tardia de inconsistências)
+- **Risco de compliance** (detecção manual e posterior de violações de políticas)
+- **Baixa previsibilidade operacional** (ausência de métricas preditivas de capacidade e saúde do sistema)
+
+---
+
+#### Conexão com a Arquitetura TO-BE
+
+A seção **6.2** apresentará os mecanismos de monitoramento do sistema novo, que incluirão:
+- **Observabilidade de três pilares:** Logs estruturados, métricas de negócio/técnicas e tracing distribuído
+- **Alertas proativos baseados em SLO/SLA:** Detecção automática de anomalias e degradação de performance
+- **Audit log imutável:** Rastreabilidade forense com hash encadeado e carimbos temporais
+- **Telemetria de usuário:** RUM (Real User Monitoring) para usabilidade e performance percebida
+- **Dashboards de saúde do sistema:** Visibilidade em tempo real de disponibilidade, latência p95/p99, throughput e error budget
+
+Essa evolução permitirá transitar de um modelo **reativo e manual** para um ambiente **proativo, automatizado e orientado por dados**, reduzindo MTTR e aumentando a confiabilidade operacional do portfólio de projetos do Metrô-SP.
+
+
+
+
 ### 5.2.2 Estratégias Preventivas e Reativas do Sistema Atual
 
 ### 5.2.3 Recuperação de Falhas dos RNFs
