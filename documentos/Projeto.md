@@ -1,26 +1,29 @@
-<Table>
+<table>
   <tr>
-    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Centro Paula Souza" border="0"></td>
+    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Metrô de São Paulo" border="0" width="200"></a></td>
     <td>
-      <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0"></a>
+      <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0" width="200"></a>
     </td>
   </tr>
 </table>
 
-# Nome do Projeto: <nome do projeto>
+# Nome do Projeto: Arquitetura para Agente de IA – Portfólio de Projetos do Metrô
 
-## Nome do Grupo: <nome do grupo>
+## Nome do Grupo: Estação JCPB 
+
+
+Este projeto desenvolve uma arquitetura de software flexível e sustentável para modernizar o ambiente de gestão de portfólio do PMO Corporativo do Metrô-SP. A solução proposta visa preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial, garantindo segurança, rastreabilidade e eficiência operacional nos fluxos de gerenciamento de projetos estratégicos. O objetivo é criar uma base arquitetural robusta que elimine processos manuais repetitivos, reduza inconsistências e permita que o Metrô avance em sua transformação digital de forma estruturada e escalável.
 
 ## Integrantes:
 
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
+- <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
+- <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
+
 
 # Sumário
 Incluir Sumário
@@ -30,6 +33,8 @@ Incluir Sumário
 ---
 
 # 1. Introdução
+
+Este projeto desenvolve uma arquitetura de software flexível e sustentável para modernizar o ambiente de gestão de portfólio do PMO Corporativo do Metrô-SP. A solução proposta visa preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial, garantindo segurança, rastreabilidade e eficiência operacional nos fluxos de gerenciamento de projetos estratégicos. O objetivo é criar uma base arquitetural robusta que elimine processos manuais repetitivos, reduza inconsistências e permita que o Metrô avance em sua transformação digital de forma estruturada e escalável.
 
 ## 1.1 Termos e Abreviações
 | Termo / Abreviação | Definição |
