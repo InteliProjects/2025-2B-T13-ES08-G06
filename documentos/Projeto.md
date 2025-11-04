@@ -700,9 +700,24 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 ---
 
 ## 5.2 Táticas Arquiteturais e Componentes Adotados
+
+
 ### 5.2.1 Monitoramento dos RNFs
 
 ### 5.2.2 Estratégias Preventivas e Reativas do Sistema Atual
+Esta subseção resume, para cada RNF, os mecanismos atuais de prevenção (antes do erro) e as reações adotadas quando o problema ocorre.
+
+| RNF | Prevenção atual | Reação atual |
+|-----|------------------|--------------|
+| Rastreabilidade / Accountability | Versionamento do SharePoint (listas/bibliotecas) e histórico parcial; controle de acesso por grupos (RBAC básico). | Reconstrução de histórico por atas/e-mails/versões; restauração de backup quando disponível. |
+| Disponibilidade / Confiabilidade | Dependência da disponibilidade do Microsoft 365 monitorada pela TI; sem redundância local. | Abertura de chamado para TI; contingência com planilhas locais e e-mail até restabelecer. |
+| Integridade de Dados | Templates/campos obrigatórios e expectativa de “fonte única” no SharePoint. | Reconciliação manual com líderes; atualização da versão “oficial” no SharePoint. |
+| Eficiência de Desempenho (Operacional) | Automação de rotinas com Power Automate; checklists de fechamento. | Refação manual (Excel/PPT) e posterior correção/recriação do flow. |
+| Usabilidade / Experiência do Usuário | Treinamentos informais, guias e templates padronizados. | Suporte 1:1 via Teams; PMO realiza atualização manual para o usuário. |
+| Escalabilidade / Evolutividade | Replicação incremental de listas/flows; restrição de conectores não homologados. | Desativação de conectores problemáticos e retorno ao processo manual até revisão. |
+| Interoperabilidade | Uso de conectores do Power Automate quando possível; exportação/importação controlada. | Exportação manual (Excel) e envio por e-mail quando a integração falha. |
+| Auditabilidade / Transparência | Logs pontuais (listas/flows) e armazenamento de versões. | Reconstrução de trilhas por versões e listas de controle; validação pela auditoria. |
+| Manutenibilidade / Governança Técnica | Convenções informais e responsáveis tácitos por flows. | Ajuste/reversão do flow pelo criador; restauração de versão anterior se necessário. |
 
 ### 5.2.3 Recuperação de Falhas dos RNFs
 | **RNF**                                      | **Passos de Recuperação / Contingência**                                                                                                                                                          | **Responsável / Envolvidos**                                  | **Tempo Estimado de Recuperação** |
@@ -723,8 +738,38 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 
 ---
 
-## 5.3 Análise de Causas e Impactos
-_(Apresente uma análise integrada das causas das vulnerabilidades encontradas e seus impactos sobre o negócio e o desempenho do sistema.)_
+## 5.3 Diagnóstico Final do Sistema Atual (ATAM)
+Esta seção consolida as Tasks 1–5 e apresenta, para cada RNF, o maior risco identificado hoje e a causa-raiz técnico/organizacional que impede seu atendimento consistente. Serve como base direta para as propostas da Seção 6.
+
+### Rastreabilidade / Accountability
+Maior risco: alterações em dados e documentos sem trilha completa de “quem/quê/quando”, dificultando auditoria e responsabilização. Causa-raiz: inexistência de serviço central de auditoria com não repúdio (append-only, hash/timestamp/assinatura) e permissão organizacional para circulação de documentos fora do repositório oficial, o que impede cobertura total do log.
+
+### Disponibilidade / Confiabilidade
+Maior risco: degradação/quedas em picos de uso (fechamento mensal) atrasando decisões executivas. Causa-raiz: dependência do tenant Microsoft 365 sem arquitetura local de resiliência (redundância, isolamento de falhas, filas/circuit breaker) e ausência de SLO/SLA sob governança do time de produto.
+
+### Integridade de Dados
+Maior risco: indicadores divergentes entre SharePoint, planilhas e apresentações, gerando decisões com base em dados inconsistentes. Causa-raiz: falta de modelo canônico versionado e de validações de integridade/deduplicação entre fontes; processo permite múltiplas “fontes da verdade” paralelas.
+
+### Eficiência de Desempenho (Operacional)
+Maior risco: flows frágeis e alto retrabalho manual quando automações falham. Causa-raiz: acoplamento a ferramentas de produtividade sem engenharia de filas/cache/isolação de workload, ausência de testes e observabilidade que antecipem regressões de latência/throughput.
+
+### Usabilidade / Experiência do Usuário
+Maior risco: erros de uso e baixa adesão por interfaces e fluxos fragmentados. Causa-raiz: inexistência de ownership formal de UX, padrões unificados de interação e instrumentação (telemetria de tarefas, sucesso na primeira busca), deixando a experiência dependente de treinamentos ad hoc.
+
+### Escalabilidade / Evolutividade
+Maior risco: dificuldade para crescer e integrar IA/Copilot sem refatorações. Causa-raiz: ausência de camada intermediária (APIs/middleware/eventos) e de componentes escaláveis (autoscaling, particionamento) que desacoplem a evolução do negócio das restrições das ferramentas atuais.
+
+### Interoperabilidade
+Maior risco: integrações frágeis/manuais com outros sistemas, gerando atrasos e erros. Causa-raiz: falta de API unificada governada, contratos estáveis e barramento/middleware para padronizar integrações e aplicar políticas consistentes de segurança e qualidade.
+
+### Auditabilidade / Transparência
+Maior risco: incapacidade de provar integridade e autoria end-to-end em relatórios. Causa-raiz: logs pontuais e não centralizados, sem imutabilidade ou correlação; processo de publicação sem trilhas formais de revisão/aprovação com evidências verificáveis.
+
+### Manutenibilidade / Governança Técnica
+Maior risco: quebras frequentes com mudanças pequenas e recuperação artesanal pelo “dono” informal. Causa-raiz: ausência de governança de mudanças (versionamento, ambientes, revisão), automação de testes/validações e ownership claro dos ativos (listas/flows/dashboards).
+
+#### Síntese transversal
+As falhas de RNF derivam principalmente de: (1) falta de serviços transversais de engenharia (audit, observabilidade, integração, resiliência/escala); (2) tolerância a canais paralelos e controles manuais fora do sistema oficial; (3) lacunas de governança técnica (SLOs, versionamento e change management). Esses fatores limitam prevenção, monitoramento proativo e recuperação com garantias.
 
 
 ---
