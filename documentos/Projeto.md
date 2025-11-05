@@ -1385,6 +1385,165 @@ Sistema opera com 6 pods em 3 AZs (2/AZ). Ao detectar falha de AZ-1, health chec
    - **CS-02:** Proteção contra vazamento de dados, conformidade LGPD
    - **CS-03:** Operações críticas não são interrompidas, continuidade de negócio garantida
 
+**Próximos passos:** A Seção 7.3 apresentará a comparação estrutural dos modelos e a justificativa das melhorias obtidas através das táticas arquiteturais implementadas.
+
+---
+
+## 7.3 Comparação Estrutural e Justificativa das Melhorias
+
+Esta seção evidencia as **diferenças estruturais** entre os modelos AS-IS e TO-BE, demonstrando como as **táticas arquiteturais** alteraram a estrutura dos sistemas simulados e geraram as melhorias quantificadas. Atende ao requisito do artefato de "evidenciar as diferenças na estrutura simulada, destacando as melhorias obtidas".
+
+### 7.3.1 Evolução Estrutural dos Modelos AS-IS → TO-BE
+
+#### Comparação de Complexidade e Componentes
+
+| Aspecto Estrutural | AS-IS | TO-BE | Evolução |
+|--------------------|-------|-------|----------|
+| **CS-01: Número de estados** | 6 estados (fluxo linear) | 8 estados (fluxo com cache/CDN) | +33% complexidade |
+| **CS-01: Arquitetura** | 2 servidores fixos | 2-16 pods elásticos + Redis + CDN | Capacidade elástica |
+| **CS-01: Throughput máximo** | 500 req/s (fixo) | 4.000 req/s (dinâmico) | +700% |
+| **CS-01: Latência mediana** | 8s | 15ms | -99,8% |
+| **CS-02: Número de estados** | 6 estados (sem filtros) | 8 estados (WAF+ABAC+Audit) | +33% complexidade |
+| **CS-02: Camadas de segurança** | 0 (ausente) | 3 (WAF→ABAC→Audit) | Defesa em profundidade |
+| **CS-02: Cobertura de auditoria** | 30% (parcial) | 100% (total com hash) | +70pp |
+| **CS-03: Número de estados** | 6 estados (recuperação manual) | 6 estados (failover automático) | Mesma complexidade |
+| **CS-03: Distribuição geográfica** | 2 pods em 1 AZ | 6 pods em 3 AZs | Redundância 3× |
+| **CS-03: MTTR** | 30 min (manual) | 25s (automático) | -99,9% |
+
+**Principais observações:**
+- **Complexidade estrutural**: TO-BE possui mais estados (+33% em CS-01 e CS-02) devido à inclusão de componentes especializados (cache, WAF, ABAC)
+- **Elasticidade**: Mudança fundamental de arquitetura fixa para dinâmica (2 servidores → 2-16 pods)
+- **Redundância**: Distribuição geográfica elimina ponto único de falha (1 AZ → 3 AZs)
+
+#### Comparação de Fluxos dos Modelos de Markov
+
+**CS-01: Pico de Acesso Público**
+
+| Fluxo AS-IS | Fluxo TO-BE | Impacto |
+|-------------|-------------|---------|
+| Chegada → Fila → Processamento(2 serv) → [Sucesso\|Timeout\|Erro] | Chegada → [**Cache(70%)**\|**CDN(20%)**\|Fila(30%)] → Processamento(**2-16 pods**) → [Sucesso\|Timeout\|Erro] | Cache e CDN respondem 90% das requisições sem backend; pool elástico absorve carga restante |
+
+**CS-02: Acesso Não Autorizado**
+
+| Fluxo AS-IS | Fluxo TO-BE | Impacto |
+|-------------|-------------|---------|
+| Chegada(leg+mal) → Processamento → [Sucesso\|Acesso_Malicioso\|Erro] → Auditoria(30%) | Chegada(leg+mal) → **WAF(99%)** → **ABAC(0,9%)** → Processamento → [Sucesso\|Erro] → **Auditoria(100%)** | Defesa em camadas bloqueia 99,9% ataques; auditoria imutável em 100% eventos |
+
+**CS-03: Queda de Zona Durante Operação**
+
+| Fluxo AS-IS | Fluxo TO-BE | Impacto |
+|-------------|-------------|---------|
+| Normal(1 AZ, 2 pods) → **Falha** → Detecção(5-10min) → Intervenção_Manual(30min) → Recuperação | Normal(**3 AZs, 6 pods**) → **Falha(AZ-1)** → **Health_Check(5s)** → **Traffic_Manager(10s)** → **Autoscaling(15s)** → Estabilizado | Zero downtime; recuperação automática 72× mais rápida (30min → 25s) |
+
+---
+
+### 7.3.2 Análise de Causalidade: Tática → Estrutura → Resultado
+
+Esta subseção conecta as **táticas arquiteturais** (Seção 7.2.1) às **mudanças estruturais** observadas nos modelos e aos **resultados** quantificados.
+
+#### CS-01: Pico de Acesso Público
+
+**Problema AS-IS:** Sistema com 2 servidores fixos (500 req/s) sobrecarrega com 4.000 req/s, resultando em 60% de timeouts.
+
+**Táticas Implementadas → Mudanças Estruturais → Resultados:**
+
+| Tática | Mudança Estrutural | Resultado Quantificado |
+|--------|-------------------|------------------------|
+| **1. Cache Distribuído (Redis 70%)** | +2 estados no Markov: Cache_Hit → Sucesso (<10ms), Cache_Miss → Fila | **Latência:** 2.800 req/s respondidas em <10ms (-99% vs backend)<br>**Carga backend:** Redução de 70% (4.000 → 1.200 req/s) |
+| **2. CDN (Azure Front Door)** | +1 estado no Markov: CDN → Sucesso (<50ms) | **Latência estáticos:** <50ms para 800 req/s (20% do total)<br>**Offload:** 20% do tráfego desviado do backend |
+| **3. Autoscaling Horizontal (KEDA)** | Pool fixo (2 pods) → Pool elástico (2-16 pods)<br>Capacidade: 500 req/s → 4.000 req/s | **Throughput:** +700% (500 → 4.000 req/s)<br>**Utilização:** 30% (ρ = 0,30 com folga) vs 800% (ρ = 8,0 saturado) |
+
+**Fluxo de Causalidade:**
+1. **Cache 70%** → 2.800 req/s evitam backend → Latência <10ms para maioria
+2. **CDN 20%** → 800 req/s estáticos offload → Backend processa apenas lógica de negócio
+3. **Autoscaling** → 1.200 req/s restantes distribuídas em 16 pods → Capacidade 4.000 req/s com folga
+
+**Resultado Final:** Latência p95 reduzida de 18s → 220ms (-98,8%), taxa de erro de 60% → 0,5% (-99,2%)
+
+---
+
+#### CS-02: Acesso Não Autorizado
+
+**Problema AS-IS:** Sistema sem filtros de segurança processa 100% do tráfego malicioso (1.500 req/min), com auditoria apenas 30% completa.
+
+**Táticas Implementadas → Mudanças Estruturais → Resultados:**
+
+| Tática | Mudança Estrutural | Resultado Quantificado |
+|--------|-------------------|------------------------|
+| **1. WAF (Azure Web Application Firewall)** | +2 estados no Markov: Chegada → WAF → [Bloqueio(99%)\|Passagem(1%)] | **Bloqueio:** 1.485 req/min maliciosas bloqueadas (99%)<br>**Falsos negativos:** 15 req/min passam para ABAC |
+| **2. ABAC (OPA - Open Policy Agent)** | +1 estado no Markov: WAF_Pass → ABAC → [Bloqueio(0,9%)\|Processamento] | **Bloqueio secundário:** ~15 req/min maliciosas (1% do WAF)<br>**Taxa efetiva:** 99,9% bloqueio total |
+| **3. Auditoria Imutável (Append-only + SHA-256)** | Auditoria parcial (30%) → Auditoria total (100%) com hash encadeado | **Cobertura:** 100% de eventos (bloqueios + acessos)<br>**Integridade:** Hash SHA-256 garante tamper-evidence |
+
+**Fluxo de Causalidade:**
+1. **WAF** → Bloqueia 99% tráfego malicioso na borda → Reduz carga do ABAC
+2. **ABAC** → Valida permissões dos 1% restantes → Captura falsos negativos do WAF
+3. **Auditoria** → Registra 100% eventos com hash → Conformidade LGPD + rastreabilidade forense
+
+**Resultado Final:** Bloqueio malicioso de 0% → 99,9%, cobertura de auditoria de 30% → 100% (+70pp)
+
+---
+
+#### CS-03: Queda de Zona Durante Operação
+
+**Problema AS-IS:** Falha de zona resulta em 30-40 min de downtime total, com 420.000 transações perdidas (100%).
+
+**Táticas Implementadas → Mudanças Estruturais → Resultados:**
+
+| Tática | Mudança Estrutural | Resultado Quantificado |
+|--------|-------------------|------------------------|
+| **1. Multi-AZ Deployment** | 2 pods em 1 AZ → 6 pods em 3 AZs (2 pods/AZ) | **Redundância:** Perda de 1 AZ = perda de 33% capacidade (vs 100%)<br>**Disponibilidade:** Sistema continua operando com 67% capacidade |
+| **2. Health Checks (Liveness/Readiness)** | Detecção manual (5-10 min) → Detecção automática (5s, probe interval 1s) | **MTTD:** 5s vs 5-10 min (-99,3%)<br>**Automação:** Eliminação de intervenção humana |
+| **3. Traffic Manager + Autoscaling (KEDA)** | Intervenção manual (30 min) → Failover automático (10s) + Compensação (15s) | **MTTR:** 25s vs 30 min (-99,9%)<br>**Transações perdidas:** ~10 vs 420.000 (-99,9%) |
+
+**Fluxo de Causalidade:**
+1. **Multi-AZ** → Falha de AZ-1 não causa downtime → Sistema continua com 67% capacidade
+2. **Health Checks** → Detectam falha em 5s → Iniciam failover imediato
+3. **Traffic Manager** → Redireciona tráfego para AZ-2 e AZ-3 em 10s → Zero downtime
+4. **Autoscaling** → Adiciona +2 pods em 15s → Restaura 100% capacidade
+
+**Resultado Final:** Zero downtime (vs 30-40 min), MTTR 25s (-99,9%), transações perdidas ~10 (-99,9%)
+
+---
+
+### 7.3.3 Síntese das Melhorias Estruturais
+
+#### Mudanças Arquiteturais Fundamentais
+
+| Dimensão | AS-IS | TO-BE | Justificativa |
+|----------|-------|-------|---------------|
+| **Escalabilidade** | Vertical (2 serv fixos) | Horizontal (2-16 pods elásticos) | Capacidade adapta-se à carga dinamicamente |
+| **Camadas de cache** | 0 | 2 (Redis + CDN) | 90% requisições respondidas sem backend |
+| **Defesa em profundidade** | 0 camadas | 3 camadas (WAF→ABAC→Audit) | Bloqueio 99,9% com auditoria 100% |
+| **Redundância geográfica** | 1 AZ | 3 AZs | Tolerância a falhas regionais |
+| **Automação de recuperação** | Manual | Automática (health checks + traffic manager) | MTTR reduzido 72× (30min → 25s) |
+
+#### Impacto Global das Melhorias
+
+**Resumo consolidado AS-IS × TO-BE:**
+
+| RNF | Métrica | AS-IS | TO-BE | Melhoria | Tática Responsável |
+|-----|---------|-------|-------|----------|-------------------|
+| **Desempenho** | Throughput | 500 req/s | 4.000 req/s | +700% | Autoscaling + Cache |
+| **Desempenho** | Latência p95 | 18s | 220ms | -98,8% | Cache(70%) + CDN(20%) |
+| **Disponibilidade** | Taxa de erro | 60% | 0,5% | -99,2% | Autoscaling (reduz sobrecarga) |
+| **Segurança** | Bloqueio malicioso | 0% | 99,9% | +99,9pp | WAF + ABAC |
+| **Rastreabilidade** | Cobertura audit | 30% | 100% | +70pp | Audit imutável |
+| **Disponibilidade** | MTTD | 5-10 min | 5s | -99,3% | Health checks automáticos |
+| **Disponibilidade** | MTTR | 30 min | 25s | -99,9% | Multi-AZ + Traffic Manager |
+| **Tolerância a Falhas** | Transações perdidas | 420k | 10 | -99,9% | Multi-AZ + Failover |
+
+**Conclusões:**
+
+1. **Complexidade justificada:** Aumento de 33% nos estados dos modelos (6 → 8) gera melhorias de 2-3 ordens de grandeza nas métricas críticas
+
+2. **Arquitetura elástica:** Mudança de infraestrutura fixa para dinâmica permite throughput 8× maior com utilização de apenas 30%
+
+3. **Defesa em camadas:** Introdução de 3 camadas de segurança (WAF→ABAC→Audit) elimina 99,9% dos acessos maliciosos
+
+4. **Resiliência geográfica:** Distribuição em 3 AZs transforma cenário de 30 min downtime em zero downtime com recuperação automática
+
+5. **ROI das táticas:** Cada tática implementada gera impacto mensurável e cumulativo, justificando o aumento de complexidade estrutural
+
 **Próximos passos:** A Seção 8 apresentará a implementação prática das táticas arquiteturais no protótipo, incluindo testes automatizados e validação experimental dos modelos TO-BE.
 
 ---
