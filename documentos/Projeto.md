@@ -736,7 +736,20 @@ _(Descreva como a nova arquitetura elimina as vulnerabilidades e implementa melh
 ---
 
 ## 6.1 Revisão do Mapa de RNFs do Sistema Novo
-_(Consolide os RNFs aprimorados, detalhando entradas, saídas e controles planejados.)_
+
+<div align="center">
+
+| RNF | A. Entrada | B. Saída | C. Controle do RNF   |
+|---|---|---|---|
+| **Disponibilidade / Confiabilidade** | Captura de dados pelos conectores Microsoft 365 (**SharePoint Lists**, **Power Apps**) com replicação em zonas distintas (multi-AZ). | Registros acessíveis continuamente em ambiente redundante e sincronizado; failover automático. | **Traffic Manager / Load Balancer**, **health checks** (5 s), **autoscaling** (mín. 2 instâncias/zona), **replicação assíncrona RPO 15 min**, **circuit breaker 50 %/30 s**. |
+| **Escalabilidade / Evolutividade** | Processamento distribuído em **filas Power Automate + Azure Service Bus** e cache em **Redis/Fabric** para consultas frequentes. | Respostas rápidas mesmo em picos de 2 000 – 4 000 req/s; latência dentro das metas (p95 < 3 s). | **Autoscaling dinâmico**, **balanceamento de carga**, **cache 60-80 %**, **CDN de estáticos**, **monitoramento de métricas de throughput e fila (Wq)**. |
+| **Rastreabilidade / Accountability** | Todas as ações de usuários autenticados via **Azure AD (OIDC)** e registradas em logs estruturados. | Relatórios de auditoria detalhando autor, data, tipo e contexto de cada operação. | **Serviço append-only com hash SHA-256**, **carimbo temporal**, **RBAC/ABAC**, **alertas automáticos de anomalias**, **retenção segura de logs**. |
+| **Integridade de Dados** | Validação de campos em formulários do SharePoint e checagem de consistência em planilhas e bases sincronizadas. | Dados consistentes entre SharePoint, Power BI e Azure SQL; divergências sinalizadas automaticamente. | **Checksum (SHA-256 ou CRC32)** por registro, **validação periódica de integridade**, **rollback em inconsistência**, **alertas via Power Automate**. |
+| **Usabilidade / Experiência** | Interface unificada (SharePoint + Power Apps) com feedback instantâneo e busca inteligente (keyword + semântica). | Relatórios e dashboards responsivos no Power BI com navegação fluida e resultados relevantes. | **Telemetria de UX**, **testes A/B com feature flags**, **curadoria de sinônimos**, **monitoramento de tempo de resposta p95 e taxa de sucesso na busca**. |
+
+
+
+</div>
 
 ---
 
