@@ -746,12 +746,68 @@ _(Apresente as táticas e os componentes técnicos que garantem o atendimento do
 ---
 
 ## 6.3 Justificativas Arquiteturais e Racional das Decisões
-_(Relacione decisões arquiteturais às vulnerabilidades anteriores e às metas de negócio.)_
 
----
+ 
+O objetivo dessa seção é evidenciar a **lógica da evolução arquitetural**, demonstrando como cada decisão do sistema novo elimina uma vulnerabilidade diagnosticada no sistema atual.
+
+### 6.3.1 “Sistema Novo vs Sistema Atual” — Racional por RNF
+
+| RNF | Problema Atual (AS-IS) | Decisão Arquitetural Adotada (TO-BE) | Racional da Melhoria Prática |
+|---|---|---|---|
+| **Rastreabilidade / Accountability** | Trilhas dispersas e incompletas; difícil responsabilizar e auditar. | Centralização da auditoria e registro confiável de ações. | Remove a causa-raiz de falta de evidências e garante confiança e não-repúdio. |
+| **Disponibilidade / Confiabilidade** | Quedas e lentidão em picos, dependência reativa do M365. | Arquitetura resiliente com continuidade em caso de falha. | Reduz MTTR e assegura que relatórios críticos não parem em momento decisivo. |
+| **Integridade de Dados** | Versões divergentes entre SharePoint, Excel, PPT e BI. | Validação e consistência garantidas antes da publicação do dado. | Elimina “múltiplas verdades” e previne decisões baseadas em informação incorreta. |
+| **Eficiência Operacional** | Automação frágil: quando quebra, volta ao manual com alto retrabalho. | Processamento desacoplado e resistente a falhas. | Diminui esforço manual recorrente e libera o time para análise, não conserto. |
+| **Usabilidade / Experiência** | Fluxos fragmentados e dependência de treinamento “na raça”. | Interface unificada orientada a UX, com feedback e telemetria. | Reduz erros humanos, aumenta adesão e diminui necessidade de suporte. |
+| **Escalabilidade / Evolutividade** | Crescimento exige replicar ferramentas, não evoluir arquitetura. | Capacidade de crescer e incorporar novos recursos (incluindo IA) sem ruptura. | Permite evoluções graduais, sustentáveis e controladas ao longo do tempo. |
+| **Interoperabilidade** | Integrações improvisadas via exportação manual e “cola/cola”. | Integração formal e governada. | Garante conexões seguras e rastreáveis com sistemas internos e externos. |
+| **Auditabilidade / Transparência** | Logs não centralizados e sem visão fim-a-fim. | Visão integrada e rastreável de acessos e alterações. | Possibilita auditoria clara, rápida e com confiabilidade executiva. |
+| **Manutenibilidade / Governança Técnica** | Mudanças quebram o sistema e dependem do “dono do flow”. | Governança formal e versionamento. | Reduz quebras por alterações pequenas e padroniza manutenção. |
+
 
 ## 6.4 Consolidação Técnica da Solução
-_(Sintetize as decisões e seus impactos sobre a qualidade do sistema.)_
+
+Esta seção sintetiza os **efeitos sistêmicos** das decisões apresentadas em 6.1 e 6.2.  
+O foco está nos pilares da solução e nos impactos consolidados na qualidade do sistema.
+
+### 6.4.1 Síntese dos Pilares Arquiteturais
+
+A evolução da arquitetura do sistema se apoia nos seguintes pilares centrais:
+
+- **Resiliência e continuidade operacional**, garantindo disponibilidade mesmo sob falhas ou picos.  
+- **Dados confiáveis e únicos**, eliminando versões conflitantes e a necessidade de reconciliação manual.  
+- **Experiência do usuário orientada por evidências**, com interfaces integradas e baseadas em telemetria.  
+- **Crescimento sustentável**, preparado para novas integrações, automações e uso de IA sem recriar a arquitetura.  
+- **Governança e transparência**, com trilhas, versionamento e auditoria que sustentam confiança executiva.  
+
+### 6.4.2 Impactos por Atributo de Qualidade
+
+| Atributo de Qualidade | Impacto Consolidado da Nova Arquitetura |
+|---|---|
+| **Disponibilidade/Confiabilidade** | Operação menos suscetível a interrupções; incidentes deixam de paralisar o negócio. |
+| **Integridade e Precisão dos Dados** | Garante “uma única versão da verdade”; decisões passam a ser tomadas sobre dados corretos. |
+| **Desempenho e Eficiência** | Redução significativa de esforço manual e menos retrabalho; ciclos mensais mais rápidos. |
+| **Usabilidade/Experiência** | Maior adesão, menos erros e menor dependência de suporte e treinamento. |
+| **Escalabilidade/Evolutividade** | Crescimento organizado sem replicação caótica de ferramentas; habilita IA de forma sustentável. |
+| **Interoperabilidade** | Integrações seguras, auditáveis e padronizadas, substituindo processos manuais. |
+| **Auditabilidade/Transparência** | Clareza fim-a-fim de “quem fez o quê”, reforçando confiança interna e compliance. |
+| **Manutenibilidade/Governança** | Menor risco de paralisação por alterações pequenas e maior previsibilidade de mudanças. |
+
+### 6.4.3 Evidências de Melhoria (Indicadores Sugeridos)
+
+- Aumento de disponibilidade percebida e redução de incidentes que geram bloqueio ao PMO.  
+- Redução do retrabalho mensal e do tempo investido em reconciliação de informações.  
+- Queda nos erros de preenchimento e aumento de sucesso na primeira tentativa de uso.  
+- Diminuição de demandas emergenciais por manutenção ou correção de flows e listas.  
+
+### 6.4.4 Riscos Residual e Mitigações
+
+Embora reduzidas, algumas dependências permanecem e devem ser acompanhadas:
+
+- **Dependência do ecossistema M365/Azure** → mitigada por redundância e planos de contingência.  
+- **Adoção inicial pelos usuários** → mitigada por telemetria, feature flags e onboarding gradual.  
+- **Evolução contínua da governança** → mitigada com versionamento, ritos de revisão e indicadores de maturidade.  
+
 
 ---
 
