@@ -754,7 +754,101 @@ _(Descreva como a nova arquitetura elimina as vulnerabilidades e implementa melh
 ---
 
 ## 6.2 Táticas Arquiteturais e Componentes Adotados
-_(Apresente as táticas e os componentes técnicos que garantem o atendimento dos RNFs.)_
+
+### 6.2.1 Monitoramento de RNFs
+
+&emsp;O monitoramento contínuo dos Requisitos Não Funcionais (RNFs) visa garantir a observabilidade, rastreabilidade e a melhoria contínua da qualidade do sistema. Cada RNF aprimorado possui componentes e técnicas de medição associados, permitindo coleta automática de métricas, geração de alertas e visualização em dashboards integrados ao ecossistema Microsoft 365 e Azure.
+
+---
+
+<div align="center">
+
+| **RNF** | **Componente de Monitoramento** | **Onde Vive** | **O que é Medido / Alertado** |
+|----------|----------------------------------|----------------|-------------------------------|
+| **Rastreabilidade / Accountability** | **Microsoft Purview + Log Analytics (KQL)** | Camada de auditoria dos logs estruturados do SharePoint e fluxos Power Automate. | Ações correlacionadas por `userId`, `itemId`, `timestamp`; alerta para acessos indevidos ou alterações fora do horário padrão. |
+| **Disponibilidade / Confiabilidade** | **Azure Monitor + Power BI Service Health** | Conectores do Microsoft 365 (SharePoint, Power Automate, Power BI). | Uptime, falhas de sincronização, latência de resposta; alerta para disponibilidade < 99,5% ou falhas repetidas de fluxo. |
+| **Integridade de Dados** | **Power Automate + Log Analytics + Checksum Monitor** | Fluxos de sincronização SharePoint ↔ Power BI ↔ Azure SQL. | Divergências de dados ou checksum incorreto; alerta para inconsistências e rollback automático. |
+| **Escalabilidade / Evolutividade** | **Azure Monitor + Power Platform Admin Center** | Filas Power Automate e instâncias de processamento Azure. | Throughput de fluxos, tamanho de fila, uso de CPU/memória; alerta para filas acima do limite e lentidão em picos. |
+| **Usabilidade / Experiência** | **Power BI + Application Insights (telemetria)** | Front-end SharePoint e dashboards Power BI. | Tempo de resposta p95, sucesso na primeira busca, taxa de abandono; alerta para tempo > 3s ou abandono > 30%. |
+
+</div>
+
+#### **Onde vivem os principais componentes**
+
+- **SharePoint / Power Apps:** entrada e edição de dados de portfólio com controle de versão e logs estruturados.  
+- **Power Automate:** fluxos de sincronização e automação com monitoramento de falhas e execução.  
+- **Power BI / Fabric:** geração de relatórios, dashboards e indicadores de desempenho em tempo real.  
+- **Azure Monitor / Log Analytics:** coleta centralizada de métricas, logs e alertas automáticos.  
+- **Microsoft Purview:** auditoria, catalogação e retenção de logs de ações e acessos.  
+- **Application Insights:** monitoramento de telemetria e experiência do usuário nas interfaces.  
+- **Power Platform Admin Center:** controle de desempenho e escala dos fluxos automatizados.  
+
+
+### 6.2.2 Prevenção e Reação do Sistema Novo
+
+&emsp;O sistema novo incorpora mecanismos de **prevenção** (para evitar falhas e inconsistências antes que ocorram) e de **reação** (para responder automaticamente ou com apoio humano quando um incidente é detectado).  
+Esses mecanismos utilizam camadas complementares do ecossistema **Microsoft 365 e Azure** — como autenticação forte, validação de dados, monitoramento contínuo e automação de resposta — para manter a continuidade e a confiabilidade do ambiente de portfólio do Metrô.
+
+---
+
+<div align="center">
+
+| **RNF** | **Prevenção Proposta** | **Reação Proposta** |
+|----------|------------------------|---------------------|
+| **Rastreabilidade / Accountability** | Registro automático de ações via **SharePoint audit logs** e **Power Automate**; autenticação centralizada via **Azure AD (OIDC)**; identificação única por usuário e operação. | Correlação de eventos em **Log Analytics (KQL)**; alerta automático via **Power Automate** para acessos fora do padrão; bloqueio temporário de conta em caso de repetidas ações suspeitas. |
+| **Disponibilidade / Confiabilidade** | Estrutura **multi-AZ** com replicação assíncrona (RPO 15 min); **autoscaling** configurado nas instâncias; **health checks** a cada 5 s. | Detecção de indisponibilidade via **Azure Monitor**; failover automático para zona saudável; notificação em **Microsoft Teams** para equipe de operação. |
+| **Integridade de Dados** | Aplicação de **checksum (SHA-256 ou CRC32)** nos registros gravados no SharePoint e sincronizados com Power BI/Azure SQL; validação de consistência antes de salvar. | Comparação automática de checksums; alerta e rollback de registros inconsistentes; envio de log de erro ao time técnico via **Power Automate**. |
+| **Escalabilidade / Evolutividade** | Balanceamento de carga e cache via **Redis/Fabric**; filas de execução com **Power Automate + Service Bus**; uso de CDN para conteúdo estático. | Aumento dinâmico de instâncias durante picos; alerta para filas acima do limite; redistribuição automática de tarefas e reprocessamento em horários de menor carga. |
+| **Usabilidade / Experiência** | Interface unificada em **SharePoint + Power Apps**; validações de formulário em tempo real; busca inteligente híbrida (keyword + semântica). | Coleta de telemetria de uso e erro via **Application Insights**; ajuste dinâmico de interface via **feature flags**; alerta para taxa de abandono superior a 30%. |
+
+</div>
+
+#### **Componentes de suporte preventivo e reativo**
+
+- **Prevenção (camada pró-ativa):**
+  - **Azure AD + MFA:** autenticação segura e controle de acesso baseado em atributos (ABAC).  
+  - **SharePoint + Power Automate:** registros auditáveis de toda operação, com versionamento automático.  
+  - **Checksum e validação de campos:** detecção antecipada de corrupção de dados.  
+  - **Autoscaling e replicação multi-AZ:** garantia de disponibilidade sob carga.  
+  - **Cache Redis/Fabric:** otimização de desempenho e redução de latência.  
+
+- **Reação (camada corretiva):**
+  - **Azure Monitor + Log Analytics:** detecção de falhas, indisponibilidade e degradação de serviço.  
+  - **Power Automate (alertas e correção):** workflows para rollback, notificação e reprocessamento.  
+  - **Teams e Email corporativo:** comunicação automática de incidentes críticos ao time de operação.  
+  - **Application Insights:** análise pós-incidente e rastreio de experiência do usuário.  
+  - **Purview:** revisão e auditoria detalhada das ações pós-incidente.  
+
+
+### 6.2.3 Recuperação e Continuidade do Sistema Novo
+
+&emsp;O sistema novo foi projetado sobre uma **arquitetura resiliente e observável**, garantindo que falhas possam ser detectadas, isoladas e recuperadas com mínimo impacto nas operações do PMO e nos usuários do ambiente Microsoft 365.  
+Cada RNF crítico possui um **plano de contingência** associado, com rotinas automatizadas de restauração e uma cadeia de notificação definida via Power Automate e Teams.
+
+---
+
+<div align="center">
+
+| **RNF** | **Recuperação / Continuidade** | **Ação Inicial e Responsável** |
+|----------|--------------------------------|--------------------------------|
+| **Rastreabilidade / Accountability** | Logs e trilhas de auditoria mantidos em **Microsoft Purview** e **Log Analytics**, permitindo reconstrução completa das evidências. Backups automáticos e replicação garantem não perda de histórico. | **Responsável:** Auditor / TI. <br> **Passo 1:** Verificar integridade dos logs via checksum; reexecutar fluxo Power Automate de sincronização se houver falha de carga. |
+| **Disponibilidade / Confiabilidade** | Ambientes do SharePoint, Power Automate e Power BI possuem **redundância multi-AZ** e failover automático configurado no **Azure Monitor**. | **Responsável:** Time de Operações. <br> **Passo 1:** Receber alerta no Teams via Azure Monitor; validar disponibilidade do conector; acionar failover manual se o automático falhar. |
+| **Integridade de Dados** | Dados críticos possuem **backup contínuo** e verificação por **checksum**; restauração incremental possível via **Power BI Dataflows** e **Azure SQL point-in-time restore**. | **Responsável:** DBA / DevOps. <br> **Passo 1:** Validar o checksum dos registros; restaurar versão anterior e reprocessar sincronizações SharePoint–Power BI. |
+| **Escalabilidade / Evolutividade** | Caso o desempenho degrade, filas Power Automate e caches Redis/Fabric são redimensionados automaticamente; backlog é reprocessado em períodos de menor carga. | **Responsável:** DevOps / SRE. <br> **Passo 1:** Analisar métricas de fila e latência; aumentar instâncias ou threads; liberar reprocessamento pendente. |
+| **Usabilidade / Experiência** | O front-end SharePoint possui **modo de fallback** e comunicação com o usuário durante falhas; relatórios permanecem acessíveis via Power BI Service. | **Responsável:** Time de Produto / UX. <br> **Passo 1:** Confirmar impacto ao usuário; ativar tela de fallback; registrar incidente no backlog e monitorar métricas de abandono. |
+
+</div>
+
+#### **Componentes-Chave de Continuidade**
+
+- **Azure Monitor + Log Analytics:** detecção de falhas e alertas automáticos.  
+- **Power Automate:** reexecução de fluxos, sincronização de dados e notificações de falha.  
+- **Microsoft Purview:** armazenamento imutável de logs e auditoria pós-incidente.  
+- **Azure SQL / Power BI Dataflows:** restauração de dados e reprocessamento de integrações.  
+- **Redis / Fabric:** sustentação de carga e redução de latência durante recuperação.  
+- **Teams / Email Corporativo:** notificação automatizada e coordenação de resposta.  
+- **Terraform / Scripts de recuperação:** reconstrução de ambiente e rollback de configuração.  
+
 
 ---
 
