@@ -1391,7 +1391,7 @@ Sistema opera com 6 pods em 3 AZs (2/AZ). Ao detectar falha de AZ-1, health chec
 
 ## 7.3 Comparação Estrutural e Justificativa das Melhorias
 
-Esta seção evidencia as **diferenças estruturais** entre os modelos AS-IS e TO-BE, demonstrando como as **táticas arquiteturais** alteraram a estrutura dos sistemas simulados e geraram as melhorias quantificadas. Atende ao requisito do artefato de "evidenciar as diferenças na estrutura simulada, destacando as melhorias obtidas".
+Esta seção evidencia as **diferenças estruturais** entre os modelos AS-IS e TO-BE, demonstrando como as **táticas arquiteturais** alteraram a estrutura dos sistemas simulados e geraram as melhorias quantificadas. Buscamos evidenciar as diferenças na estrutura simulada, destacando as melhorias obtidas.
 
 ### 7.3.1 Evolução Estrutural dos Modelos AS-IS → TO-BE
 
