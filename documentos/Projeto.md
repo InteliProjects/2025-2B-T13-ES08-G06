@@ -801,19 +801,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```plantuml
-@startuml
-[*] --> Chegada
-Chegada --> Fila : λ=4000 req/s
-Fila --> Processamento : 2 servidores\nμ=250 req/s cada
-Fila --> Timeout : espera > 3s\n(60% das req)
-Processamento --> Sucesso : 95%
-Processamento --> Erro : 5%
-Timeout --> [*]
-Sucesso --> [*]
-Erro --> [*]
-@enduml
-```
+![CS-01 — AS-IS](./img/diagramas/CS-01-AS-IS.png "CS-01 — AS-IS")
+
+*Figura 1 — CS-01: Pico de Acesso Público — AS-IS*
 
 **Descrição do comportamento:**
 
@@ -883,21 +873,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```plantuml
-@startuml
-[*] --> Chegada
-Chegada --> Processamento : 100% do tráfego\n(sem WAF)
-Processamento --> Sucesso_Legitimo : 95% leg
-Processamento --> Acesso_Malicioso : 100% mal\n(sem ABAC)
-Processamento --> Erro : 5%
-Sucesso_Legitimo --> Auditoria : 30%
-Acesso_Malicioso --> Auditoria : 30%
-Auditoria --> [*]
-Sucesso_Legitimo --> [*] : 70% (sem log)
-Acesso_Malicioso --> [*] : 70% (sem log)
-Erro --> [*]
-@enduml
-```
+![CS-02 — AS-IS](./img/diagramas/CS-02-AS-IS.png "CS-02 — AS-IS")
+
+*Figura 2 — CS-02: Acesso Não Autorizado — AS-IS*
 
 **Descrição do comportamento:**
 
@@ -965,17 +943,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```plantuml
-@startuml
-[*] --> Normal : 2 pods AZ-1
-Normal --> Falha : AZ-1 offline\n(t=600s)
-Falha --> Indisponivel : Detecção manual\n(+5-10 min)
-Indisponivel --> Intervencao : Equipe acionada\n(+10 min)
-Intervencao --> Recuperacao : Reinício manual\n(+10 min)
-Recuperacao --> Restaurado : Sistema online\n(+5 min)
-Restaurado --> [*]
-@enduml
-```
+![CS-03 — AS-IS](./img/diagramas/CS-03-AS-IS.png "CS-03 — AS-IS")
+
+*Figura 3 — CS-03: Queda de Zona Durante Operação — AS-IS*
 
 **Descrição do comportamento:**
 
