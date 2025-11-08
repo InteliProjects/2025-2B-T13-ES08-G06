@@ -1354,23 +1354,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Chegada
-    Chegada --> Cache: 70% hit<br/>(2800 req/s)
-    Chegada --> CDN: estáticos<br/>(800 req/s)
-    Cache --> Sucesso: < 10ms
-    CDN --> Sucesso: < 50ms
-    Chegada --> Fila: 30% miss<br/>(1200 req/s)
-    Fila --> Processamento: Autoscaling<br/>2→16 pods<br/>μ=4000 req/s
-    Processamento --> Sucesso: 99.5%
-    Processamento --> Timeout: 0.5%
-    Processamento --> Erro: 0.5%
-    Sucesso --> [*]
-    Timeout --> [*]
-    Erro --> [*]
-```
+![CS-01 — TO-BE](./img/diagramas/CS-01-TO-BE.png "CS-01 — TO-BE")
+
+*Figura 1 — CS-01: Pico de Acesso Público — TO-BE*
 
 **Descrição do comportamento:**
 
@@ -1445,23 +1431,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Chegada
-    Chegada --> WAF: 525 req/s<br/>(500 leg + 25 mal)
-    WAF --> Bloqueio_WAF: 99% mal<br/>(~1485/min bloq)
-    WAF --> ABAC: 1% FN + 100% leg<br/>(515 req/s)
-    ABAC --> Bloqueio_ABAC: 0.1% FN<br/>(~15/min bloq)
-    ABAC --> Processamento: 500 leg<br/>(quase 100%)
-    Processamento --> Sucesso: 99%
-    Processamento --> Erro: 1%
-    Sucesso --> Auditoria: 100%
-    Bloqueio_WAF --> Auditoria: 100%
-    Bloqueio_ABAC --> Auditoria: 100%
-    Auditoria --> [*]
-    Erro --> [*]
-```
+![CS-02 — TO-BE](./img/diagramas/CS-02-TO-BE.png "CS-02 — TO-BE")
+
+*Figura 2 — CS-02: Acesso Não Autorizado — TO-BE*
 
 **Descrição do comportamento:**
 
@@ -1525,32 +1497,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Normal: 6 pods<br/>(2/AZ × 3 AZs)
-    Normal --> Deteccao: AZ-1 offline<br/>(t=600s)
-    Deteccao --> Failover: Health check<br/>(+5s)
-    Failover --> Parcial: Traffic Manager<br/>redireciona (+10s)
-    Parcial --> Autoscaling: 4 pods ativos<br/>(AZ-2 + AZ-3)
-    Autoscaling --> Estabilizado: +2 pods<br/>(+15s)
-    Estabilizado --> [*]
+![CS-03 — TO-BE](./img/diagramas/CS-03-TO-BE.png "CS-03 — TO-BE")
 
-    note right of Normal
-        100% tráfego
-        200 req/s
-    end note
-
-    note right of Parcial
-        67% capacidade
-        backlog temporário
-    end note
-
-    note right of Estabilizado
-        100% capacidade
-        backlog processado
-    end note
-```
+*Figura 3 — CS-03: Queda de Zona Durante Operação — TO-BE*
 
 **Descrição do comportamento:**
 
