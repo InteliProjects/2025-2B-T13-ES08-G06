@@ -148,23 +148,68 @@ registramos apenas o *link* e o racional das decisões.
 ---
 
 ## 2.2 Sprint 2
-> **Nota:** Preencher ao final da Sprint 2 com a mesma estrutura e critérios da Sprint 1.
 
 ### 2.2.1 Resumo da Sprint
-- _Descrição do foco, entregas principais e links para PRs/artefatos._
+- **Foco:** Estruturação técnica da arquitetura do sistema (níveis C1–C2), consolidação dos requisitos não funcionais e criação do ambiente de documentação e rastreabilidade de artefatos (Trello + PRs).  
+- **Principais entregas (evidências):**  
+  - Diagramas **C1 e C2** no padrão C4 Model, representando o contexto e a estrutura técnica do **Sistema de Gestão Inteligente de Portfólio (SGIPM)**.  
+  - Tabela de **RNFs vulneráveis e priorizados**, conectada à ISO 25010 e RM-ODP (segurança, disponibilidade, rastreabilidade e interoperabilidade).  
+  - Criação e utilização efetiva do **Trello** como ferramenta de rastreabilidade (cards vinculados a PRs e critérios DoR/DoD).  
+  - Registro de **dailies e atas semanais**, fortalecendo a comunicação interna e o acompanhamento do progresso técnico.  
 
-### 2.2.2 Forças e Fraquezas
-- **Forças:** _…_
-- **Fraquezas:** _…_
+---
+
+### 2.2.2 Forças e Fraquezas  
+
+**Forças**  
+- **Alinhamento técnico sólido**: o time estruturou de forma consistente os containers e integrações entre Power BI, Automate e Azure AI, conforme restrições corporativas da Power Platform (apenas ideia arquitetural).
+- **Evolução metodológica**: os critérios de DoR/DoD passaram a ser aplicados em PRs e revisões, melhorando a qualidade das entregas.  
+- **Organização e rastreabilidade**: o Trello centralizou fluxos e permitiu relacionar PRs e artefatos com clareza, reduzindo perdas de contexto.  
+- **Documentação arquitetural consistente**: as decisões técnicas e diagramas evoluíram com base na arquitetura sustentável descrita no documento corporativo.  
+
+**Fraquezas**  
+- **Integração prática ainda limitada**: a arquitetura conceitual foi definida, mas a configuração real de pipelines e automações ainda não foi iniciada.  
+- **Cobertura parcial de testes**: faltam cenários simulados para avaliar disponibilidade e performance sob múltiplos acessos.  
+- **Dependência de dados internos**: o uso de datasets do Power BI e listas SharePoint reais depende da equipe de TI do Metrô, o que impacta o avanço do ambiente de teste.  
+- **Documentação visual**: os diagramas (C2) ainda carecem de ajustes estéticos e hierárquicos para leitura fluida (excesso de sobreposição).  
+
+---
 
 ### 2.2.3 Ações de Melhoria (verificáveis)
-- _Tabela repetindo o mesmo formato da 2.1.3, com ações, responsáveis e prazos._
+
+| Ação | Critério impactado | Evidência esperada | Prazo |
+|---|---|---|---|
+| Padronizar diagramas (C3–C4) em Draw.io | Clareza técnica | Diagramas C3 e C4 revisados e publicados | Sprint 3 |
+| Implementar simulação de acessos simultâneos (fila e prioridades) | Disponibilidade / Desempenho | Relatório com TR e logs simulados | Sprint 3 |
+| Criar scripts para automação de logs (Power Automate) | Rastreabilidade | Flow funcional e vinculado a SharePoint | Sprint 3 |
+| Ampliar documentação de integração Azure AI ↔ Power BI | Interoperabilidade | Seção 3.2 atualizada com fluxos | Sprint 3 |
+| Checklist de PR revisado com critérios de arquitetura | Governança técnica | Template PR revisado com DoR/DoD aplicados | Sprint 3 |
+
+---
 
 ### 2.2.4 Evolução vs Sprint 1
-- _Comparar indicadores e critérios (comunicação, PRs, DoR/DoD, documentação, riscos). Mostrar evolução qualitativa/quantitativa._
 
-### 2.2.5 Alinhamento com PMO
-- _Evidências de aderência à rubrica e critérios de avaliação; link para o Trello com T‑shirt._
+| Aspecto | Sprint 1 | Sprint 2 | Evolução |
+|---|---|---|---|
+| **Pontualidade** | Acompanhamento informal, sem Trello | Organização e controle via Trello | Melhorou |
+| **Divisão de tarefas** | Distribuição manual | Cards com T-shirt sizes e DoR/DoD definidos | Claridade |
+| **Comunicação** | Dailies inconsistentes | Dailies com pauta fixa e ata registrada | Mais coesão |
+| **Documentação técnica** | Somente base textual | Diagramas C1–C2 + RNFs priorizados | Expansão |
+| **Gestão de riscos** | Riscos iniciais levantados | Riscos revisados e reclassificados (probabilidade/impacto) | Evolução |
+| **Revisões (PRs)** | Sem checklist padrão | Checklists ativos e validações cruzadas | Maturidade |
+| **Integração com PMO** | Contexto e RNFs descritos | Arquitetura alinhada ao PMO corporativo e Microsoft stack | Consolidação |
+
+---
+
+### 2.2.5 Alinhamento com PMO  
+- A documentação da Sprint 2 manteve o foco na **gestão de arquitetura sustentável**, respeitando **restrições de compliance e confidencialidade** do ecossistema Microsoft.  
+- A equipe evoluiu a aderência aos **requisitos corporativos** descritos no documento “Plataforma Tecnológica Metrô” (uso controlado de Power Automate, AI Builder e Copilot Studio).  
+- As decisões técnicas priorizaram **resiliência, rastreabilidade e eficiência operacional**, pilares do PMO do Metrô conforme metas estratégicas de 2025.  
+- O **Trello da Sprint 2** evidencia o uso de critérios de DoR/DoD e rastreabilidade PR ↔ Card.  
+
+
+### Conclusão da Sprint 2
+A Sprint 2 representou a **transição entre o diagnóstico e a consolidação da arquitetura técnica**, com forte ênfase na padronização de artefatos, na clareza documental e no alinhamento com as diretrizes corporativas do Metrô e Microsoft Power Platform. O grupo demonstrou maturidade crescente na gestão e integração das entregas, e prepara a base técnica para as próximas sprints de **simulação, automação e validação de desempenho**.
 
 ---
 
