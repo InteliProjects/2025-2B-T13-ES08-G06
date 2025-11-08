@@ -190,7 +190,7 @@ registramos apenas o *link* e o racional das decisões.
 ### 2.2.4 Evolução vs Sprint 1
 
 | Aspecto | Sprint 1 | Sprint 2 | Evolução |
-| :-- | :-- | :-- | :-- |
+|---|---|---|---|
 | **Pontualidade** | Acompanhamento informal, sem Trello | Organização e controle via Trello | Melhorou |
 | **Divisão de tarefas** | Distribuição manual | Cards com T-shirt sizes e DoR/DoD definidos | Claridade |
 | **Comunicação** | Dailies inconsistentes | Dailies com pauta fixa e ata registrada | Mais coesão |
