@@ -208,7 +208,6 @@ registramos apenas o *link* e o racional das decisões.
 - O **Trello da Sprint 2** evidencia o uso de critérios de DoR/DoD e rastreabilidade PR ↔ Card.  
 
 
-
 ### Conclusão da Sprint 2
 A Sprint 2 representou a **transição entre o diagnóstico e a consolidação da arquitetura técnica**, com forte ênfase na padronização de artefatos, na clareza documental e no alinhamento com as diretrizes corporativas do Metrô e Microsoft Power Platform. O grupo demonstrou maturidade crescente na gestão e integração das entregas, e prepara a base técnica para as próximas sprints de **simulação, automação e validação de desempenho**.
 
