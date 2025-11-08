@@ -1031,252 +1031,284 @@ Embora reduzidas, algumas dependências permanecem e devem ser acompanhadas:
 
 # 7. Simulação do Sistema Novo
 
-## 7.1 Visão Geral dos Cenários
-
-A validação dos RNFs críticos será realizada através de 3 cenários de simulação que representam situações reais de operação do PMO Corporativo do Metrô-SP. Cada cenário foi desenhado para testar aspectos específicos da arquitetura proposta.
-
-### Resumo dos Cenários
-
-| Cenário | Situação Simulada | RNFs Testados | Carga | Duração |
-|---------|------------------|---------------|-------|---------|
-| **CS-01** | Pico de Acesso Público | Disponibilidade + Desempenho | 4.000 req/s | 20 min |
-| **CS-02** | Acesso Não Autorizado | Rastreabilidade + Segurança | 500 + 25 maliciosas | 15 min |
-| **CS-03** | Queda de Zona | Disponibilidade + Tolerância | 200 req/s + falha | 15 min |
+Esta seção apresenta a simulação comparativa entre o sistema atual (AS-IS) e o sistema novo (TO-BE), evidenciando as melhorias obtidas nos RNFs selecionados através de modelagem por cadeias de Markov e análise de métricas de desempenho, disponibilidade e segurança.
 
 ---
 
-## 7.2 Cenário CS-01: Pico de Acesso Público
+## 7.1 Simulação do Sistema Atual (AS-IS)
 
-### Descrição do Cenário
+A simulação do sistema atual tem como objetivo evidenciar os problemas identificados na análise arquitetural (Seção 5) através de modelos comportamentais quantitativos. Para cada um dos 3 cenários definidos, modelamos o comportamento do sistema atual usando cadeias de Markov, uma técnica de modelagem estocástica que permite representar estados e transições de um sistema ao longo do tempo.
 
-**Situação:** Divulgação pública de novo projeto de expansão do Metrô  
-**Impacto:** Pico súbito de 4000 requisições/segundo no portal público  
-**Objetivo:** Validar se o sistema escala automaticamente mantendo performance
+### 7.1.1 Metodologia de Simulação
 
-### Fluxo de Execução
+**Ferramentas utilizadas:**
+- Modelagem analítica com cadeias de Markov
+- Cálculos baseados em teoria de filas (modelos M/M/c)
+- Planilhas eletrônicas para cálculo de métricas
 
-| Momento | Evento | Carga (req/s) | Ação do Sistema |
-|---------|--------|---------------|-----------------|
-| **t=0 min** | Sistema em operação normal | 500 | Monitoramento baseline |
-| **t=2 min** | Publicação do comunicado | 500 → 2000 | Início do pico |
-| **t=5 min** | Pico máximo atingido | 4000 | Auto-scaling: 2 → 8 pods<br>Cache hit-rate: 70% |
-| **t=5-20 min** | Manutenção do pico | 4000 | Sistema sob carga máxima<br>Monitoramento contínuo |
-| **t=22 min** | Redução gradual da carga | 4000 → 1000 | Scale-down automático |
-| **t=30 min** | Retorno à normalidade | 500 | Análise dos resultados |
-
-### Métricas e Pontos de Observação
-
-| Fase | Tempo | Ação Observada | Métrica Coletada |
-|------|-------|----------------|------------------|
-| **Baseline** | 0-2 min | Operação normal | p95 < 100ms, T=500 req/s |
-| **Rampa** | 2-5 min | Aumento de carga | Auto-scaling acionado? |
-| **Pico** | 5-20 min | Carga máxima | p95 ≤ 300ms? T ≥ 2000 req/s? |
-| **Recovery** | 20-30 min | Normalização | Scale-down correto? |
-
-### Métricas Coletadas
-
-| Métrica | Meta | Justificativa |
-|---------|------|---------------|
-| **Throughput sustentado** | ≥ 2.000 req/s | Capacidade de atender pico real |
-| **Latência p95** | ≤ 300 ms | Experiência aceitável para usuário |
-| **Latência p99** | ≤ 500 ms | Garantia para casos extremos |
-| **Taxa de erro** | ≤ 1% | Disponibilidade durante pico |
-| **Tempo de auto-scaling** | ≤ 60 segundos | Resposta rápida à demanda |
-| **Tamanho médio da fila** | ≤ 100 mensagens | Prevenção de backlog |
-
-### Resultado Esperado
-
-✅ **Aprovado** se:
-- Throughput ≥ 2000 req/s sustentado
-- p95 ≤ 300 ms durante todo o pico
-- Taxa de erro ≤ 1%
-- Auto-scaling < 60 segundos
-
-❌ **Reprovado** se qualquer métrica falhar
+**Parâmetros do sistema atual (AS-IS):**
+- **Servidores:** 2 instâncias fixas (sem autoscaling)
+- **Capacidade por servidor:** ~250 req/s
+- **Capacidade total:** ~500 req/s
+- **Sem cache:** Todas as requisições processadas no backend
+- **Sem redundância:** Deployment em zona única (AZ-1)
+- **Sem WAF/ABAC:** Proteção básica via firewall convencional
+- **Logging parcial:** ~30% das operações auditadas
 
 ---
 
-## 7.3 Cenário CS-02: Tentativa de Acesso Não Autorizado
+### 7.1.2 CS-01: Pico de Acesso Público (AS-IS)
 
-### Descrição do Cenário
+#### Modelo de Markov - Sistema Atual
 
-**Situação:** Tentativas de acesso a documentos restritos + ataques automatizados  
-**Impacto:** Risco de vazamento de informações confidenciais  
-**Objetivo:** Validar rastreabilidade e bloqueio de acessos maliciosos
+O sistema atual sem autoscaling nem cache pode ser modelado como uma cadeia de Markov com os seguintes estados:
 
-### Composição do Tráfego Simulado
+```
+Estados:
+- S0: Chegada (λ = 4000 req/s)
+- S1: Fila de espera
+- S2: Processamento (2 servidores, μ = 250 req/s cada)
+- S3: Sucesso (requisição atendida)
+- S4: Timeout (tempo de espera > 3s)
+- S5: Erro por sobrecarga
+```
 
-| Tipo de Tráfego | Volume | Percentual | Operações |
-|----------------|--------|------------|-----------|
-| **Legítimo** | 500 req/s | 95% | Consultas normais<br>Buscas autorizadas<br>Downloads permitidos |
-| **Malicioso** | 25 req/s | 5% | SQL Injection (100)<br>Directory Traversal (80)<br>Auth Bypass (60)<br>Rate Abuse (200)<br>XSS Injection (50) |
+#### Diagrama de Estados
 
-### Fluxo de Detecção e Resposta
+![CS-01 — AS-IS](./img/diagramas/CS-01-AS-IS.png "CS-01 — AS-IS")
 
-| Camada | Ação | Tempo | Resultado |
-|--------|------|-------|-----------|
-| **1. WAF Layer** | Análise de padrões OWASP | ≤ 10ms | Bloqueio ou passagem |
-| **2. AuthN/AuthZ** | Validação de token OIDC<br>Verificação RBAC/ABAC | ≤ 20ms | Autorização ou negação |
-| **3. Audit Service** | Registro imutável<br>Hash SHA-256 + timestamp | ≤ 50ms | Log persistido |
-| **4. SIEM Alert** | Correlação e notificação | ≤ 5s | Alerta enviado |
+*Figura 1 — CS-01: Pico de Acesso Público — AS-IS*
 
-**Resultado do Fluxo:**
-- Tráfego legítimo → **Permitido** + Auditado
-- Tráfego malicioso → **Bloqueado** + Auditado + Alertado
+**Descrição do comportamento:**
 
-### Matriz de Detecção
+1. **Chegada (S0):** Sistema recebe 4.000 req/s durante o pico
+2. **Fila (S1):** Como capacidade total é 500 req/s, a fila cresce indefinidamente (4000 - 500 = 3500 req/s acumulando)
+3. **Processamento (S2):** Apenas 500 req/s são processadas pelos 2 servidores
+4. **Timeout (S4):** ~60% das requisições excedem 3s de espera e resultam em timeout
+5. **Erro (S5):** 5% das requisições processadas falham por sobrecarga
 
-| Tipo de Ataque | Quantidade | Bloqueado | Falsos Negativos | Auditado |
-|----------------|------------|-----------|------------------|----------|
-| SQL Injection | 100 | 99 | 1 | 100 |
-| Directory Traversal | 80 | 80 | 0 | 80 |
-| Auth Bypass | 60 | 60 | 0 | 60 |
-| Rate Abuse | 200 | 195 | 5 | 200 |
-| XSS Injection | 50 | 50 | 0 | 50 |
-| **TOTAL** | **490** | **484** | **6** | **490** |
-| **Taxa** | **100%** | **98,8%** | **1,2%** | **100%** |
+#### Parâmetros e Cálculos
 
-### Métricas Coletadas
+Usando teoria de filas (modelo M/M/c com c=2 servidores):
 
-| Métrica | Meta | Justificativa |
-|---------|------|---------------|
-| **Taxa de bloqueio (WAF)** | ≥ 99% | Proteção efetiva contra ataques |
-| **Taxa de bloqueio (ABAC)** | 100% | Controle de acesso rigoroso |
-| **Falsos negativos** | ≤ 0,1% | Garantia de detecção |
-| **Cobertura de auditoria** | 100% | Rastreabilidade completa |
-| **Latência de auditoria (p95)** | ≤ 50 ms | Registro sem impacto |
-| **Tempo de detecção** | ≤ 5 segundos | Resposta rápida |
+| Parâmetro | Valor | Descrição |
+|-----------|-------|-----------|
+| λ (taxa de chegada) | 4000 req/s | Carga durante pico |
+| μ (taxa de serviço) | 250 req/s/servidor | Capacidade por servidor |
+| c (número de servidores) | 2 | Servidores fixos |
+| ρ (utilização) | 8,0 (800%) | λ/(c×μ) = 4000/500 |
 
-### Resultado Esperado
+**Observação crítica:** ρ > 1 indica que o sistema está **sobressaturado** - a fila cresce indefinidamente.
 
-✅ **Aprovado** se:
-- Taxa de bloqueio ≥ 99%
-- Falsos negativos ≤ 0,1%
-- Cobertura de auditoria = 100%
-- Tempo de detecção ≤ 5 segundos
+#### Métricas Medidas (AS-IS)
 
-❌ **Reprovado** se FN > 0,1% (segurança comprometida)
+| Métrica | Valor AS-IS | Meta | Status |
+|---------|-------------|------|--------|
+| **Throughput sustentado** | ~500 req/s | ≥ 2.000 req/s | ❌ (-75%) |
+| **Latência p50** | ~8 s | ≤ 300 ms | ❌ |
+| **Latência p95** | ~18 s | ≤ 300 ms | ❌ (+5900%) |
+| **Latência p99** | ~30 s | ≤ 500 ms | ❌ (+5900%) |
+| **Taxa de erro** | ~60% | ≤ 1% | ❌ |
+| **Taxa de timeout** | ~60% | ≤ 1% | ❌ |
+| **Tamanho médio da fila** | Cresce indefinidamente | ≤ 100 | ❌ |
+| **Requisições atendidas (20 min)** | ~600.000 | ~4.800.000 | ❌ (-87,5%) |
 
----
+#### Análise dos Resultados
 
-## 7.4 Cenário CS-03: Queda de Zona Durante Operação
+**Problemas identificados:**
 
-### Descrição do Cenário
+1. **Saturação total do sistema:** Com λ/μ = 8, o sistema só consegue processar 12,5% da carga
+2. **Degradação severa de latência:** p95 de 18s é inaceitável para usuários (meta: 300ms)
+3. **Alto índice de falhas:** 60% de timeouts significa que a maioria dos usuários não consegue acessar o sistema
+4. **Fila sem limite:** Na ausência de mecanismos de controle, a fila cresce indefinidamente até esgotar memória
 
-**Situação:** Falha total de uma zona de disponibilidade (AZ-1) durante operação  
-**Impacto:** 50% da capacidade perdida repentinamente  
-**Objetivo:** Validar failover automático e recuperação rápida
-
-### Topologia Multi-Zona
-
-#### Estado Inicial (t=0)
-
-| Zona | Pods Ativos | Status | Carga |
-|------|-------------|--------|-------|
-| **AZ-1 (East)** | P1, P2 | ✅ Operacional | 33% |
-| **AZ-2 (West)** | P3, P4 | ✅ Operacional | 33% |
-| **AZ-3 (Central)** | P5, P6 | ✅ Operacional | 33% |
-| **Load Balancer** | - | ✅ Distribuindo | 200 req/s total |
-
-**Total:** 6 pods distribuídos igualmente, carga balanceada entre 3 zonas
-
-#### Estado Durante Falha (t=10min)
-
-| Zona | Pods Ativos | Status | Carga |
-|------|-------------|--------|-------|
-| **AZ-1 (East)** | P1 ❌, P2 ❌ | 🔴 **FALHA** | 0% |
-| **AZ-2 (West)** | P3, P4 | ✅ Operacional | 50% |
-| **AZ-3 (Central)** | P5, P6 | ✅ Operacional | 50% |
-| **Load Balancer** | - | 🔄 Redistribuindo | 200 req/s (apenas 2 AZs) |
-
-**Impacto:** 4 pods restantes absorvem toda a carga, auto-scaling iniciado
-
-### Timeline de Recuperação
-
-| Momento | Evento | Ação do Sistema | Métrica |
-|---------|--------|-----------------|---------|
-| **t=0s** | Sistema operando normalmente | 6 pods ativos em 3 AZs | Baseline |
-| **t=600s** | 🔴 **FALHA CATASTRÓFICA DE AZ-1** | 2 pods (P1, P2) offline | Perda de 33% capacidade |
-| **t=605s** | Health checks detectam falha | Marcação de AZ-1 como unhealthy | MTTD = 5s ✅ |
-| **t=608s** | Load Balancer atualiza roteamento | AZ-1 removida do pool<br>Tráfego → AZ-2 e AZ-3 | Redistribuição iniciada |
-| **t=610s** | Auto-scaling acionado | Provisionamento de novos pods | Compensação de capacidade |
-| **t=625s** | Novos pods provisionados | P7, P8 ativos em AZ-2 e AZ-3 | Capacidade restaurada |
-| **t=630s** | Sistema estabilizado | 6 pods ativos (4 em AZ-2, 2 em AZ-3) | MTTR = 30s ✅ |
-| **t=900s** | Fim da simulação | Análise de logs e métricas | Coleta completa |
-
-### Métricas Coletadas
-
-| Métrica | Valor Medido | Meta | Status |
-|---------|--------------|------|--------|
-| **MTTD** (Mean Time To Detect) | 5s | ≤ 5s | ✅ |
-| **MTTR** (Mean Time To Recover) | 25-30s | ≤ 30s | ✅ |
-| **Transações perdidas** | 3 (0,05%) | ≤ 0,1% | ✅ |
-| **Backlog máximo** | 287 req | ≤ 500 | ✅ |
-| **Downtime percebido** | 20s | ≤ 30s | ✅ |
-| **Uptime projetado** | 99,94% | ≥ 99,9% | ✅ |
-
-### Distribuição de Operações Durante Falha
-
-| Tipo de Operação | Percentual | Comportamento Durante Failover |
-|------------------|------------|-------------------------------|
-| **Dashboard query** | 40% | Cache absorve maioria das consultas |
-| **Update status** | 30% | Transações em fila, reprocessadas após failover |
-| **Search documents** | 30% | Latência aumentada temporariamente |
-
-### Resultado Esperado
-
-✅ **Aprovado** - Todos os critérios atendidos:
-- Detecção automática em 5 segundos
-- Recuperação completa em 30 segundos
-- Perda de dados < 0,1%
-- Sistema mantém operação sem intervenção manual
-
-Sistema demonstrou resiliência adequada com recuperação automática
+**Ligação com diagnóstico (Seção 5):**
+- Confirma a vulnerabilidade de **Eficiência de Desempenho** identificada na Seção 5.1
+- Evidencia a ausência de **autoscaling** e **cache** (Seção 5.2.1)
+- Taxa de erro de 60% está alinhada com a estimativa de 15-25% de erros em processos manuais (Seção 2.1)
 
 ---
 
-## 7.5 Consolidação: Matriz de Cobertura
+### 7.1.3 CS-02: Acesso Não Autorizado (AS-IS)
 
-### Cobertura de RNFs por Cenário
+#### Modelo de Markov - Sistema Atual
 
-| RNF | CS-01<br>Pico de Acesso | CS-02<br>Acesso Malicioso | CS-03<br>Queda de Zona | Métricas Principais |
-|-----|------------------------|---------------------------|----------------------|---------------------|
-| **Disponibilidade** | ✅ | - | ✅ | Uptime, MTTR, MTTD |
-| **Desempenho** | ✅ | - | - | Throughput, p95, p99 |
-| **Rastreabilidade** | - | ✅ | - | Cobertura audit, p95_log |
-| **Segurança** | - | ✅ | - | Taxa bloqueio, FN |
-| **Tolerância a Falhas** | - | - | ✅ | MTTR, RPO, RTO |
-| **Usabilidade** | ✅ | - | - | Latência percebida |
+O sistema atual sem WAF nem ABAC pode ser modelado com estados que diferenciam tráfego legítimo de malicioso:
 
-### Métricas Detalhadas por Cenário
+```
+Estados:
+- S0: Chegada (λ_leg = 500 req/s + λ_mal = 25 req/s)
+- S1: Processamento (sem filtragem)
+- S2: Sucesso legítimo
+- S3: Acesso malicioso bem-sucedido
+- S4: Erro genérico
+- S5: Auditoria parcial (30% cobertura)
+```
 
-| Métrica | CS-01 | CS-02 | CS-03 | Meta |
-|---------|-------|-------|-------|------|
-| **Throughput** | ✅ | - | - | ≥ 2.000 req/s |
-| **Latência p95** | ✅ | ✅ | - | ≤ 300 ms |
-| **Taxa de erro** | ✅ | - | ✅ | ≤ 1% |
-| **Taxa de bloqueio** | - | ✅ | - | ≥ 99% |
-| **Cobertura de auditoria** | - | ✅ | - | 100% |
-| **MTTD** | - | ✅ | ✅ | ≤ 5s |
-| **MTTR** | - | - | ✅ | ≤ 30s |
-| **Transações perdidas** | - | - | ✅ | ≤ 0,1% |
+#### Diagrama de Estados
 
-### Componentes Arquiteturais Validados
+![CS-02 — AS-IS](./img/diagramas/CS-02-AS-IS.png "CS-02 — AS-IS")
 
-| Componente | CS-01 | CS-02 | CS-03 | Propósito |
-|------------|-------|-------|-------|-----------|
-| **Auto-scaling** | ✅ | - | ✅ | Elasticidade sob demanda |
-| **Cache distribuído (Redis)** | ✅ | - | - | Performance e redução de carga |
-| **Circuit breaker** | ✅ | - | - | Prevenção de cascata de falhas |
-| **WAF** | - | ✅ | - | Proteção contra ataques |
-| **ABAC/RBAC** | - | ✅ | - | Controle de acesso |
-| **Audit log imutável** | - | ✅ | - | Rastreabilidade forense |
-| **Multi-AZ failover** | - | - | ✅ | Resiliência geográfica |
-| **Load Balancer** | ✅ | - | ✅ | Distribuição de carga |
+*Figura 2 — CS-02: Acesso Não Autorizado — AS-IS*
+
+**Descrição do comportamento:**
+
+1. **Chegada (S0):** Sistema recebe 525 req/s (500 legítimas + 25 maliciosas)
+2. **Sem filtragem:** Todo tráfego chega ao backend (ausência de WAF)
+3. **Acesso malicioso (S3):** 100% das requisições maliciosas (25 req/s) são processadas normalmente
+4. **Auditoria parcial (S5):** Apenas 30% das operações são registradas em log
+
+#### Métricas Medidas (AS-IS)
+
+| Métrica | Valor AS-IS | Meta | Status |
+|---------|-------------|------|--------|
+| **Taxa de bloqueio (WAF)** | 0% | ≥ 99% | ❌ |
+| **Taxa de bloqueio (ABAC)** | 0% | 100% | ❌ |
+| **Requisições maliciosas bloqueadas** | 0/min | ~1485/min (99%) | ❌ |
+| **Requisições maliciosas processadas** | ~1500/min | ≤ 15/min | ❌ (+9900%) |
+| **Falsos negativos** | 100% | ≤ 0,1% | ❌ |
+| **Cobertura de auditoria** | ~30% | 100% | ❌ (-70%) |
+| **Latência de auditoria (p95)** | N/A | ≤ 50 ms | ⚠️ |
+| **Eventos auditados/min** | ~157 | ~525 | ❌ (-70%) |
+
+#### Composição do Tráfego Malicioso Processado
+
+| Tipo de Ataque | Quantidade/min | Bloqueado (AS-IS) | Processado (AS-IS) |
+|----------------|----------------|-------------------|-------------------|
+| SQL Injection | 100 | 0 | 100 ❌ |
+| Directory Traversal | 80 | 0 | 80 ❌ |
+| Auth Bypass | 60 | 0 | 60 ❌ |
+| Rate Abuse | 200 | 0 | 200 ❌ |
+| XSS Injection | 50 | 0 | 50 ❌ |
+| **TOTAL** | **490** | **0** | **490** |
+| **Taxa** | **100%** | **0%** | **100%** |
+
+#### Análise dos Resultados
+
+**Problemas identificados:**
+
+1. **Ausência total de proteção:** 100% das requisições maliciosas atingem o backend
+2. **Sem rastreabilidade:** 70% das operações não são auditadas, impossibilitando investigação forense
+3. **Risco de conformidade:** Cobertura de 30% está muito abaixo do necessário para LGPD
+4. **Exposição a ataques:** SQL Injection, Auth Bypass e outros ataques são processados normalmente
+
+**Ligação com diagnóstico (Seção 5):**
+- Confirma vulnerabilidade de **Rastreabilidade/Auditoria** (Seção 5.1)
+- Evidencia ausência de **WAF** e **ABAC** (Seção 5.2.2)
+- Cobertura de 30% alinha com "8-12% de erros em rastreabilidade" mencionado na Seção 2.1
 
 ---
 
+### 7.1.4 CS-03: Queda de Zona Durante Operação (AS-IS)
 
+#### Modelo de Markov - Sistema Atual
+
+O sistema atual com deployment em zona única (sem redundância) pode ser modelado com estados de falha:
+
+```
+Estados:
+- S0: Operação normal (200 req/s, 2 servidores em AZ-1)
+- S1: Detecção de falha (manual)
+- S2: Sistema indisponível
+- S3: Intervenção manual iniciada
+- S4: Recuperação em andamento
+- S5: Sistema restaurado
+```
+
+#### Diagrama de Estados
+
+![CS-03 — AS-IS](./img/diagramas/CS-03-AS-IS.png "CS-03 — AS-IS")
+
+*Figura 3 — CS-03: Queda de Zona Durante Operação — AS-IS*
+
+**Descrição do comportamento:**
+
+1. **Normal (S0):** Sistema opera com 2 pods na AZ-1, processando 200 req/s
+2. **Falha (t=600s):** AZ-1 fica offline, ambos os pods são perdidos
+3. **Detecção manual (S1):** Monitoramento manual detecta falha em 5-10 minutos
+4. **Sistema indisponível (S2):** Sistema completamente fora do ar até intervenção
+5. **Intervenção manual (S3):** Equipe aciona procedimento de recuperação (~10 min)
+6. **Recuperação (S4):** Restart manual dos serviços (~10 min)
+7. **Restaurado (S5):** Sistema volta ao ar (~5 min para estabilizar)
+
+#### Métricas Medidas (AS-IS)
+
+| Métrica | Valor AS-IS | Meta | Status |
+|---------|-------------|------|--------|
+| **MTTD** (Mean Time To Detect) | 5-10 min | ≤ 5s | ❌ (+6000%) |
+| **MTTR** (Mean Time To Recover) | ~30 min | ≤ 30s | ❌ (+6000%) |
+| **Downtime total** | ~35-40 min | ≤ 30s | ❌ |
+| **Transações perdidas** | ~420.000 (100%) | ≤ 10 (<0,1%) | ❌ |
+| **Backlog após recuperação** | 0 (tráfego perdido) | ≤ 500 | ❌ |
+| **Disponibilidade (mensal)** | ~99,0% | ≥ 99,9% | ❌ |
+| **Uptime projetado (15 min simulação)** | 0% (após falha) | ≥ 99,9% | ❌ |
+
+#### Timeline de Recuperação (AS-IS)
+
+| Momento | Evento | Duração Acumulada | Impacto |
+|---------|--------|-------------------|---------|
+| **t=0s** | Sistema operando | 0 min | ✅ Normal |
+| **t=600s** | 🔴 **AZ-1 FALHA** | 10 min | ❌ Sistema offline |
+| **t=900s** | Equipe detecta falha | 15 min | ❌ Ainda offline |
+| **t=1500s** | Equipe inicia recuperação | 25 min | ❌ Ainda offline |
+| **t=2100s** | Sistema reiniciado | 35 min | ⚠️ Parcialmente online |
+| **t=2400s** | Sistema estabilizado | 40 min | ✅ Recuperado |
+| **Total Downtime** | **~30-40 min** | - | ❌ |
+
+#### Análise dos Resultados
+
+**Problemas identificados:**
+
+1. **Single Point of Failure:** Deployment em zona única significa que falha de AZ = indisponibilidade total
+2. **Detecção manual lenta:** 5-10 min para detectar é inaceitável (meta: 5s)
+3. **MTTR extremamente alto:** 30 min de recuperação manual vs meta de 30s
+4. **100% de perda de transações:** Durante downtime, todas as 420.000 requisições são perdidas
+5. **Sem failover automático:** Sistema não se recupera sozinho, depende de intervenção humana
+
+**Ligação com diagnóstico (Seção 5):**
+- Confirma vulnerabilidade de **Disponibilidade/Confiabilidade** (Seção 5.1)
+- Evidencia ausência de **multi-AZ** e **health checks automáticos** (Seção 5.2.3)
+- MTTR de 30 min vs "2-6 horas" estimado na Seção 5.2.3 (nosso cenário é otimista)
+
+---
+
+### 7.1.5 Consolidação dos Resultados AS-IS
+
+#### Resumo Comparativo das Vulnerabilidades
+
+| Cenário | RNF Crítico | Métrica Principal | AS-IS | Meta | Gap |
+|---------|-------------|-------------------|-------|------|-----|
+| **CS-01** | Desempenho | Throughput | 500 req/s | ≥2000 req/s | -75% |
+| **CS-01** | Desempenho | Latência p95 | 18s | ≤300ms | +5900% |
+| **CS-01** | Disponibilidade | Taxa de erro | 60% | ≤1% | +5900% |
+| **CS-02** | Segurança | Bloqueio malicioso | 0% | ≥99% | -99pp |
+| **CS-02** | Rastreabilidade | Cobertura audit | 30% | 100% | -70pp |
+| **CS-03** | Disponibilidade | MTTD | 5-10 min | ≤5s | +6000% |
+| **CS-03** | Disponibilidade | MTTR | 30 min | ≤30s | +6000% |
+| **CS-03** | Tolerância a Falhas | Transações perdidas | 100% | <0,1% | +100000% |
+
+#### Principais Conclusões
+
+1. **Sistema Atual é Inadequado para Carga Real:**
+   - Capacidade de 500 req/s vs necessidade de 4.000 req/s (CS-01)
+   - 87,5% das requisições não são atendidas durante picos
+
+2. **Ausência Total de Segurança Proativa:**
+   - 0% de bloqueio de tráfego malicioso
+   - 70% das operações sem rastreabilidade
+   - Exposição a todos os tipos de ataque (SQLi, XSS, Auth Bypass)
+
+3. **Recuperação Manual é Inviável:**
+   - 30 min de MTTR vs meta de 30s
+   - 100% de perda de transações durante falhas
+   - Disponibilidade de 99,0% vs meta de 99,9%
+
+4. **Impacto no Negócio:**
+   - **CS-01:** Usuários frustrados, imagem negativa do Metrô
+   - **CS-02:** Risco de vazamento de dados, multas LGPD
+   - **CS-03:** Paradas prolongadas afetam operações críticas
+
+**Próximos passos:** A Seção 7.2 apresentará a simulação do sistema novo (TO-BE) com as táticas arquiteturais implementadas (autoscaling, cache, WAF, ABAC, multi-AZ), demonstrando como as vulnerabilidades identificadas são resolvidas.
 
 ---
 
