@@ -1,26 +1,29 @@
-<Table>
+<table>
   <tr>
-    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Centro Paula Souza" border="0"></td>
+    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Metrô de São Paulo" border="0" width="200"></a></td>
     <td>
-      <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0"></a>
+      <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0" width="200"></a>
     </td>
   </tr>
 </table>
 
-# Nome do Projeto: <nome do projeto>
+# Nome do Projeto: Arquitetura para Agente de IA – Portfólio de Projetos do Metrô
 
-## Nome do Grupo: <nome do grupo>
+## Nome do Grupo: Estação JCPB 
+
+
+Este projeto desenvolve uma arquitetura de software flexível e sustentável para modernizar o ambiente de gestão de portfólio do PMO Corporativo do Metrô-SP. A solução proposta visa preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial, garantindo segurança, rastreabilidade e eficiência operacional nos fluxos de gerenciamento de projetos estratégicos. O objetivo é criar uma base arquitetural robusta que elimine processos manuais repetitivos, reduza inconsistências e permita que o Metrô avance em sua transformação digital de forma estruturada e escalável.
 
 ## Integrantes:
 
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
+- <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
+- <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
+
 
 # Sumário
 Incluir Sumário
@@ -30,6 +33,8 @@ Incluir Sumário
 ---
 
 # 1. Introdução
+
+Este projeto desenvolve uma arquitetura de software flexível e sustentável para modernizar o ambiente de gestão de portfólio do PMO Corporativo do Metrô-SP. A solução proposta visa preparar a infraestrutura tecnológica da companhia para futuras integrações com agentes de automação e inteligência artificial, garantindo segurança, rastreabilidade e eficiência operacional nos fluxos de gerenciamento de projetos estratégicos. O objetivo é criar uma base arquitetural robusta que elimine processos manuais repetitivos, reduza inconsistências e permita que o Metrô avance em sua transformação digital de forma estruturada e escalável.
 
 ## 1.1 Termos e Abreviações
 | Termo / Abreviação | Definição |
@@ -700,9 +705,85 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 ---
 
 ## 5.2 Táticas Arquiteturais e Componentes Adotados
+
+
 ### 5.2.1 Monitoramento dos RNFs
 
+Esta subseção descreve **como o sistema atual (AS-IS) monitora os Requisitos Não Funcionais** identificados na seção 5.1, detalhando os mecanismos de acompanhamento, o grau de automação e os critérios de detecção de falhas. A análise revela que o ambiente atual possui **monitoramento fragmentado e predominantemente manual**, o que compromete a detecção precoce de problemas e aumenta o tempo de resposta a incidentes.
+
+---
+
+#### Estrutura de Monitoramento por RNF
+
+A tabela a seguir consolida os principais RNFs do sistema atual, os mecanismos de monitoramento associados, o nível de automação e os indicadores de falha:
+
+| RNF | Mecanismo de Monitoramento | Tipo | Evidência de Funcionamento | Como Detectar Falha |
+|-----|---------------------------|------|----------------------------|---------------------|
+| **Rastreabilidade / Accountability** | Histórico de versões do SharePoint e controle de alterações do Office 365 | Automático | Versionamento habilitado nas listas e bibliotecas; registro de edições com timestamp e autor. | Itens não exibem histórico de versões; ausência de trilha após atualizações; logs de auditoria incompletos. |
+| **Transparência (Visibilidade de Status)** | Dashboards e relatórios do Power BI conectados às listas do SharePoint | Automático | Painéis exibem dados atualizados; refresh agendado executando com sucesso. | Refresh falha ou fica desatualizado; visuais com erro; medidas inconsistentes ou vazias; divergência entre fonte e dashboard. |
+| **Proatividade (Alertas e Lembretes)** | Power BI Activator (alertas baseados em métricas) + Power Automate (notificações via Outlook/Teams) | Automático | Alertas configurados disparam e-mails/mensagens quando condições são atingidas; histórico de execução dos fluxos registrado. | Condição de alerta ocorre mas nenhuma notificação é enviada; fluxos do Power Automate falham silenciosamente; SLA violado sem alarme. |
+| **Relatórios Automatizados (Periódicos)** | Power BI (refresh/export agendado) para dados; PowerPoint/Word para apresentações executivas | Misto (auto + manual) | Datasets atualizados no ciclo correto; relatórios mensais/anuais gerados e entregues no prazo. | Dataset não atualiza no período esperado; números divergem entre painel e documento final; atraso na consolidação manual. |
+| **Confidencialidade e Controle de Acesso** | Permissões nativas do SharePoint/Teams; termo de aceite para acesso a páginas restritas | Automático (permissões) + Manual (revisão) | Usuários autorizados acessam recursos; perfis sem permissão são bloqueados; logs de acesso registrados. | Usuários não autorizados acessam áreas restritas; usuários legítimos ficam bloqueados indevidamente; vazamento de informações sensíveis. |
+| **Integridade de Dados (Completude/Consistência)** | Revisão manual cruzada entre listas SharePoint ⇄ relatórios Power BI ⇄ documentos de saída | Manual | Campos obrigatórios preenchidos; dados consistentes entre fonte e visualizações; reconciliação periódica pelo PMO. | Campos obrigatórios vazios ou inconsistentes; duplicação de registros; divergências não detectadas entre sistemas. |
+| **Precisão (Acurácia do Conteúdo)** | Conferência humana entre listas fonte, painéis e documentos consolidados | Manual | Checagem cruzada periódica (especialmente no fechamento mensal); validação por múltiplos revisores. | Dados do painel não correspondem às listas; documentos finais contêm números incorretos; erros descobertos apenas após divulgação. |
+| **Disponibilidade (Uptime e Refresh)** | Status de acesso ao SharePoint/Teams e execução de jobs de refresh do Power BI; sem observabilidade dedicada | Manual (reativo) | Serviços Microsoft 365 acessíveis; jobs de refresh concluem com sucesso; usuários conseguem acessar recursos. | SharePoint/Teams indisponíveis; jobs de refresh falhando repetidamente; lentidão perceptível sem alarme; downtime descoberto pelos usuários. |
+| **Interoperabilidade e Integração** | Política de uso da Power Platform (conectores padrão; evitar premium); histórico de execução (run history) dos fluxos Power Automate | Misto (governança manual + logs automáticos) | Conectores padrão em uso; fluxos executam com sucesso; limites de API respeitados; sincronização entre listas e relatórios funcional. | Fluxos falham por limite de conectores/API; dados param de sincronizar; erro em integrações sem notificação proativa; uso de conectores não autorizados. |
+| **Escalabilidade e Tolerância a Falhas** | **(Lacuna crítica)** Não há telemetria, monitoramento de carga ou alarmes de degradação no ambiente atual | N/A | Meta arquitetural do projeto TO-BE; inexistente no AS-IS. | Degradação de performance não é detectada automaticamente; gargalos descobertos apenas quando usuários reclamam; ausência de métricas de capacidade. |
+| **Conformidade (Uso de IA/RAG e Dados)** | Checagem de aderência à política da GTI: uso exclusivo de RAG (sem fine-tuning); ingestão controlada pela GTI; recursos em região pr-BR | Manual (verificação periódica) | Documentação de uso conforme diretrizes; ingestões realizadas pela GTI; conectores e recursos em conformidade com política interna. | Uso de features preview não homologadas; ingestões fora do fluxo da GTI; fine-tuning não autorizado; recursos em regiões não permitidas. |
+
+---
+
+#### Análise Crítica do Monitoramento Atual
+
+**Pontos Positivos:**
+- Rastreabilidade básica garantida pelo versionamento nativo do SharePoint e Office 365
+- Transparência através de dashboards do Power BI
+- Alertas automatizados configuráveis via Power BI Activator e Power Automate
+
+**Vulnerabilidades Críticas:**
+1. **Ausência de Observabilidade Integrada:** Não há ferramenta centralizada de APM (Application Performance Monitoring) ou SIEM para correlacionar eventos e métricas
+2. **Monitoramento Reativo:** Falhas de disponibilidade e performance são descobertas pelos usuários, não por sistemas proativos
+3. **Lacuna de Escalabilidade:** Não existem métricas de carga, capacidade ou degradação de desempenho
+4. **Dependência de Processos Manuais:** Integridade, precisão e conformidade dependem de revisão humana periódica (alto risco de erro)
+5. **Logs Dispersos:** Trilhas de auditoria fragmentadas entre SharePoint, Power Automate, Power BI e Office 365, dificultando investigações forenses
+6. **Falta de SLOs Mensuráveis:** Não há definição formal de Service Level Objectives com monitoramento contínuo e error budgets
+
+**Impacto no Negócio:**
+- **MTTR elevado** (1 a 3 dias em incidentes críticos de rastreabilidade)
+- **Decisões baseadas em dados potencialmente desatualizados** (descoberta tardia de inconsistências)
+- **Risco de compliance** (detecção manual e posterior de violações de políticas)
+- **Baixa previsibilidade operacional** (ausência de métricas preditivas de capacidade e saúde do sistema)
+
+---
+
+#### Conexão com a Arquitetura TO-BE
+
+A seção **6.2** apresentará os mecanismos de monitoramento do sistema novo, que incluirão:
+- **Observabilidade de três pilares:** Logs estruturados, métricas de negócio/técnicas e tracing distribuído
+- **Alertas proativos baseados em SLO/SLA:** Detecção automática de anomalias e degradação de performance
+- **Audit log imutável:** Rastreabilidade forense com hash encadeado e carimbos temporais
+- **Telemetria de usuário:** RUM (Real User Monitoring) para usabilidade e performance percebida
+- **Dashboards de saúde do sistema:** Visibilidade em tempo real de disponibilidade, latência p95/p99, throughput e error budget
+
+Essa evolução permitirá transitar de um modelo **reativo e manual** para um ambiente **proativo, automatizado e orientado por dados**, reduzindo MTTR e aumentando a confiabilidade operacional do portfólio de projetos do Metrô-SP.
+
+
+
+
 ### 5.2.2 Estratégias Preventivas e Reativas do Sistema Atual
+Esta subseção resume, para cada RNF, os mecanismos atuais de prevenção (antes do erro) e as reações adotadas quando o problema ocorre.
+
+| RNF | Prevenção atual | Reação atual |
+|-----|------------------|--------------|
+| Rastreabilidade / Accountability | Versionamento do SharePoint (listas/bibliotecas) e histórico parcial; controle de acesso por grupos (RBAC básico). | Reconstrução de histórico por atas/e-mails/versões; restauração de backup quando disponível. |
+| Disponibilidade / Confiabilidade | Dependência da disponibilidade do Microsoft 365 monitorada pela TI; sem redundância local. | Abertura de chamado para TI; contingência com planilhas locais e e-mail até restabelecer. |
+| Integridade de Dados | Templates/campos obrigatórios e expectativa de “fonte única” no SharePoint. | Reconciliação manual com líderes; atualização da versão “oficial” no SharePoint. |
+| Eficiência de Desempenho (Operacional) | Automação de rotinas com Power Automate; checklists de fechamento. | Refação manual (Excel/PPT) e posterior correção/recriação do flow. |
+| Usabilidade / Experiência do Usuário | Treinamentos informais, guias e templates padronizados. | Suporte 1:1 via Teams; PMO realiza atualização manual para o usuário. |
+| Escalabilidade / Evolutividade | Replicação incremental de listas/flows; restrição de conectores não homologados. | Desativação de conectores problemáticos e retorno ao processo manual até revisão. |
+| Interoperabilidade | Uso de conectores do Power Automate quando possível; exportação/importação controlada. | Exportação manual (Excel) e envio por e-mail quando a integração falha. |
+| Auditabilidade / Transparência | Logs pontuais (listas/flows) e armazenamento de versões. | Reconstrução de trilhas por versões e listas de controle; validação pela auditoria. |
+| Manutenibilidade / Governança Técnica | Convenções informais e responsáveis tácitos por flows. | Ajuste/reversão do flow pelo criador; restauração de versão anterior se necessário. |
 
 ### 5.2.3 Recuperação de Falhas dos RNFs
 | **RNF**                                      | **Passos de Recuperação / Contingência**                                                                                                                                                          | **Responsável / Envolvidos**                                  | **Tempo Estimado de Recuperação** |
@@ -723,8 +804,38 @@ O objetivo é compreender **as causas dos defeitos** e construir a base para pro
 
 ---
 
-## 5.3 Análise de Causas e Impactos
-_(Apresente uma análise integrada das causas das vulnerabilidades encontradas e seus impactos sobre o negócio e o desempenho do sistema.)_
+## 5.3 Diagnóstico Final do Sistema Atual (ATAM)
+Esta seção consolida as Tasks 1–5 e apresenta, para cada RNF, o maior risco identificado hoje e a causa-raiz técnico/organizacional que impede seu atendimento consistente. Serve como base direta para as propostas da Seção 6.
+
+### Rastreabilidade / Accountability
+Maior risco: alterações em dados e documentos sem trilha completa de “quem/quê/quando”, dificultando auditoria e responsabilização. Causa-raiz: inexistência de serviço central de auditoria com não repúdio (append-only, hash/timestamp/assinatura) e permissão organizacional para circulação de documentos fora do repositório oficial, o que impede cobertura total do log.
+
+### Disponibilidade / Confiabilidade
+Maior risco: degradação/quedas em picos de uso (fechamento mensal) atrasando decisões executivas. Causa-raiz: dependência do tenant Microsoft 365 sem arquitetura local de resiliência (redundância, isolamento de falhas, filas/circuit breaker) e ausência de SLO/SLA sob governança do time de produto.
+
+### Integridade de Dados
+Maior risco: indicadores divergentes entre SharePoint, planilhas e apresentações, gerando decisões com base em dados inconsistentes. Causa-raiz: falta de modelo canônico versionado e de validações de integridade/deduplicação entre fontes; processo permite múltiplas “fontes da verdade” paralelas.
+
+### Eficiência de Desempenho (Operacional)
+Maior risco: flows frágeis e alto retrabalho manual quando automações falham. Causa-raiz: acoplamento a ferramentas de produtividade sem engenharia de filas/cache/isolação de workload, ausência de testes e observabilidade que antecipem regressões de latência/throughput.
+
+### Usabilidade / Experiência do Usuário
+Maior risco: erros de uso e baixa adesão por interfaces e fluxos fragmentados. Causa-raiz: inexistência de ownership formal de UX, padrões unificados de interação e instrumentação (telemetria de tarefas, sucesso na primeira busca), deixando a experiência dependente de treinamentos ad hoc.
+
+### Escalabilidade / Evolutividade
+Maior risco: dificuldade para crescer e integrar IA/Copilot sem refatorações. Causa-raiz: ausência de camada intermediária (APIs/middleware/eventos) e de componentes escaláveis (autoscaling, particionamento) que desacoplem a evolução do negócio das restrições das ferramentas atuais.
+
+### Interoperabilidade
+Maior risco: integrações frágeis/manuais com outros sistemas, gerando atrasos e erros. Causa-raiz: falta de API unificada governada, contratos estáveis e barramento/middleware para padronizar integrações e aplicar políticas consistentes de segurança e qualidade.
+
+### Auditabilidade / Transparência
+Maior risco: incapacidade de provar integridade e autoria end-to-end em relatórios. Causa-raiz: logs pontuais e não centralizados, sem imutabilidade ou correlação; processo de publicação sem trilhas formais de revisão/aprovação com evidências verificáveis.
+
+### Manutenibilidade / Governança Técnica
+Maior risco: quebras frequentes com mudanças pequenas e recuperação artesanal pelo “dono” informal. Causa-raiz: ausência de governança de mudanças (versionamento, ambientes, revisão), automação de testes/validações e ownership claro dos ativos (listas/flows/dashboards).
+
+#### Síntese transversal
+As falhas de RNF derivam principalmente de: (1) falta de serviços transversais de engenharia (audit, observabilidade, integração, resiliência/escala); (2) tolerância a canais paralelos e controles manuais fora do sistema oficial; (3) lacunas de governança técnica (SLOs, versionamento e change management). Esses fatores limitam prevenção, monitoramento proativo e recuperação com garantias.
 
 
 ---
@@ -736,22 +847,185 @@ _(Descreva como a nova arquitetura elimina as vulnerabilidades e implementa melh
 ---
 
 ## 6.1 Revisão do Mapa de RNFs do Sistema Novo
-_(Consolide os RNFs aprimorados, detalhando entradas, saídas e controles planejados.)_
+
+<div align="center">
+
+| RNF | A. Entrada | B. Saída | C. Controle do RNF   |
+|---|---|---|---|
+| **Disponibilidade / Confiabilidade** | Captura de dados pelos conectores Microsoft 365 (**SharePoint Lists**, **Power Apps**) com replicação em zonas distintas (multi-AZ). | Registros acessíveis continuamente em ambiente redundante e sincronizado; failover automático. | **Traffic Manager / Load Balancer**, **health checks** (5 s), **autoscaling** (mín. 2 instâncias/zona), **replicação assíncrona RPO 15 min**, **circuit breaker 50 %/30 s**. |
+| **Escalabilidade / Evolutividade** | Processamento distribuído em **filas Power Automate + Azure Service Bus** e cache em **Redis/Fabric** para consultas frequentes. | Respostas rápidas mesmo em picos de 2 000 – 4 000 req/s; latência dentro das metas (p95 < 3 s). | **Autoscaling dinâmico**, **balanceamento de carga**, **cache 60-80 %**, **CDN de estáticos**, **monitoramento de métricas de throughput e fila (Wq)**. |
+| **Rastreabilidade / Accountability** | Todas as ações de usuários autenticados via **Azure AD (OIDC)** e registradas em logs estruturados. | Relatórios de auditoria detalhando autor, data, tipo e contexto de cada operação. | **Serviço append-only com hash SHA-256**, **carimbo temporal**, **RBAC/ABAC**, **alertas automáticos de anomalias**, **retenção segura de logs**. |
+| **Integridade de Dados** | Validação de campos em formulários do SharePoint e checagem de consistência em planilhas e bases sincronizadas. | Dados consistentes entre SharePoint, Power BI e Azure SQL; divergências sinalizadas automaticamente. | **Checksum (SHA-256 ou CRC32)** por registro, **validação periódica de integridade**, **rollback em inconsistência**, **alertas via Power Automate**. |
+| **Usabilidade / Experiência** | Interface unificada (SharePoint + Power Apps) com feedback instantâneo e busca inteligente (keyword + semântica). | Relatórios e dashboards responsivos no Power BI com navegação fluida e resultados relevantes. | **Telemetria de UX**, **testes A/B com feature flags**, **curadoria de sinônimos**, **monitoramento de tempo de resposta p95 e taxa de sucesso na busca**. |
+
+
+
+</div>
 
 ---
 
 ## 6.2 Táticas Arquiteturais e Componentes Adotados
-_(Apresente as táticas e os componentes técnicos que garantem o atendimento dos RNFs.)_
+
+### 6.2.1 Monitoramento de RNFs
+
+&emsp;O monitoramento contínuo dos Requisitos Não Funcionais (RNFs) visa garantir a observabilidade, rastreabilidade e a melhoria contínua da qualidade do sistema. Cada RNF aprimorado possui componentes e técnicas de medição associados, permitindo coleta automática de métricas, geração de alertas e visualização em dashboards integrados ao ecossistema Microsoft 365 e Azure.
+
+---
+
+<div align="center">
+
+| **RNF** | **Componente de Monitoramento** | **Onde Vive** | **O que é Medido / Alertado** |
+|----------|----------------------------------|----------------|-------------------------------|
+| **Rastreabilidade / Accountability** | **Microsoft Purview + Log Analytics (KQL)** | Camada de auditoria dos logs estruturados do SharePoint e fluxos Power Automate. | Ações correlacionadas por `userId`, `itemId`, `timestamp`; alerta para acessos indevidos ou alterações fora do horário padrão. |
+| **Disponibilidade / Confiabilidade** | **Azure Monitor + Power BI Service Health** | Conectores do Microsoft 365 (SharePoint, Power Automate, Power BI). | Uptime, falhas de sincronização, latência de resposta; alerta para disponibilidade < 99,5% ou falhas repetidas de fluxo. |
+| **Integridade de Dados** | **Power Automate + Log Analytics + Checksum Monitor** | Fluxos de sincronização SharePoint ↔ Power BI ↔ Azure SQL. | Divergências de dados ou checksum incorreto; alerta para inconsistências e rollback automático. |
+| **Escalabilidade / Evolutividade** | **Azure Monitor + Power Platform Admin Center** | Filas Power Automate e instâncias de processamento Azure. | Throughput de fluxos, tamanho de fila, uso de CPU/memória; alerta para filas acima do limite e lentidão em picos. |
+| **Usabilidade / Experiência** | **Power BI + Application Insights (telemetria)** | Front-end SharePoint e dashboards Power BI. | Tempo de resposta p95, sucesso na primeira busca, taxa de abandono; alerta para tempo > 3s ou abandono > 30%. |
+
+</div>
+
+#### **Onde vivem os principais componentes**
+
+- **SharePoint / Power Apps:** entrada e edição de dados de portfólio com controle de versão e logs estruturados.  
+- **Power Automate:** fluxos de sincronização e automação com monitoramento de falhas e execução.  
+- **Power BI / Fabric:** geração de relatórios, dashboards e indicadores de desempenho em tempo real.  
+- **Azure Monitor / Log Analytics:** coleta centralizada de métricas, logs e alertas automáticos.  
+- **Microsoft Purview:** auditoria, catalogação e retenção de logs de ações e acessos.  
+- **Application Insights:** monitoramento de telemetria e experiência do usuário nas interfaces.  
+- **Power Platform Admin Center:** controle de desempenho e escala dos fluxos automatizados.  
+
+
+### 6.2.2 Prevenção e Reação do Sistema Novo
+
+&emsp;O sistema novo incorpora mecanismos de **prevenção** (para evitar falhas e inconsistências antes que ocorram) e de **reação** (para responder automaticamente ou com apoio humano quando um incidente é detectado).  
+Esses mecanismos utilizam camadas complementares do ecossistema **Microsoft 365 e Azure** — como autenticação forte, validação de dados, monitoramento contínuo e automação de resposta — para manter a continuidade e a confiabilidade do ambiente de portfólio do Metrô.
+
+---
+
+<div align="center">
+
+| **RNF** | **Prevenção Proposta** | **Reação Proposta** |
+|----------|------------------------|---------------------|
+| **Rastreabilidade / Accountability** | Registro automático de ações via **SharePoint audit logs** e **Power Automate**; autenticação centralizada via **Azure AD (OIDC)**; identificação única por usuário e operação. | Correlação de eventos em **Log Analytics (KQL)**; alerta automático via **Power Automate** para acessos fora do padrão; bloqueio temporário de conta em caso de repetidas ações suspeitas. |
+| **Disponibilidade / Confiabilidade** | Estrutura **multi-AZ** com replicação assíncrona (RPO 15 min); **autoscaling** configurado nas instâncias; **health checks** a cada 5 s. | Detecção de indisponibilidade via **Azure Monitor**; failover automático para zona saudável; notificação em **Microsoft Teams** para equipe de operação. |
+| **Integridade de Dados** | Aplicação de **checksum (SHA-256 ou CRC32)** nos registros gravados no SharePoint e sincronizados com Power BI/Azure SQL; validação de consistência antes de salvar. | Comparação automática de checksums; alerta e rollback de registros inconsistentes; envio de log de erro ao time técnico via **Power Automate**. |
+| **Escalabilidade / Evolutividade** | Balanceamento de carga e cache via **Redis/Fabric**; filas de execução com **Power Automate + Service Bus**; uso de CDN para conteúdo estático. | Aumento dinâmico de instâncias durante picos; alerta para filas acima do limite; redistribuição automática de tarefas e reprocessamento em horários de menor carga. |
+| **Usabilidade / Experiência** | Interface unificada em **SharePoint + Power Apps**; validações de formulário em tempo real; busca inteligente híbrida (keyword + semântica). | Coleta de telemetria de uso e erro via **Application Insights**; ajuste dinâmico de interface via **feature flags**; alerta para taxa de abandono superior a 30%. |
+
+</div>
+
+#### **Componentes de suporte preventivo e reativo**
+
+- **Prevenção (camada pró-ativa):**
+  - **Azure AD + MFA:** autenticação segura e controle de acesso baseado em atributos (ABAC).  
+  - **SharePoint + Power Automate:** registros auditáveis de toda operação, com versionamento automático.  
+  - **Checksum e validação de campos:** detecção antecipada de corrupção de dados.  
+  - **Autoscaling e replicação multi-AZ:** garantia de disponibilidade sob carga.  
+  - **Cache Redis/Fabric:** otimização de desempenho e redução de latência.  
+
+- **Reação (camada corretiva):**
+  - **Azure Monitor + Log Analytics:** detecção de falhas, indisponibilidade e degradação de serviço.  
+  - **Power Automate (alertas e correção):** workflows para rollback, notificação e reprocessamento.  
+  - **Teams e Email corporativo:** comunicação automática de incidentes críticos ao time de operação.  
+  - **Application Insights:** análise pós-incidente e rastreio de experiência do usuário.  
+  - **Purview:** revisão e auditoria detalhada das ações pós-incidente.  
+
+
+### 6.2.3 Recuperação e Continuidade do Sistema Novo
+
+&emsp;O sistema novo foi projetado sobre uma **arquitetura resiliente e observável**, garantindo que falhas possam ser detectadas, isoladas e recuperadas com mínimo impacto nas operações do PMO e nos usuários do ambiente Microsoft 365.  
+Cada RNF crítico possui um **plano de contingência** associado, com rotinas automatizadas de restauração e uma cadeia de notificação definida via Power Automate e Teams.
+
+---
+
+<div align="center">
+
+| **RNF** | **Recuperação / Continuidade** | **Ação Inicial e Responsável** |
+|----------|--------------------------------|--------------------------------|
+| **Rastreabilidade / Accountability** | Logs e trilhas de auditoria mantidos em **Microsoft Purview** e **Log Analytics**, permitindo reconstrução completa das evidências. Backups automáticos e replicação garantem não perda de histórico. | **Responsável:** Auditor / TI. <br> **Passo 1:** Verificar integridade dos logs via checksum; reexecutar fluxo Power Automate de sincronização se houver falha de carga. |
+| **Disponibilidade / Confiabilidade** | Ambientes do SharePoint, Power Automate e Power BI possuem **redundância multi-AZ** e failover automático configurado no **Azure Monitor**. | **Responsável:** Time de Operações. <br> **Passo 1:** Receber alerta no Teams via Azure Monitor; validar disponibilidade do conector; acionar failover manual se o automático falhar. |
+| **Integridade de Dados** | Dados críticos possuem **backup contínuo** e verificação por **checksum**; restauração incremental possível via **Power BI Dataflows** e **Azure SQL point-in-time restore**. | **Responsável:** DBA / DevOps. <br> **Passo 1:** Validar o checksum dos registros; restaurar versão anterior e reprocessar sincronizações SharePoint–Power BI. |
+| **Escalabilidade / Evolutividade** | Caso o desempenho degrade, filas Power Automate e caches Redis/Fabric são redimensionados automaticamente; backlog é reprocessado em períodos de menor carga. | **Responsável:** DevOps / SRE. <br> **Passo 1:** Analisar métricas de fila e latência; aumentar instâncias ou threads; liberar reprocessamento pendente. |
+| **Usabilidade / Experiência** | O front-end SharePoint possui **modo de fallback** e comunicação com o usuário durante falhas; relatórios permanecem acessíveis via Power BI Service. | **Responsável:** Time de Produto / UX. <br> **Passo 1:** Confirmar impacto ao usuário; ativar tela de fallback; registrar incidente no backlog e monitorar métricas de abandono. |
+
+</div>
+
+#### **Componentes-Chave de Continuidade**
+
+- **Azure Monitor + Log Analytics:** detecção de falhas e alertas automáticos.  
+- **Power Automate:** reexecução de fluxos, sincronização de dados e notificações de falha.  
+- **Microsoft Purview:** armazenamento imutável de logs e auditoria pós-incidente.  
+- **Azure SQL / Power BI Dataflows:** restauração de dados e reprocessamento de integrações.  
+- **Redis / Fabric:** sustentação de carga e redução de latência durante recuperação.  
+- **Teams / Email Corporativo:** notificação automatizada e coordenação de resposta.  
+- **Terraform / Scripts de recuperação:** reconstrução de ambiente e rollback de configuração.  
+
 
 ---
 
 ## 6.3 Justificativas Arquiteturais e Racional das Decisões
-_(Relacione decisões arquiteturais às vulnerabilidades anteriores e às metas de negócio.)_
 
----
+ 
+O objetivo dessa seção é evidenciar a **lógica da evolução arquitetural**, demonstrando como cada decisão do sistema novo elimina uma vulnerabilidade diagnosticada no sistema atual.
+
+### 6.3.1 “Sistema Novo vs Sistema Atual” — Racional por RNF
+
+| RNF | Problema Atual (AS-IS) | Decisão Arquitetural Adotada (TO-BE) | Racional da Melhoria Prática |
+|---|---|---|---|
+| **Rastreabilidade / Accountability** | Trilhas dispersas e incompletas; difícil responsabilizar e auditar. | Centralização da auditoria e registro confiável de ações. | Remove a causa-raiz de falta de evidências e garante confiança e não-repúdio. |
+| **Disponibilidade / Confiabilidade** | Quedas e lentidão em picos, dependência reativa do M365. | Arquitetura resiliente com continuidade em caso de falha. | Reduz MTTR e assegura que relatórios críticos não parem em momento decisivo. |
+| **Integridade de Dados** | Versões divergentes entre SharePoint, Excel, PPT e BI. | Validação e consistência garantidas antes da publicação do dado. | Elimina “múltiplas verdades” e previne decisões baseadas em informação incorreta. |
+| **Eficiência Operacional** | Automação frágil: quando quebra, volta ao manual com alto retrabalho. | Processamento desacoplado e resistente a falhas. | Diminui esforço manual recorrente e libera o time para análise, não conserto. |
+| **Usabilidade / Experiência** | Fluxos fragmentados e dependência de treinamento “na raça”. | Interface unificada orientada a UX, com feedback e telemetria. | Reduz erros humanos, aumenta adesão e diminui necessidade de suporte. |
+| **Escalabilidade / Evolutividade** | Crescimento exige replicar ferramentas, não evoluir arquitetura. | Capacidade de crescer e incorporar novos recursos (incluindo IA) sem ruptura. | Permite evoluções graduais, sustentáveis e controladas ao longo do tempo. |
+| **Interoperabilidade** | Integrações improvisadas via exportação manual e “cola/cola”. | Integração formal e governada. | Garante conexões seguras e rastreáveis com sistemas internos e externos. |
+| **Auditabilidade / Transparência** | Logs não centralizados e sem visão fim-a-fim. | Visão integrada e rastreável de acessos e alterações. | Possibilita auditoria clara, rápida e com confiabilidade executiva. |
+| **Manutenibilidade / Governança Técnica** | Mudanças quebram o sistema e dependem do “dono do flow”. | Governança formal e versionamento. | Reduz quebras por alterações pequenas e padroniza manutenção. |
+
 
 ## 6.4 Consolidação Técnica da Solução
-_(Sintetize as decisões e seus impactos sobre a qualidade do sistema.)_
+
+Esta seção sintetiza os **efeitos sistêmicos** das decisões apresentadas em 6.1 e 6.2.  
+O foco está nos pilares da solução e nos impactos consolidados na qualidade do sistema.
+
+### 6.4.1 Síntese dos Pilares Arquiteturais
+
+A evolução da arquitetura do sistema se apoia nos seguintes pilares centrais:
+
+- **Resiliência e continuidade operacional**, garantindo disponibilidade mesmo sob falhas ou picos.  
+- **Dados confiáveis e únicos**, eliminando versões conflitantes e a necessidade de reconciliação manual.  
+- **Experiência do usuário orientada por evidências**, com interfaces integradas e baseadas em telemetria.  
+- **Crescimento sustentável**, preparado para novas integrações, automações e uso de IA sem recriar a arquitetura.  
+- **Governança e transparência**, com trilhas, versionamento e auditoria que sustentam confiança executiva.  
+
+### 6.4.2 Impactos por Atributo de Qualidade
+
+| Atributo de Qualidade | Impacto Consolidado da Nova Arquitetura |
+|---|---|
+| **Disponibilidade/Confiabilidade** | Operação menos suscetível a interrupções; incidentes deixam de paralisar o negócio. |
+| **Integridade e Precisão dos Dados** | Garante “uma única versão da verdade”; decisões passam a ser tomadas sobre dados corretos. |
+| **Desempenho e Eficiência** | Redução significativa de esforço manual e menos retrabalho; ciclos mensais mais rápidos. |
+| **Usabilidade/Experiência** | Maior adesão, menos erros e menor dependência de suporte e treinamento. |
+| **Escalabilidade/Evolutividade** | Crescimento organizado sem replicação caótica de ferramentas; habilita IA de forma sustentável. |
+| **Interoperabilidade** | Integrações seguras, auditáveis e padronizadas, substituindo processos manuais. |
+| **Auditabilidade/Transparência** | Clareza fim-a-fim de “quem fez o quê”, reforçando confiança interna e compliance. |
+| **Manutenibilidade/Governança** | Menor risco de paralisação por alterações pequenas e maior previsibilidade de mudanças. |
+
+### 6.4.3 Evidências de Melhoria (Indicadores Sugeridos)
+
+- Aumento de disponibilidade percebida e redução de incidentes que geram bloqueio ao PMO.  
+- Redução do retrabalho mensal e do tempo investido em reconciliação de informações.  
+- Queda nos erros de preenchimento e aumento de sucesso na primeira tentativa de uso.  
+- Diminuição de demandas emergenciais por manutenção ou correção de flows e listas.  
+
+### 6.4.4 Riscos Residual e Mitigações
+
+Embora reduzidas, algumas dependências permanecem e devem ser acompanhadas:
+
+- **Dependência do ecossistema M365/Azure** → mitigada por redundância e planos de contingência.  
+- **Adoção inicial pelos usuários** → mitigada por telemetria, feature flags e onboarding gradual.  
+- **Evolução contínua da governança** → mitigada com versionamento, ritos de revisão e indicadores de maturidade.  
+
 
 ---
 
@@ -801,19 +1075,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Chegada
-    Chegada --> Fila: λ=4000 req/s
-    Fila --> Processamento: 2 servidores<br/>μ=250 req/s cada
-    Fila --> Timeout: espera > 3s<br/>(60% das req)
-    Processamento --> Sucesso: 95%
-    Processamento --> Erro: 5%
-    Timeout --> [*]
-    Sucesso --> [*]
-    Erro --> [*]
-```
+![CS-01 — AS-IS](./img/diagramas/CS-01-AS-IS.png "CS-01 — AS-IS")
+
+*Figura 1 — CS-01: Pico de Acesso Público — AS-IS*
 
 **Descrição do comportamento:**
 
@@ -883,21 +1147,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Chegada
-    Chegada --> Processamento: 100% do tráfego<br/>(sem WAF)
-    Processamento --> Sucesso_Legitimo: 95% leg
-    Processamento --> Acesso_Malicioso: 100% mal<br/>(sem ABAC)
-    Processamento --> Erro: 5%
-    Sucesso_Legitimo --> Auditoria: 30%
-    Acesso_Malicioso --> Auditoria: 30%
-    Auditoria --> [*]
-    Sucesso_Legitimo --> [*]: 70% (sem log)
-    Acesso_Malicioso --> [*]: 70% (sem log)
-    Erro --> [*]
-```
+![CS-02 — AS-IS](./img/diagramas/CS-02-AS-IS.png "CS-02 — AS-IS")
+
+*Figura 2 — CS-02: Acesso Não Autorizado — AS-IS*
 
 **Descrição do comportamento:**
 
@@ -965,17 +1217,9 @@ Estados:
 
 #### Diagrama de Estados
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Normal: 2 pods AZ-1
-    Normal --> Falha: AZ-1 offline<br/>(t=600s)
-    Falha --> Indisponivel: Detecção manual<br/>(+5-10 min)
-    Indisponivel --> Intervencao: Equipe acionada<br/>(+10 min)
-    Intervencao --> Recuperacao: Reinício manual<br/>(+10 min)
-    Recuperacao --> Restaurado: Sistema online<br/>(+5 min)
-    Restaurado --> [*]
-```
+![CS-03 — AS-IS](./img/diagramas/CS-03-AS-IS.png "CS-03 — AS-IS")
+
+*Figura 3 — CS-03: Queda de Zona Durante Operação — AS-IS*
 
 **Descrição do comportamento:**
 
