@@ -437,7 +437,7 @@ Esta seção deve apresentar a **modelagem comportamental** do sistema atual e o
 | --- | --- | --- |
 | Disponibilidade | S1, S2 | uptime, MTTR, perda de throughput, backlog, error-budget |
 | Desempenho / Escalabilidade | S1, S2, S4 | throughput, p95/p99, Wq, timeouts, p95 1º resultado |
-| Rastreabilidade / Auditabilidade | S3, S5 | cobertura de log, p95 escrita, reprocessos, tamper-evidence |
+| Rastreabilidade / Auditabilidade | S3, S5 | cobertura de log, p95 escrita, reprocessos, tamper-evident |
 | Usabilidade / Busca Inteligente | S4 | sucesso 1ª busca, p95 1º resultado, cliques/tarefa, abandono |
 
 </div>
@@ -503,7 +503,7 @@ Em conjunto, esses requisitos sustentam a visão de uma arquitetura **resiliente
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | **1. Disponibilidade (Confiabilidade)**                       | - Balanceador de carga (Azure Load Balancer / Traffic Manager)<br>- Servidores redundantes em múltiplas zonas (multi-AZ)<br>- Health Checks + Circuit Breaker<br>- Backup/Restore e replicação | **AS-IS:** ambiente único, sem redundância.<br>**TO-BE:** disponibilidade 99,9%, RPO ≤ 15min, RTO ≤ 30min               | Simulação de falhas e failover para verificar uptime e MTTR sob carga simulada.              |
 | **2. Escalabilidade e Desempenho (Eficiência de Desempenho)** | - Filas assíncronas (Azure Service Bus)<br>- Cache distribuído (Redis)<br>- CDN para estáticos<br>- Auto Scaling de contêineres                                                                | **AS-IS:** degradação em picos e lentidão de relatórios.<br>**TO-BE:** throughput ≥ 200 req/s sustentado, p95 ≤ 300 ms. | Simulação de 500 usuários simultâneos com picos de requisição e análise de latência p95/p99. |
-| **3. Rastreabilidade e Auditabilidade (Segurança)**           | - Append-only audit log com hash<br>- Controle RBAC/ABAC<br>- Banco de auditoria separado e imutável                                                                                           | **AS-IS:** logs dispersos e incompletos.<br>**TO-BE:** 100% dos eventos críticos logados, tamper-evidence validada.     | Simulação de operações CRUD com verificação de hash, timestamps e autoria de usuário.        |
+| **3. Rastreabilidade e Auditabilidade (Segurança)**           | - Append-only audit log com hash<br>- Controle RBAC/ABAC<br>- Banco de auditoria separado e imutável                                                                                           | **AS-IS:** logs dispersos e incompletos.<br>**TO-BE:** 100% dos eventos críticos logados, tamper-evident validada.     | Simulação de operações CRUD com verificação de hash, timestamps e autoria de usuário.        |
 | **4. Usabilidade e Busca Inteligente (Usabilidade/PLN)**      | - Mecanismo híbrido (keyword + semântico)<br>- Indexação com embeddings (Azure Cognitive Search)<br>- UX orientada a tarefas<br>- Curadoria de sinônimos                                       | **AS-IS:** busca literal e pouco eficiente.<br>**TO-BE:** sucesso ≥ 90% na 1ª tentativa, tempo médio ≤ 45s.             | Simulação de buscas por artefatos de projeto com telemetria de tempo e taxa de sucesso.      |
 
 ---
@@ -1175,12 +1175,12 @@ Estados:
 
 | Tipo de Ataque | Quantidade/min | Bloqueado (AS-IS) | Processado (AS-IS) |
 |----------------|----------------|-------------------|-------------------|
-| SQL Injection | 100 | 0 | 100 ❌ |
-| Directory Traversal | 80 | 0 | 80 ❌ |
-| Auth Bypass | 60 | 0 | 60 ❌ |
-| Rate Abuse | 200 | 0 | 200 ❌ |
-| XSS Injection | 50 | 0 | 50 ❌ |
-| **TOTAL** | **490** | **0** | **490** |
+| SQL Injection | 300 | 0 | 300 ❌ |
+| Directory Traversal | 240 | 0 | 240 ❌ |
+| Auth Bypass | 180 | 0 | 180 ❌ |
+| Rate Abuse | 600 | 0 | 600 ❌ |
+| XSS Injection | 180 | 0 | 180 ❌ |
+| **TOTAL** | **1.500** | **0** | **1.500** |
 | **Taxa** | **100%** | **0%** | **100%** |
 
 #### Análise dos Resultados
@@ -1327,7 +1327,7 @@ As seguintes táticas foram incorporadas ao sistema novo para resolver as vulner
 | **CDN** | Azure Front Door | Servir 80% dos estáticos com latência < 50ms | Desempenho |
 | **WAF** | Azure Web Application Firewall | Bloquear ≥99% do tráfego malicioso | Segurança |
 | **ABAC** | OPA (Open Policy Agent) | Controle de acesso granular por contexto | Segurança, Rastreabilidade |
-| **Auditoria Imutável** | Append-only log + blockchain hash | 100% cobertura com tamper-evidence | Rastreabilidade |
+| **Auditoria Imutável** | Append-only log + blockchain hash | 100% cobertura com tamper-evident | Rastreabilidade |
 | **Multi-AZ** | Deployment em 3 zonas + Traffic Manager | Failover automático em < 5s | Disponibilidade, Tolerância a Falhas |
 | **Health Checks** | Liveness/Readiness probes (1s interval) | Detecção automática de falhas | Disponibilidade |
 | **Circuit Breaker** | Polly .NET (50% falhas em 30s) | Isolamento de falhas | Disponibilidade |
@@ -1345,7 +1345,7 @@ Estados:
 - S0: Chegada (λ = 4000 req/s)
 - S1: Cache Hit (70% das requisições)
 - S2: CDN (estáticos, 20% das requisições)
-- S3: Fila de processamento (30% miss cache)
+- S3: Fila de processamento (10% requisições dinâmicas)
 - S4: Pool elástico (2-16 pods, μ = 250 req/s/pod)
 - S5: Sucesso (requisição atendida)
 - S6: Timeout (< 1%)
@@ -1374,7 +1374,7 @@ stateDiagram-v2
 
 **Descrição do comportamento:**
 
-Sistema recebe 4.000 req/s: 70% (2.800 req/s) respondidas pelo cache Redis em < 10ms, 20% (800 req/s) estáticos via CDN em < 50ms. Apenas 30% (1.200 req/s) processadas no backend via autoscaling (2→16 pods, capacidade 4.000 req/s), com taxa de sucesso de 99,5%.
+Sistema recebe 4.000 req/s: 70% (2.800 req/s) respondidas pelo cache Redis em < 10ms, 20% (800 req/s) estáticos via CDN em < 50ms. Apenas 10% (400 req/s) processadas no backend via autoscaling (2→16 pods, capacidade 4.000 req/s), com taxa de sucesso de 99,5%.
 
 #### Parâmetros e Cálculos
 
@@ -1384,15 +1384,15 @@ Usando teoria de filas com cache:
 |-----------|-------|-----------|
 | λ (taxa de chegada total) | 4000 req/s | Carga durante pico |
 | λ_cache (taxa de cache hit) | 2800 req/s | 70% respondido do cache |
-| λ_backend (taxa efetiva backend) | 1200 req/s | Após cache hit |
+| λ_backend (taxa efetiva backend) | 400 req/s | Após cache e CDN |
 | μ (taxa de serviço) | 250 req/s/pod | Capacidade por pod |
 | c (pods após autoscaling) | 16 | Escala dinâmica 2→16 |
 | c × μ (capacidade total) | 4000 req/s | Capacidade elástica |
-| ρ (utilização backend) | 0,30 (30%) | λ_backend/(c×μ) = 1200/4000 |
+| ρ (utilização backend) | 0,10 (10%) | λ_backend/(c×μ) = 400/4000 |
 | Latência cache (p95) | < 10 ms | Redis distribuído |
 | Latência backend (p95) | 220 ms | Após autoscaling |
 
-**Observação crítica:** Com cache de 70% e autoscaling para 16 pods, o sistema opera com folga (ρ = 30%), garantindo resiliência.
+**Observação crítica:** Com cache de 70% e CDN de 20%, apenas 10% das requisições chegam ao backend. Com autoscaling para 16 pods, o sistema opera com folga (ρ = 10%), garantindo alta resiliência.
 
 #### Métricas Medidas (TO-BE)
 
@@ -1412,8 +1412,9 @@ Usando teoria de filas com cache:
 #### Análise dos Resultados
 
 **Melhorias obtidas:**
-- **Autoscaling:** Capacidade elástica de 500 req/s → 4.000 req/s com utilização de 30%
+- **Autoscaling:** Capacidade elástica de 500 req/s → 4.000 req/s com utilização de apenas 10%
 - **Cache distribuído:** 70% das requisições em < 10ms, reduzindo carga do backend em 70%
+- **CDN para estáticos:** 20% das requisições servidas pela CDN em < 50ms
 - **Latência e erros:** p95 reduzido 98,8% (18s → 220ms), taxa de erro reduzida 99,2% (60% → 0,5%)
 
 **Ligação com requisitos:**
@@ -1477,19 +1478,19 @@ Sistema recebe 525 req/s (500 legítimas + 25 maliciosas). WAF bloqueia 99% do t
 | **Falsos negativos** | 100% | ~0,1% | ≤ 0,1% | ✅ (-99,9pp) |
 | **Cobertura de auditoria** | ~30% | 100% | 100% | ✅ (+70pp) |
 | **Latência de auditoria (p95)** | N/A | ~35 ms | ≤ 50 ms | ✅ |
-| **Eventos auditados/min** | ~157 | ~31.500 | ~525 | ✅ (+19.971%) |
+| **Eventos auditados/min** | ~157 | ~31.500 | ~31.500 | ✅ (+19.971%) |
 | **Integridade de log (hash)** | 0% | 100% | 100% | ✅ |
 
 #### Composição do Tráfego Malicioso (TO-BE)
 
 | Tipo de Ataque | Quantidade/min | Bloqueado (WAF) | Bloqueado (ABAC) | Processado (TO-BE) |
 |----------------|----------------|-----------------|------------------|--------------------|
-| SQL Injection | 100 | 99 ✅ | 1 ✅ | 0 ✅ |
-| Directory Traversal | 80 | 79 ✅ | 1 ✅ | 0 ✅ |
-| Auth Bypass | 60 | 59 ✅ | 1 ✅ | 0 ✅ |
-| Rate Abuse | 200 | 198 ✅ | 2 ✅ | 0 ✅ |
-| XSS Injection | 50 | 50 ✅ | 0 ✅ | 0 ✅ |
-| **TOTAL** | **490** | **485 (99%)** | **5 (1%)** | **0 (0%)** |
+| SQL Injection | 300 | 297 ✅ | 3 ✅ | 0 ✅ |
+| Directory Traversal | 240 | 238 ✅ | 2 ✅ | 0 ✅ |
+| Auth Bypass | 180 | 178 ✅ | 2 ✅ | 0 ✅ |
+| Rate Abuse | 600 | 594 ✅ | 6 ✅ | 0 ✅ |
+| XSS Injection | 180 | 178 ✅ | 2 ✅ | 0 ✅ |
+| **TOTAL** | **1.500** | **1.485 (99%)** | **15 (1%)** | **0 (0%)** |
 | **Taxa de bloqueio** | **100%** | **99%** | **99,9%** | **~100%** |
 
 #### Análise dos Resultados
@@ -1497,7 +1498,7 @@ Sistema recebe 525 req/s (500 legítimas + 25 maliciosas). WAF bloqueia 99% do t
 **Melhorias obtidas:**
 - **Defesa em camadas:** WAF (99%) + ABAC (0,9%) = 99,9% bloqueio efetivo (1.500/min → 15/min)
 - **Auditoria imutável:** 100% cobertura com hash SHA-256 e latência p95 de 35ms
-- **Conformidade:** Rastreabilidade completa atende LGPD com tamper-evidence
+- **Conformidade:** Rastreabilidade completa atende LGPD com tamper-evident
 
 **Ligação com requisitos:**
 - ✅ Atende RNF de **Segurança** (≥ 99% bloqueio malicioso)
@@ -1566,7 +1567,7 @@ Sistema opera com 6 pods em 3 AZs (2/AZ). Ao detectar falha de AZ-1, health chec
 | **Backlog máximo** | 0 (perdido) | ~500 | ≤ 500 | ✅ |
 | **Tempo de processamento do backlog** | N/A | ~2s | ≤ 5s | ✅ |
 | **Disponibilidade (mensal)** | ~99,0% | ~99,95% | ≥ 99,9% | ✅ |
-| **Uptime projetado (15 min simulação)** | 0% | ~99,7% | ≥ 99,9% | ✅ |
+| **Uptime projetado (15 min simulação)** | 0% | ~99,7% | ≥ 99,9% | ⚠️ |
 
 #### Timeline de Recuperação (TO-BE)
 
@@ -1589,7 +1590,8 @@ Sistema opera com 6 pods em 3 AZs (2/AZ). Ao detectar falha de AZ-1, health chec
 - **Alta disponibilidade:** 99,95% vs 99,0%, com perda de <10 transações vs 420k no AS-IS
 
 **Ligação com requisitos:**
-- ✅ Atende RNF de **Disponibilidade** (≥ 99,9%)
+- ✅ Atende RNF de **Disponibilidade** (≥ 99,9% mensal: 99,95%)
+- ⚠️ Uptime na simulação de 15 min: 99,7% (próximo à meta, degradação momentânea durante failover)
 - ✅ Atende RNF de **Tolerância a Falhas** (transações perdidas < 0,1%)
 - ✅ MTTD ≤ 5s e MTTR ≤ 30s conforme especificado
 
@@ -1716,7 +1718,7 @@ Esta subseção conecta as **táticas arquiteturais** (Seção 7.2.1) às **muda
 |--------|-------------------|------------------------|
 | **1. WAF (Azure Web Application Firewall)** | +2 estados no Markov: Chegada → WAF → [Bloqueio(99%)\|Passagem(1%)] | **Bloqueio:** 1.485 req/min maliciosas bloqueadas (99%)<br>**Falsos negativos:** 15 req/min passam para ABAC |
 | **2. ABAC (OPA - Open Policy Agent)** | +1 estado no Markov: WAF_Pass → ABAC → [Bloqueio(0,9%)\|Processamento] | **Bloqueio secundário:** ~15 req/min maliciosas (1% do WAF)<br>**Taxa efetiva:** 99,9% bloqueio total |
-| **3. Auditoria Imutável (Append-only + SHA-256)** | Auditoria parcial (30%) → Auditoria total (100%) com hash encadeado | **Cobertura:** 100% de eventos (bloqueios + acessos)<br>**Integridade:** Hash SHA-256 garante tamper-evidence |
+| **3. Auditoria Imutável (Append-only + SHA-256)** | Auditoria parcial (30%) → Auditoria total (100%) com hash encadeado | **Cobertura:** 100% de eventos (bloqueios + acessos)<br>**Integridade:** Hash SHA-256 garante tamper-evident |
 
 **Fluxo de Causalidade:**
 1. **WAF** → Bloqueia 99% tráfego malicioso na borda → Reduz carga do ABAC
