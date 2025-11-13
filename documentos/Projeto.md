@@ -1744,12 +1744,105 @@ Esta subseção conecta as **táticas arquiteturais** (Seção 7.2.1) às **muda
 ---
 
 # 8. Implementação dos Mecanismos Arquiteturais
-_(Descreva brevemente a implementação prática das táticas e componentes arquiteturais definidos.)_
+
+## 8.1 Especificação dos Testes Não Funcionais dos Componentes (TDD)
+
+Esta subseção apresenta a especificação dos testes não funcionais voltados à validação dos mecanismos arquiteturais que controlam os Requisitos Não Funcionais (RNFs) do sistema.  
+Os testes seguem a abordagem de **Desenvolvimento Orientado a Testes (TDD)**, garantindo que as táticas arquiteturais implementadas sejam verificáveis, consistentes e mensuráveis.
+
+### 8.1.1 Definição de Cenários de Teste (TDD)  
+
+Os cenários de teste foram definidos para validar o comportamento dos mecanismos e componentes responsáveis por assegurar os RNFs críticos da solução.  
+Cada cenário contempla entradas, saídas esperadas, condições de execução e casos de borda, buscando cobrir situações normais e anômalas de operação.
+
+**a) Disponibilidade / Confiabilidade**
+- **Objetivo:** validar a manutenção do serviço em ambientes multi-AZ e o acionamento de rotinas de failover automático.  
+- **Entradas:** simulação de interrupção em uma zona de disponibilidade e latência de rede superior a 1s.  
+- **Saídas esperadas:** failover concluído em menos de 15 min (RPO ≤ 15 min) e reestabelecimento do fluxo em zona redundante sem perda de dados.  
+- **Condições de execução:** health checks a cada 5 s com monitoramento via Azure Monitor.  
+- **Edge cases:** falha simultânea em duas zonas; atraso no reprocessamento automatizado.  
+
+**b) Escalabilidade / Evolutividade**
+- **Objetivo:** avaliar a capacidade do sistema em lidar com variação de carga e autoscaling dinâmico.  
+- **Entradas:** geração de picos de 2 000 a 4 000 requisições por segundo.  
+- **Saídas esperadas:** aumento automático de instâncias e redistribuição da carga com latência p95 inferior a 3 s.  
+- **Condições de execução:** filas Power Automate + Azure Service Bus em operação contínua; monitoramento de throughput e uso de CPU/memória.  
+- **Edge cases:** saturação de fila; redis com cache miss superior a 30%.  
+
+**c) Rastreabilidade / Accountability**
+- **Objetivo:** garantir a criação, correlação e auditoria de logs estruturados para todas as ações de usuários autenticados.  
+- **Entradas:** execução de operações CRUD por múltiplos usuários simultâneos via SharePoint/Power Apps.  
+- **Saídas esperadas:** geração de logs em formato estruturado, registro imutável em Purview e correlação em Log Analytics (KQL).  
+- **Condições de execução:** autenticação via Azure AD (OIDC) e hash SHA-256 aplicado aos registros.  
+- **Edge cases:** desconexão de sessão durante operação; duplicação de log.  
+
+**d) Integridade de Dados**
+- **Objetivo:** confirmar a consistência e o rollback automático em caso de divergência detectada.  
+- **Entradas:** inserção proposital de registros com checksum incorreto e inconsistências entre SharePoint e Azure SQL.  
+- **Saídas esperadas:** detecção de divergência, disparo de alerta via Power Automate e rollback do registro inválido.  
+- **Condições de execução:** rotina de verificação periódica com comparador de checksums (SHA-256 ou CRC32).  
+- **Edge cases:** falha de notificação no fluxo Power Automate; múltiplas divergências simultâneas.  
+
+**e) Usabilidade / Experiência**
+- **Objetivo:** validar o desempenho da interface e a responsividade das buscas no front-end.  
+- **Entradas:** consultas sequenciais e paralelas por 50 usuários simultâneos.  
+- **Saídas esperadas:** tempo médio de resposta inferior a 3 s, sucesso na primeira busca ≥ 70%, taxa de abandono ≤ 30%.  
+- **Condições de execução:** monitoramento via Application Insights e Power BI Telemetry.  
+- **Edge cases:** buscas com sinônimos inexistentes; falha na comunicação com o modelo de busca semântica.  
 
 ---
 
-## 8.1 Testes e Validação dos Mecanismos
-_(Resuma os testes automatizados criados para validar os mecanismos implementados e indique onde estão localizados no repositório.)_
+### 8.1.2 Especificação dos Critérios de Aceitação dos Testes  
+
+Os critérios de aceitação determinam os limiares de sucesso e as condições de falha para cada teste automatizado.  
+Eles foram definidos considerando as metas operacionais estabelecidas no novo modelo arquitetural e os parâmetros de confiabilidade exigidos pelos RNFs.
+
+**Critérios Globais**
+| Dimensão | Critério de Aceitação |
+|-----------|----------------------|
+| **Cobertura de código** | ≥ 80% de linhas e ≥ 70% de branches nos módulos testáveis. |
+| **Confiabilidade dos mecanismos** | Falhas recuperadas automaticamente ≤ 15 min (RPO ≤ 15 min). |
+| **Tempo de resposta (p95)** | ≤ 3 s em cenários de carga nominal. |
+| **Taxa de erro** | ≤ 0,5% em requisições processadas. |
+| **Disponibilidade** | ≥ 99,5% de uptime contínuo. |
+| **Cache hit-rate** | ≥ 70% sob operação nominal. |
+| **Validação de integridade** | 100% das divergências detectadas disparam rollback e alerta. |
+| **Telemetria e logs** | 100% das operações críticas registradas. |
+| **Usabilidade** | Tempo médio de carregamento de interface ≤ 3 s; taxa de abandono ≤ 30%. |
+| **Segurança de acesso** | Autenticação via Azure AD (OIDC + MFA) obrigatória; ausência de registros anônimos. |
+
+<br>
+
+**Critérios Específicos por RNF**
+| RNF | Métrica de sucesso | Condição de falha |
+|-----|--------------------|-------------------|
+| **Disponibilidade** | Failover automático em ≤ 15 min; nenhuma perda de dados | Falha simultânea não detectada ou reprocessamento incompleto |
+| **Escalabilidade** | p95 ≤ 3 s; aumento automático de instâncias; fila normalizada em ≤ 60 s | Saturação de fila ou latência acima do limiar |
+| **Rastreabilidade** | 100% das ações auditadas e correlacionáveis por ID | Logs ausentes, duplicados ou inconsistentes |
+| **Integridade de Dados** | Divergências identificadas e revertidas automaticamente | Registro inconsistente persistente após 1 ciclo de verificação |
+| **Usabilidade** | p95 de busca ≤ 3 s; sucesso na primeira tentativa ≥ 70% | Taxa de abandono > 30% ou tempo médio > 5 s |
+
+Esses critérios serão utilizados como **baseline de aceitação técnica** nas execuções futuras dos testes automatizados e na análise dos resultados de desempenho e confiabilidade.
+
+### 8.1.3 Identificação dos Cenários de Teste Relevantes por Mecanismo/Componente  
+
+Os cenários de teste relevantes foram identificados com base nos mecanismos arquiteturais descritos na seção 6.2, considerando a criticidade, o impacto arquitetural e a abrangência dos RNFs associados.  
+Os testes foram classificados por tipo (unitário, integração, desempenho e confiabilidade) e priorizados segundo sua relevância operacional.
+
+| Mecanismo / Componente | RNF Associado | Tipo de Teste | Objetivo Principal | Impacto Arquitetural | Prioridade |
+|-------------------------|----------------|----------------|--------------------|----------------------|-------------|
+| **Traffic Manager + Autoscaling** | Disponibilidade / Escalabilidade | Integração / Carga | Validar failover automático e redistribuição de carga | Garante continuidade e resiliência multi-AZ | Alta |
+| **Circuit Breaker (50%/30s)** | Disponibilidade | Integração | Evitar sobrecarga em falhas de conectores e garantir retentativas controladas | Isolamento de falhas em componentes externos | Alta |
+| **Checksum Monitor + Rollback Automático** | Integridade de Dados | Unitário / Integração | Detectar e reverter inconsistências entre SharePoint, Power BI e SQL | Assegura consistência e confiança nos dados | Alta |
+| **Redis / Fabric Cache** | Escalabilidade / Desempenho | Desempenho / Carga | Garantir latência p95 < 3 s e hit-rate ≥ 70% | Reduz consultas ao banco e melhora tempo de resposta | Média |
+| **Purview + Log Analytics (KQL)** | Rastreabilidade / Accountability | Integração | Correlacionar logs e detectar ações fora do padrão | Sustenta auditoria e compliance interno | Alta |
+| **Application Insights + Power BI Telemetry** | Usabilidade / Experiência | Desempenho / Observabilidade | Mensurar tempo de resposta e taxa de abandono | Avalia experiência do usuário e engajamento | Média |
+| **Power Automate + Service Bus** | Escalabilidade / Evolutividade | Integração | Garantir reprocessamento de mensagens e throughput estável | Evita gargalos e perdas sob carga | Alta |
+| **Azure Monitor + Teams Alerts** | Disponibilidade / Confiabilidade | Integração / Observabilidade | Emitir alertas automáticos de falha e restabelecimento | Melhora capacidade reativa do time de operação | Alta |
+
+
+Os cenários acima asseguram a cobertura integral dos RNFs do sistema, contemplando desde a resiliência operacional e recuperação de falhas até a rastreabilidade e experiência do usuário.  
+Essa priorização permite validar de forma controlada o desempenho e a robustez da arquitetura antes da execução de simulações mais complexas.
 
 ---
 
