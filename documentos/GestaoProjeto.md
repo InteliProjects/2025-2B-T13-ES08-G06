@@ -292,9 +292,83 @@ A Sprint 2 representou a **transição entre o diagnóstico e a consolidação d
 > **Legenda:** Probabilidade (B=Baixa, M=Média, A=Alta). Impacto (B/M/A). Severidade calculada conforme matriz acordada com o PMO.
 
 ## 3.2 Mitigação de Riscos (planos e resultados)
-- **Plano de mitigação por risco:** ações, marcos, responsáveis, datas e resultado esperado.
-- **Resultados medidos:** registre o efeito da mitigação (ex.: redução de incidentes, melhoria de tempo de resposta).
-- **Aprendizados:** o que ajustar para a sprint seguinte.
+> Foco em ações de **alto retorno (ROI)**, baixo‑médio esforço e aderentes ao ecossistema Microsoft/Power Platform e Azure. Cada item traz passos práticos, custos aproximados e benefícios esperados com KPIs para verificação.
+
+### 3.2.0 Resumo de priorização (alto retorno)
+
+| Ação | Risco(s) alvo | Esforço | Custo estimado | Benefício esperado | Prioridade |
+|---|---|---|---|---|---|
+| Observabilidade SRE (App Insights + Azure Monitor) c/ alertas | R‑01, R‑04 | S | R$ 0–800/mês | ↓ MTTR 30–50%, ↑ SLO | P0 |
+| Timeouts/Retry/Circuit Breaker nas integrações | R‑01, R‑04 | M | R$ 0 (dev) | ↓ falhas transitórias 40–70% | P0 |
+| IAM: MFA + Princípio do Menor Privilégio | R‑02 | S | R$ 0 | ↓ risco de acesso indevido | P0 |
+| Gestão de Segredos (Azure Key Vault) | R‑02 | S | R$ 100–400/mês | ↓ risco de vazamento de credenciais | P0 |
+| Validações de entrada (formularios/listas) | R‑03 | S | R$ 0 | ↓ inconsistência 30–60% | P1 |
+| Backup/retentiva + teste de restore | R‑01, R‑03 | M | R$ 100–600/mês | Recuperação em horas (RTO/RPO) | P1 |
+| Testes de contrato + monitoramento de integrações | R‑04 | M | R$ 0–300/mês | ↓ quebras de integração | P1 |
+
+---
+
+### 3.2.1 R‑01 Disponibilidade/Performance — degradação sob picos
+
+| Ação | Passos de implementação | Custo estimado | Benefício esperado | Prazo | KPI |
+|---|---|---|---|---|---|
+| Observabilidade SRE (Application Insights + Azure Monitor) | 1) Habilitar App Insights em apps/flows; 2) Criar dashboards (latência, taxa de erro, saturação); 3) Alertas por SLO (p95 latência, disponibilidade); 4) Runbooks de incidentes | R$ 0–800/mês (consumo) | ↓ MTTR 30–50%; maior visibilidade de gargalos | 1–2 sem | MTTR, p95 latência, taxa de erro |
+| Timeouts, Retries com Exponencial Backoff e Circuit Breaker | 1) Padronizar timeouts por integração; 2) Implementar retry idempotente; 3) Circuit breaker para dependências instáveis | R$ 0 (desenvolvimento) | ↓ falhas transitórias 40–70%; ↑ resiliência | 1–2 sem | Erros 5xx/timeout por integração |
+| Autoescalonamento e Limites | 1) Configurar autoscale em App Service/Functions; 2) Definir limites de consumo (throttling); 3) Teste de stress | R$ 0–500/mês (var. carga) | ↑ disponibilidade sob pico; custo elástico | 2–3 sem | Disponibilidade, custo por uso |
+| Cache/CDN (quando aplicável) | 1) Habilitar cache de respostas estáveis; 2) CDN/Azure Front Door; 3) Compressão e caching headers | R$ 100–600/mês | ↓ latência; ↓ carga em backend | 2–4 sem | Latência média, acertos de cache |
+| Backups e Teste de Restore | 1) Políticas de backup; 2) Testes trimestrais de restore; 3) Runbook de DR | R$ 100–600/mês | RTO<8h; RPO<24h | 2–3 sem | Tempo de restore, sucesso de testes |
+
+---
+
+### 3.2.2 R‑02 Confidencialidade/Compliance — acesso e não repúdio
+
+| Ação | Passos de implementação | Custo estimado | Benefício esperado | Prazo | KPI |
+|---|---|---|---|---|---|
+| IAM com MFA e Menor Privilégio | 1) Habilitar MFA (AAD); 2) Revisar grupos/roles; 3) Segregar ambientes (dev/test/prod) | R$ 0 | ↓ risco de credencial comprometida | 1 sem | % contas com MFA; acessos negados corretos |
+| Gestão de Segredos (Azure Key Vault) | 1) Migrar segredos para Key Vault; 2) Rotacionar chaves; 3) Acesso via MSI | R$ 100–400/mês | ↓ vazamento de segredos; auditoria | 1–2 sem | Segredos fora de código; eventos de acesso |
+| Criptografia e Trilhas de Auditoria | 1) TLS em trânsito; 2) Criptografia em repouso; 3) Logs imutáveis (Log Analytics) | R$ 100–500/mês | Não repúdio; conformidade LGPD | 2–3 sem | % tráfego TLS; auditorias sem não conformidade |
+| WAF/Proteções de Borda | 1) Azure WAF/Front Door; 2) Regras OWASP; 3) Rate limiting | R$ 200–800/mês | ↓ superfície de ataque | 3–4 sem | Incidentes de segurança bloqueados |
+
+---
+
+### 3.2.3 R‑03 Qualidade dos Dados — erro humano e inconsistência
+
+| Ação | Passos de implementação | Custo estimado | Benefício esperado | Prazo | KPI |
+|---|---|---|---|---|---|
+| Validações de Entrada | 1) Regras em formulários (Power Apps/SharePoint); 2) Máscaras e tipos; 3) Campos obrigatórios | R$ 0 | ↓ inconsistência 30–60% | 1–2 sem | Taxa de rejeição na entrada; erros por campo |
+| Regras de Negócio Centralizadas | 1) Camada de validação compartilhada; 2) Automação de checagem (Power Automate) | R$ 0–100/mês | Dados coerentes entre fluxos | 2–3 sem | Número de inconsistências por integração |
+| Scorecards de Qualidade + Reconciliação | 1) Métricas (completude, unicidade); 2) Relatórios Power BI; 3) Reconciliação periódica | R$ 0–200/mês | Visibilidade e ação pró‑ativa | 3–4 sem | Índice de qualidade > 95% |
+| Versionamento e Trilhas de Alteração | 1) Histórico de alterações; 2) Rollback de registros críticos | R$ 0–150/mês | Rastreabilidade e reversão rápida | 3–4 sem | Tempo de correção de dados |
+
+---
+
+### 3.2.4 R‑04 Integração — fragilidade entre sistemas
+
+| Ação | Passos de implementação | Custo estimado | Benefício esperado | Prazo | KPI |
+|---|---|---|---|---|---|
+| Contratos de Integração e Versionamento | 1) Schemas/contratos (OpenAPI/JSON Schema); 2) Versionar APIs; 3) Depreciação controlada | R$ 0 | ↓ quebras por mudança | 2 sem | Falhas por incompatibilidade |
+| Fila/Assíncrono com DLQ | 1) Azure Service Bus/Queues; 2) Retry e DLQ; 3) Idempotência | R$ 100–400/mês | Isola picos e falhas | 3–4 sem | Mensagens em DLQ; tempo de processamento |
+| Testes de Contrato/Consumer‑Driven | 1) Pact/contratos; 2) Pipeline CI | R$ 0–300/mês | Detecta quebra cedo | 2–3 sem | Quebras detectadas em CI |
+| Observabilidade ponta‑a‑ponta | 1) Correlation IDs; 2) Logs distribuidos; 3) Dashboard de fluxo | R$ 0–200/mês | Diagnóstico rápido | 2–3 sem | Tempo para causa‑raiz |
+
+---
+
+### 3.2.5 Roadmap de execução priorizado
+
+- Semana 1–2 (P0 – alto ROI): Observabilidade + alertas; Timeouts/Retry/Circuit Breaker; IAM com MFA; Key Vault; Validações simples de entrada.
+- Semana 3–4 (P1): Backups e teste de restore; Contratos de integração + testes de contrato; Fila/DLQ para integrações críticas.
+- Semana 5–6 (P1/P2): Autoescalonamento e limites; Cache/CDN/WAF quando aplicável; Scorecards de qualidade de dados.
+- Contínuo: Revisão mensal de riscos, ajuste de SLOs/alertas e exercícios de DR.
+
+---
+
+### 3.2.6 Resultados medidos
+- Registrar mensalmente: disponibilidade (%), MTTR, p95 de latência, incidentes de segurança, índice de qualidade de dados, falhas de integração por contrato.
+- Meta inicial: MTTR < 2h; disponibilidade ≥ 99,5%; p95 < 2s em operações críticas; zero segredos em código; score de dados ≥ 95%.
+
+### 3.2.7 Aprendizados
+- Retroalimentar as decisões de arquitetura e critérios de DoR/DoD com os achados (ex.: novos limites de tempo, validações necessárias).
+- Atualizar runbooks após cada incidente e revisar alertas para evitar tanto alarmes falsos quanto lacunas de detecção.
 
 ---
 
