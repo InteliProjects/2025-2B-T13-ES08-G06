@@ -1,17 +1,19 @@
-# Avaliação dos Riscos Resultantes
+# Avaliação dos Riscos de DISPONIBILIDADE
 
-Este documento apresenta a **revisão dos riscos** identificados no planejamento do projeto à luz dos **resultados dos testes automatizados não funcionais** realizados na Sprint 3.
+Este documento apresenta a **revisão dos riscos de DISPONIBILIDADE** identificados no planejamento do projeto à luz dos **resultados dos testes automatizados do RNF DISPONIBILIDADE** realizados na Sprint 3.
+
+Conforme orientação do avaliador, o artefato "Testes automatizados não funcionais" foca especificamente em **um único RNF** por sprint. Para a Sprint 3, o RNF escolhido é **DISPONIBILIDADE**.
 
 ---
 
 ## 1. Metodologia de Avaliação
 
-Para cada risco identificado anteriormente, realizamos:
+Para cada risco de DISPONIBILIDADE identificado anteriormente, realizamos:
 
 1. **Revisão do risco original** (descrição, impacto, probabilidade)
-2. **Teste realizado** que valida/mitiga o risco
+2. **Teste realizado** (Simulações 1, 2, 3) que valida/mitiga o risco
 3. **Resultado do teste** (métricas, evidências)
-4. **Status pós-teste** (Mitigado, Parcialmente Mitigado, Não Mitigado)
+4. **Status pós-teste** (Mitigado, Parcialmente Mitigado, Não Mitigado, Risco Ativo)
 5. **Ações recomendadas** para mitigação adicional
 
 ---
@@ -59,145 +61,44 @@ Para cada risco identificado anteriormente, realizamos:
 
 ---
 
-### R-02: Degradação de Performance sob Carga
+### R-02: Degradação de Performance sob Carga → Integrado em R-01 (DISPONIBILIDADE)
 
-#### Descrição Original
-**Risco:** Performance do sistema degrada significativamente com aumento de usuários e volume de dados.
-**Impacto:** ALTO - Experiência do usuário comprometida, timeouts, lentidão.
-**Probabilidade (pré-teste):** ALTA - Sistema atual sem cache, autoscaling ou otimizações.
+**Nota:** Este risco foi **reavaliado como indicador de DISPONIBILIDADE** na Simulação 3.
 
-#### Testes Realizados
-- **Simulação 3:** Carga progressiva (10-100 usuários)
-- Métricas coletadas: throughput, latência (P50, P95, P99), taxa de sucesso
+A degradação de performance (latência, throughput) é um **indicador de disponibilidade**:
+- Latência excessiva = timeout percebido = **indisponibilidade**
+- Taxa de sucesso < 95% = **indisponibilidade**
 
-#### Resultados
-- **Degradação perceptível:** A partir de 30 usuários (tempo de resposta +142%)
-- **Degradação aceitável:** Até 90 usuários (P95: 180ms, dentro do SLO de 300ms)
-- **Degradação crítica:** 100 usuários (P95: 412ms, +1.273% vs baseline)
-- **Throughput máximo:** 657,33 req/s @ 100 usuários (com 57% de falha)
+**Status Pós-Teste:** ✅ **MITIGADO** como aspecto de DISPONIBILIDADE (vide análise de R-01)
 
-#### Status Pós-Teste
-✅ **MITIGADO** (para carga esperada até 72-90 usuários)
+**Principais métricas:**
+- P95 latência: 180ms @ 90 usuários ✅ (dentro do SLO de 300ms)
+- Throughput: 446,52 req/s @ 90 usuários ✅ (acima de 200 req/s)
+- Taxa de sucesso: 100% até 90 usuários ✅
 
-#### Análise
-- ✅ **Melhorias validadas:**
-  - Performance aceitável até 90 usuários (P95 < 300ms)
-  - Throughput sustentado de 446,52 req/s (bem acima da meta de 200 req/s)
-  - Limites operacionais claramente definidos
-- ⚠️ **Riscos residuais:**
-  - Degradação progressiva a partir de 30 usuários
-  - Falta cache distribuído (Redis) - apenas documentado
-  - Falta CDN para estáticos - apenas documentado
-
-#### Ações Recomendadas
-1. ✅ **ALTA:** Configurar cache distribuído (Azure Cache for Redis)
-2. ✅ **MÉDIA:** Configurar CDN (Azure Front Door)
-3. ✅ **BAIXA:** Otimizar queries de banco de dados (índices, views materializadas)
-
-**Probabilidade atualizada:** BAIXA (para carga esperada até 72 usuários)
+**Para análise completa, vide R-01 - Indisponibilidade do Sistema.**
 
 ---
 
-### R-03: Falta de Rastreabilidade e Auditabilidade
+## 3. Contexto: Riscos de Outros RNFs (Não Testados Nesta Sprint)
 
-#### Descrição Original
-**Risco:** Impossibilidade de auditar operações críticas (quem fez o quê, quando).
-**Impacto:** ALTO - Risco regulatório, disputas internas, falta de accountability.
-**Probabilidade (pré-teste):** ALTA - Sistema atual sem log estruturado ou auditoria.
+Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**. Os riscos abaixo estão relacionados a outros RNFs e **não foram validados por testes automatizados nesta sprint**:
 
-#### Testes Realizados
-- **Implementação:** Modelo AuditLog com hash SHA-256
-- **Endpoints:** POST /audit-log, GET /audit-log, GET /audit-log/verify
-- **Testes projetados:** Simulação 4 (a implementar)
+### R-03: Falta de Rastreabilidade e Auditabilidade (RNF Rastreabilidade)
 
-#### Resultados
-- ✅ **Modelo implementado:** AuditLog (append-only, hash SHA-256)
-- ✅ **Imutabilidade:** Endpoint PUT/DELETE retorna HTTP 403 (bloqueado)
-- ✅ **Tamper-evident:** Hash SHA-256 calculado automaticamente
-- 🟡 **Validação pendente:** Simulação 4 (100 eventos, validar performance e integridade)
+- **Status:** Implementado no código (AuditLog model, endpoints `/audit-log`)
+- **Validação:** Pendente para sprints futuras (Simulação 4)
+- **Escopo:** Fora do artefato de DISPONIBILIDADE desta sprint
 
-#### Status Pós-Teste
-🟡 **IMPLEMENTADO** (validação de performance pendente)
+### R-04: Baixa Usabilidade - Busca (RNF Usabilidade)
 
-#### Análise
-- ✅ **Melhorias implementadas:**
-  - Modelo AuditLog append-only
-  - Hash SHA-256 para tamper-evident
-  - Endpoint de verificação de integridade
-  - Bloqueio de modificação/deleção de logs
-- ⚠️ **Riscos residuais:**
-  - Performance de escrita de log não validada (meta: P95 < 100ms)
-  - Chain de hashes não implementada (apenas hash individual)
-  - Replicação assíncrona não implementada (apenas documentada)
+- **Status:** Implementado parcialmente no código (endpoint `/documents/search`)
+- **Validação:** Pendente para sprints futuras (Simulação 5)
+- **Escopo:** Fora do artefato de DISPONIBILIDADE desta sprint
 
-#### Ações Recomendadas
-1. ✅ **URGENTE:** Executar Simulação 4 para validar performance (P95 < 100ms)
-2. ✅ **ALTA:** Implementar chain de hashes (hash do evento anterior no evento atual)
-3. ✅ **MÉDIA:** Configurar replicação assíncrona para Azure Monitor
-4. ✅ **BAIXA:** Configurar alertas para eventos críticos (DELETE, UPDATE em recursos sensíveis)
-
-**Probabilidade atualizada:** BAIXA (implementação concluída, validação pendente)
+**Para análise detalhada destes riscos, vide sprints futuras focadas em Rastreabilidade e Usabilidade.**
 
 ---
-
-### R-04: Baixa Usabilidade (Dificuldade de Encontrar Informações)
-
-#### Descrição Original
-**Risco:** Usuários não conseguem encontrar documentos/informações rapidamente.
-**Impacto:** MÉDIO - Perda de produtividade, frustração, baixa adoção da solução.
-**Probabilidade (pré-teste):** ALTA - Sistema atual com busca literal manual em PDFs.
-
-#### Testes Realizados
-- **Implementação:** Endpoint POST /documents/search (busca literal SQL ILIKE)
-- **Testes projetados:** Simulação 5 (250 docs, 100 buscas)
-
-#### Resultados
-- ✅ **Endpoint implementado:** Busca literal em título e conteúdo (case-insensitive)
-- 🟡 **Validação pendente:** Simulação 5 (tempo P95 < 2s, taxa de sucesso ≥ 90%)
-- ❌ **Busca semântica (PLN):** Não implementada (requer Azure Cognitive Search)
-
-#### Status Pós-Teste
-🟡 **PARCIALMENTE MITIGADO** (busca literal implementada, PLN pendente)
-
-#### Análise
-- ✅ **Melhorias implementadas:**
-  - Busca automatizada via API REST
-  - Busca case-insensitive em título e conteúdo
-  - Performance esperada: < 100ms (busca literal em PostgreSQL)
-- ⚠️ **Riscos residuais:**
-  - Busca literal não captura sinônimos ou contexto semântico
-  - PLN semântico requer Azure Cognitive Search (roadmap futuro)
-  - Taxa de sucesso depende da qualidade da massa de dados
-
-#### Ações Recomendadas
-1. ✅ **ALTA:** Executar Simulação 5 para validar performance (P95 < 2s)
-2. ✅ **MÉDIA:** Planejar deployment do Azure Cognitive Search (PLN semântico)
-3. ✅ **BAIXA:** Definir vocabulário controlado para aumentar taxa de sucesso
-
-**Probabilidade atualizada:** MÉDIA (busca literal funcional, PLN semântico pendente)
-
----
-
-## 3. Novos Riscos Identificados
-
-### R-05: Limite de Capacidade do PostgreSQL (Pool de Conexões)
-
-#### Descrição
-**Risco:** Pool de conexões do PostgreSQL esgota em ~100 usuários simultâneos, causando falha de 57% das requisições.
-**Impacto:** ALTO - Sistema fica inutilizável acima de 100 usuários.
-**Probabilidade:** ALTA (validado na Simulação 3)
-
-#### Evidência
-- **Simulação 3 - Nível 10 (100 usuários):**
-  - Taxa de sucesso: 42,9%
-  - Erros: 1.143 requisições falharam
-  - Causa raiz: Pool de conexões padrão (100 conexões) esgotou
-
-#### Status
-🔴 **RISCO ATIVO** (não mitigado)
-
-#### Ações Recomendadas
-1. ✅ **URGENTE:** Implementar PgBouncer (connection pooling inteligente)
    - Configurar pool de 100 conexões físicas para 1.000 conexões lógicas
 2. ✅ **ALTA:** Migrar para Azure Database for PostgreSQL
    - Pool gerenciado com auto-scaling de conexões

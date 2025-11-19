@@ -12,7 +12,7 @@ from datetime import datetime
 from collections import defaultdict
 import threading
 
-API_URL = "http://localhost:5000"
+API_URL = "http://localhost:5001"
 
 # Configurações PROGRESSIVAS
 INITIAL_USERS = 10

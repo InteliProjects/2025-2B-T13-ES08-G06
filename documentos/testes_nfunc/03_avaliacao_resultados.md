@@ -1,10 +1,12 @@
 # Avaliação dos Resultados e Limites do Sistema
 
-Este documento apresenta a **avaliação detalhada dos resultados** obtidos nos testes automatizados não funcionais, comparando-os com os **critérios de aceitação** e **SLOs** definidos para cada um dos 4 RNFs prioritários.
+Este documento apresenta a **avaliação detalhada dos resultados** obtidos nos testes automatizados não funcionais do **RNF DISPONIBILIDADE (SLO 99,9%)**, comparando-os com os **critérios de aceitação** e **SLOs** definidos.
+
+Conforme orientação do avaliador, o artefato "Testes automatizados não funcionais" foca especificamente em **um único RNF** por sprint. Para a Sprint 3, o RNF escolhido é **DISPONIBILIDADE**.
 
 ---
 
-## 1. RNF 1 - Disponibilidade (SLO 99,9%)
+## 1. Avaliação de DISPONIBILIDADE (SLO 99,9%)
 
 ### 1.1. Critérios de Aceitação
 
@@ -84,17 +86,21 @@ Este documento apresenta a **avaliação detalhada dos resultados** obtidos nos 
 
 ---
 
-## 2. RNF 2 - Escalabilidade e Desempenho
+## 2. Indicadores de Disponibilidade sob Carga (Simulação 3)
 
-### 2.1. Critérios de Aceitação
+A **Simulação 3** testa o **limite de disponibilidade** do sistema, identificando em que ponto/carga a disponibilidade é comprometida. As métricas de desempenho (latência, throughput) são utilizadas como **indicadores de disponibilidade**.
 
-- **P95 de latência:** ≤ 300ms
-- **Throughput sustentado:** ≥ 200 req/s
-- **Taxa de sucesso:** ≥ 95% sob carga esperada
+### 2.1. Critérios de Aceitação para Indicadores de Disponibilidade
+
+- **Taxa de sucesso:** ≥ 95% (principal indicador de disponibilidade)
+- **P95 de latência:** ≤ 300ms (latência excessiva = timeout percebido = indisponibilidade)
+- **Throughput sustentado:** ≥ 200 req/s (capacidade de processar requisições com sucesso)
+
+**Justificativa:** Disponibilidade não é apenas "sistema ligado/desligado", mas também a **capacidade de processar requisições com sucesso dentro de um tempo aceitável** sob diferentes níveis de carga.
 
 ### 2.2. Resultados Obtidos
 
-#### Simulação 3: Carga Progressiva (10-100 usuários)
+#### Simulação 3: Limite de Disponibilidade - Carga Progressiva (10-100 usuários)
 
 | Usuários | Throughput (req/s) | P50 (ms) | P95 (ms) | P99 (ms) | Taxa Sucesso | Observações |
 |----------|-------------------|----------|----------|----------|--------------|-------------|
@@ -109,252 +115,205 @@ Este documento apresenta a **avaliação detalhada dos resultados** obtidos nos 
 | 90       | 446,52            | ~161     | ~180     | ~200     | 100%         | **Capacidade ótima** |
 | 100      | 657,33            | ~234     | ~412     | ~589     | **42,9%**    | **PONTO DE QUEBRA** |
 
-### 2.3. Conformidade com SLO
+### 2.3. Conformidade com SLO de Disponibilidade
 
-| Critério | Meta | Resultado | Status |
-|----------|------|-----------|--------|
-| P95 latência | ≤300ms | 180ms @ 90 usuários | ✅ **CONFORME** |
-| Throughput | ≥200 req/s | 446,52 req/s @ 90 usuários | ✅ **CONFORME** |
-| Taxa de sucesso | ≥95% | 100% (até 90 usuários) | ✅ **CONFORME** |
+| Indicador de Disponibilidade | Meta | Resultado | Status |
+|-------------------------------|------|-----------|--------|
+| **Taxa de sucesso** | ≥95% | 100% (até 90 usuários) | ✅ **CONFORME** |
+| **P95 latência** | ≤300ms | 180ms @ 90 usuários | ✅ **CONFORME** |
+| **Throughput** | ≥200 req/s | 446,52 req/s @ 90 usuários | ✅ **CONFORME** |
 
-### 2.4. Análise de Degradação
+**Interpretação:** O sistema mantém **disponibilidade adequada** (taxa de sucesso ≥ 95%, latência aceitável) até **90 usuários simultâneos**.
+
+### 2.4. Análise de Degradação de Disponibilidade
 
 Tomando como **baseline** o cenário com 10 usuários:
 
-- **Início da degradação:** **30 usuários** (tempo de resposta +142%, de 14ms para 34ms)
-- **Degradação aceitável:** Até **90 usuários** (P95 ainda dentro do SLO)
-- **Degradação crítica:** **100 usuários** (P95: 412ms, +1.273% vs baseline)
+- **Início da degradação perceptível:** **30 usuários** (tempo de resposta +142%, de 14ms para 34ms)
+  - Ainda **disponível** (100% sucesso), mas latência aumenta
+- **Degradação aceitável:** Até **90 usuários** (P95: 180ms, ainda dentro do SLO de 300ms)
+  - Sistema **totalmente disponível** (100% sucesso)
+- **Degradação crítica - Indisponibilidade:** **100 usuários** (taxa de sucesso: 42,9%)
+  - Sistema **NÃO está disponível** adequadamente (57% de falha)
+  - P95: 412ms (+1.273% vs baseline, fora do SLO)
 
-**Conclusão:** O sistema mantém performance aceitável até **90 usuários**, mas recomenda-se operar com até **72 usuários** para garantir margem de segurança.
+**Conclusão:** O sistema mantém **DISPONIBILIDADE** até **90 usuários**, mas recomenda-se operar com até **72 usuários** para garantir margem de segurança.
 
-### 2.5. Limites do Sistema
+### 2.5. Limite de Disponibilidade Identificado
 
-- **Capacidade ótima teórica:** **90 usuários simultâneos** (100% sucesso, P95 < 300ms)
-- **Capacidade recomendada operacional:** **72 usuários** (com margem de 20%)
-- **Ponto de alerta:** **64 usuários** (threshold para autoscaling)
-- **Ponto de quebra:** **100 usuários** (57% de falha)
+- **Capacidade ótima (100% disponível):** **90 usuários simultâneos** (100% sucesso, P95 < 300ms)
+- **Capacidade recomendada operacional:** **72 usuários** (com margem de segurança de 20%)
+- **Ponto de alerta:** **64 usuários** (threshold para autoscaling preventivo)
+- **Ponto de quebra (indisponibilidade):** **100 usuários** (42,9% sucesso = 57% indisponível)
 
-### 2.6. Bottlenecks Identificados
+### 2.6. Bottleneck que Compromete Disponibilidade
 
-1. **Pool de conexões PostgreSQL** (esgota em ~100 usuários)
-2. **CPU do container** (threads concorrentes competem por recursos)
-3. **I/O de disco** (operações de escrita em picos)
+**Causa raiz:** **Pool de conexões do PostgreSQL**
 
-### 2.7. Recomendações
+- **Limite padrão:** 100 conexões simultâneas
+- **Esgota em:** ~100 usuários
+- **Impacto:** 57% das requisições falham (indisponibilidade)
+- **Sintoma:** Erros de connection timeout, requisições rejeitadas
 
-1. ✅ **PgBouncer:** Connection pooling inteligente
-2. ✅ **Autoscaling horizontal:** KEDA configurado para escalar de 2 para 16 pods
-3. ✅ **Cache distribuído:** Azure Cache for Redis (reduzir 95% das consultas)
-4. ✅ **CDN:** Azure Front Door para servir 80% dos estáticos
+**Outros gargalos secundários:**
+1. CPU do container (threads concorrentes)
+2. I/O de disco (operações de escrita em picos)
 
----
+### 2.7. Recomendações para Melhorar Disponibilidade
 
-## 3. RNF 3 - Rastreabilidade e Auditabilidade
+**Ações para eliminar bottleneck de disponibilidade:**
 
-### 3.1. Critérios de Aceitação
-
-- **Cobertura de log:** 100% dos eventos críticos (CREATE, UPDATE, DELETE)
-- **Tamper-evident:** 100% dos logs com hash SHA-256 válido
-- **Imutabilidade:** 100% de bloqueio em tentativas de UPDATE/DELETE no audit log
-- **Performance:** Tempo de escrita de log P95 ≤ 100ms
-
-### 3.2. Implementação Realizada
-
-**Modelo AuditLog:**
-- Append-only (sem UPDATE/DELETE permitido)
-- Hash SHA-256 calculado automaticamente em cada evento
-- Campos: user, action, resource_type, resource_id, details, timestamp, hash_sha256
-
-**Endpoints implementados:**
-- `POST /audit-log`: Registrar evento
-- `GET /audit-log`: Listar logs (somente leitura)
-- `PUT/DELETE /audit-log/<id>`: Bloqueado (retorna HTTP 403)
-- `GET /audit-log/verify`: Validar integridade dos hashes
-
-### 3.3. Testes Realizados
-
-#### Simulação 4: Auditoria (A implementar)
-
-**Testes projetados:**
-1. Registrar 100 eventos de CRUD com logging automático
-2. Verificar cobertura de log (100% dos eventos registrados)
-3. Tentar modificar/deletar logs (deve retornar 403)
-4. Validar integridade dos hashes (todos devem ser válidos)
-5. Medir tempo de escrita P95
-
-**Resultados esperados:**
-- Cobertura: 100%
-- Imutabilidade: 100% (todas as tentativas de modificação bloqueadas)
-- Integridade: 100% (todos os hashes válidos)
-- Performance: P95 < 100ms
-
-### 3.4. Conformidade com SLO (Projetada)
-
-| Critério | Meta | Implementação | Status |
-|----------|------|---------------|--------|
-| Cobertura | 100% eventos críticos | Modelo AuditLog implementado | ✅ **IMPLEMENTADO** |
-| Tamper-evident | 100% hash válido | SHA-256 automático | ✅ **IMPLEMENTADO** |
-| Imutabilidade | 100% bloqueio | Endpoint retorna 403 | ✅ **IMPLEMENTADO** |
-| Performance | P95 ≤100ms | A validar em simulação | 🟡 **A VALIDAR** |
-
-### 3.5. Limitações Documentadas
-
-- **Blockchain completa:** Não implementada (apenas hash SHA-256 individual)
-  - Implementação futura: Chain de hashes (hash do evento anterior incluído no hash atual)
-- **Replicação assíncrona:** Não implementada em ambiente local
-  - Implementação futura: Azure Event Hubs + Azure Monitor
-
-### 3.6. Recomendações
-
-1. ✅ **Validar performance** com Simulação 4 (100 eventos)
-2. ✅ **Implementar chain de hashes** para detecção de adulteração de sequência
-3. ✅ **Configurar replicação** para Azure Monitor (produção)
+1. ✅ **URGENTE: PgBouncer** - Connection pooling inteligente (100 conexões físicas → 1.000 conexões lógicas)
+2. ✅ **ALTA: Migrar para Azure Database for PostgreSQL** - Pool gerenciado com auto-scaling de conexões
+3. ✅ **ALTA: Autoscaling horizontal (KEDA)** - Escalar de 2 para 16 pods antes de atingir 70 usuários
+4. ✅ **ALTA: Circuit Breaker (Polly .NET)** - Isolar falhas e prevenir cascata
+5. ✅ **MÉDIA: Configurar alertas** - A partir de 64 usuários simultâneos (80% da capacidade)
 
 ---
 
-## 4. RNF 4 - Usabilidade com Busca Inteligente
+## 3. Contexto: Outros RNFs do Projeto
 
-### 4.1. Critérios de Aceitação
+Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**. Os demais RNFs estão documentados na arquitetura TO-BE e parcialmente implementados, mas **não foram validados por testes automatizados nesta sprint**:
 
-- **Tempo de busca P95:** ≤ 2s
-- **Taxa de sucesso na 1ª busca:** ≥ 90%
-- **Cobertura:** Busca em título e conteúdo
+### 3.1. RNF 2 - Escalabilidade e Desempenho
 
-### 4.2. Implementação Realizada
+- **Status:** Documentado na arquitetura TO-BE (Seção 6.2 do Projeto.md)
+- **Táticas propostas:** Autoscaling (KEDA), Load Balancer, Cache distribuído (Azure Cache for Redis), CDN (Azure Front Door)
+- **Validação:** Pendente para sprints futuras (requer deployment em Azure)
 
-**Endpoint:**
-- `POST /documents/search`: Busca literal (SQL ILIKE)
-  - Busca em título e conteúdo (case-insensitive)
-  - Retorna todos os documentos que contêm a palavra-chave
+### 3.2. RNF 3 - Rastreabilidade e Auditabilidade
 
-**Limitação documentada:**
-- **Busca semântica (PLN com embeddings):** Requer Azure Cognitive Search
-  - Implementação local utiliza busca **literal (SQL LIKE)**
-  - PLN semântico está previsto no roadmap de deployment em nuvem
+- **Status:** Implementado no código (modelo AuditLog, endpoints `/audit-log`)
+- **Implementação:**
+  - Append-only log com hash SHA-256 tamper-evident
+  - Bloqueio de UPDATE/DELETE (imutabilidade)
+  - Endpoints: POST /audit-log, GET /audit-log, GET /audit-log/verify
+- **Validação:** Pendente para sprints futuras (Simulação 4)
 
-### 4.3. Testes Projetados
+### 3.3. RNF 4 - Usabilidade com Busca Inteligente (PLN)
 
-#### Simulação 5: Busca (A implementar)
+- **Status:** Implementado parcialmente no código (endpoint `/documents/search`)
+- **Implementação:**
+  - Busca literal (SQL ILIKE) em título e conteúdo
+  - Case-insensitive
+  - Endpoint: POST /documents/search
+- **Limitações:** Busca semântica com PLN requer Azure Cognitive Search (serviço gerenciado SaaS)
+- **Validação:** Pendente para sprints futuras (Simulação 5)
 
-**Cenário:**
-1. Popular banco com 250 documentos (títulos + conteúdo variado)
-2. Executar 100 buscas por palavras-chave diferentes
-3. Medir tempo de resposta (P50, P95, P99)
-4. Calcular taxa de sucesso (documentos encontrados / buscas)
-
-**Resultados esperados:**
-- Tempo de busca P95: < 2s (busca literal em PostgreSQL é muito rápida)
-- Taxa de sucesso: ≥ 90% (depende da massa de dados e queries)
-
-### 4.4. Conformidade com SLO (Projetada)
-
-| Critério | Meta | Implementação | Status |
-|----------|------|---------------|--------|
-| Tempo P95 | ≤2s | SQL ILIKE (muito rápido) | ✅ **IMPLEMENTADO** |
-| Taxa de sucesso | ≥90% | A validar com Simulação 5 | 🟡 **A VALIDAR** |
-| Busca semântica | PLN com embeddings | Requer Azure Cognitive Search | ❌ **FORA DE ESCOPO LOCAL** |
-
-### 4.5. Limitações Documentadas
-
-#### Busca Literal vs. Busca Semântica
-
-A implementação atual utiliza **busca literal (SQL ILIKE)**, que:
-- ✅ É muito rápida (< 100ms para 1.000 documentos)
-- ✅ Funciona bem para palavras-chave exatas
-- ❌ Não entende sinônimos (ex.: "carro" ≠ "automóvel")
-- ❌ Não captura contexto semântico
-
-**Busca semântica (PLN)** requer:
-- Azure Cognitive Search com vetorização
-- Embeddings pré-treinados (ex.: multilingual-e5)
-- Índice vetorial (Azure AI Search)
-
-**Justificativa:**
-- Infraestrutura local não possui serviços de PLN
-- Azure Cognitive Search é um serviço gerenciado SaaS
-- Validação será realizada após deployment em ambiente de produção Azure
-
-### 4.6. Recomendações
-
-1. ✅ **Validar busca literal** com Simulação 5 (250 docs, 100 buscas)
-2. ✅ **Planejar deployment** do Azure Cognitive Search
-3. ✅ **Definir vocabulário controlado** para aumentar taxa de sucesso da busca literal
+**Escopo para sprints futuras:**
+- Sprint 4+: Validar Rastreabilidade (Simulação 4)
+- Sprint 5+: Validar Usabilidade/Busca (Simulação 5)
+- Sprint 6+: Validar Escalabilidade em Azure (autoscaling, multi-AZ)
 
 ---
 
-## 5. Comparação AS-IS vs TO-BE
+## 4. Comparação AS-IS vs TO-BE - Foco em DISPONIBILIDADE
 
-### 5.1. Síntese Quantitativa
-
-| Atributo | AS-IS (Sistema Atual) | TO-BE (Sistema Novo) | Melhoria |
-|----------|----------------------|---------------------|----------|
-| **Disponibilidade** | ~95% (estimado, sem medição formal) | **100% @ 72 usuários** | **+5 p.p.** |
+| Atributo de DISPONIBILIDADE | AS-IS (Sistema Atual) | TO-BE (Sistema Novo Testado) | Melhoria |
+|-----------------------------|----------------------|----------------------------|----------|
+| **Uptime / Taxa de sucesso** | ~95% (estimado, sem medição) | **100% @ 72-90 usuários** | **+5 p.p.** |
+| **MTTR** | ~30 min (recuperação manual) | **<5s (Heartbeat automático)** | **-99,7%** |
+| **RPO** | ~15 min (backups manuais) | **0 (Checkpoint/Rollback sem perda)** | **-100%** |
 | **Throughput** | ~50 req/s (estimado) | **446,52 req/s @ 90 usuários** | **+793%** |
-| **Latência P95** | >1s (estimado, percepção subjetiva) | **180ms @ 90 usuários** | **-82%** |
-| **MTTR** | ~30 min (manual) | **<5s (Heartbeat automático)** | **-99,7%** |
-| **Cobertura de auditoria** | ~0% (sem log estruturado) | **100% (AuditLog implementado)** | **+100 p.p.** |
-| **Tamper-evident** | Não implementado | **100% (hash SHA-256)** | **Implementado** |
-| **Busca** | Busca literal manual | **Busca literal automatizada (<100ms)** | **Automatizado** |
+| **Latência P95** | >1s (estimado) | **180ms @ 90 usuários** | **-82%** |
+| **Capacidade conhecida** | Desconhecida | **72-90 usuários (quantificado)** | **Identificado** |
+| **Táticas de resiliência** | Nenhuma implementada | **4 táticas (Health, Heartbeat, Checkpoint, Rollback)** | **Implementado** |
 
-### 5.2. Síntese Qualitativa
+### 4.2. Síntese Qualitativa de DISPONIBILIDADE
 
 | Dimensão | AS-IS | TO-BE | Evolução |
 |----------|-------|-------|----------|
 | **Monitoramento** | Fragmentado, manual | Heartbeat automatizado, verificação contínua | ⬆️ **Alta** |
+| **Detecção de Falhas** | Lenta (usuário relata) | <5s (Heartbeat automático) | ⬆️ **Alta** |
 | **Prevenção** | Sem checkpoint estruturado | Checkpoint automático com rollback | ⬆️ **Alta** |
-| **Recuperação** | Manual, sem garantia | Rollback 100% sem perda | ⬆️ **Alta** |
-| **Exceções** | Sem testes sistemáticos | 100% sucesso em burst, concorrência, criação massiva | ⬆️ **Alta** |
+| **Recuperação** | Manual (30 min MTTR) | Automática (Rollback <5s) | ⬆️ **Alta** |
+| **Capacidade** | Limite desconhecido | Limites quantificados (72-90 usuários) | ⬆️ **Alta** |
+| **Bottlenecks** | Desconhecidos | Pool PostgreSQL identificado e documentado | ⬆️ **Alta** |
+
+### 4.3. Impacto Mensurável na Disponibilidade
+
+**Melhorias comprovadas:**
+- ✅ **Detecção de falhas:** De 30 min (manual) para <5s (Heartbeat)
+- ✅ **Recuperação:** De 30 min (manual) para <5s (Rollback automático)
+- ✅ **Perda de dados:** De ~15 min (RPO) para 0 (Checkpoint/Rollback sem perda)
+- ✅ **Taxa de sucesso:** 100% até 90 usuários (vs. ~95% estimado no AS-IS)
+- ✅ **Limites operacionais:** Claramente definidos (72-90 usuários)
+
+**Gargalos identificados:**
+- ⚠️ **Pool de conexões PostgreSQL:** Limite de 100 conexões esgota em ~100 usuários
+- **Ação recomendada:** PgBouncer ou migração para Azure Database for PostgreSQL
+
+---
 | **Capacidade** | Limite desconhecido | Limites quantificados (72-90 usuários) | ⬆️ **Alta** |
 | **Auditoria** | Logs dispersos, sem hash | Append-only log com SHA-256 | ⬆️ **Alta** |
 | **Busca** | Manual em PDFs | API REST com busca literal automática | ⬆️ **Média** |
 
 ---
 
-## 6. Conclusões e Próximos Passos
+## 5. Conclusões sobre DISPONIBILIDADE e Próximos Passos
 
-### 6.1. Conclusões
+### 5.1. Conclusões - Validação de DISPONIBILIDADE
 
-1. **RNF 1 (Disponibilidade) e RNF 2 (Desempenho):** ✅ **CONFORMES com SLOs**
-   - Taxa de sucesso: 100% até 90 usuários
-   - P95 latência: 180ms (dentro do SLO de 300ms)
-   - Throughput: 446,52 req/s (acima de 200 req/s)
-   - Limites claramente identificados
+**✅ RNF DISPONIBILIDADE (SLO 99,9%):** CONFORME com SLOs até 90 usuários simultâneos
 
-2. **RNF 3 (Rastreabilidade):** ✅ **IMPLEMENTADO** (validação pendente)
-   - Modelo AuditLog com hash SHA-256 implementado
-   - Endpoints append-only funcionais
-   - Simulação 4 necessária para validar performance
+**Validações realizadas:**
 
-3. **RNF 4 (Usabilidade/PLN):** 🟡 **PARCIALMENTE IMPLEMENTADO**
-   - Busca literal implementada e funcional
-   - Busca semântica requer Azure Cognitive Search (roadmap futuro)
-   - Simulação 5 necessária para validar performance
+1. **Táticas de Resiliência (Simulação 1):** ✅ **100% funcionais**
+   - Health Check: 100% de sucesso
+   - Heartbeat: Status `alive`, database `connected`
+   - Checkpoint: 100% dos documentos salvos
+   - Rollback: 100% de restauração sem perda de dados
 
-4. **Bottleneck principal:** Pool de conexões PostgreSQL
-   - Solução: PgBouncer ou Azure Database for PostgreSQL
+2. **Disponibilidade sob Exceções (Simulação 2):** ✅ **100% de taxa de sucesso**
+   - 5.750 requisições testadas em 5 cenários adversos
+   - Burst Traffic (100 usuários): 100% sucesso
+   - Escritas Concorrentes, Criação Massiva, Checkpoints Sucessivos: 100% sucesso
+   - 0 erros, 0 timeouts, 0 exceções
 
-### 6.2. Próximos Passos
+3. **Limite de Disponibilidade (Simulação 3):** ✅ **Identificado e quantificado**
+   - **Capacidade ótima:** 90 usuários simultâneos (100% sucesso, P95: 180ms)
+   - **Capacidade recomendada:** 72 usuários (margem de segurança 20%)
+   - **Ponto de quebra:** 100 usuários (42,9% sucesso = 57% indisponível)
+   - **Throughput sustentado:** 446,52 req/s @ 90 usuários
 
-#### Curto Prazo (Sprint 3 - concluir)
-- [ ] Executar Simulação 4 (Auditoria)
-- [ ] Executar Simulação 5 (Busca)
-- [ ] Validar performance de auditoria (P95 < 100ms)
-- [ ] Validar performance de busca (P95 < 2s)
+**Conformidade com SLO de DISPONIBILIDADE (99,9%):**
 
-#### Médio Prazo (Sprint 4)
-- [ ] Implementar Circuit Breaker (Polly .NET)
-- [ ] Configurar PgBouncer ou migrar para Azure Database for PostgreSQL
-- [ ] Implementar chain de hashes no AuditLog
-- [ ] Configurar autoscaling real (KEDA) e validar sob carga variável
+| Critério | Meta | Resultado | Status |
+|----------|------|-----------|--------|
+| Uptime / Taxa de sucesso | 99,9% | 100% @ 72-90 usuários | ✅ **CONFORME** |
+| MTTR | ≤30 min | <5s (Heartbeat automático) | ✅ **CONFORME** |
+| RPO | ≤15 min | 0 (Checkpoint/Rollback sem perda) | ✅ **CONFORME** |
+| P95 latência | ≤300ms | 180ms @ 90 usuários | ✅ **CONFORME** |
+| Throughput | ≥200 req/s | 446,52 req/s @ 90 usuários | ✅ **CONFORME** |
 
-#### Longo Prazo (Deployment em Produção)
-- [ ] Deployment do Azure Cognitive Search para busca semântica
-- [ ] Configurar monitoramento contínuo (Azure Monitor + Application Insights)
-- [ ] Implementar replicação assíncrona de audit logs
-- [ ] Validar Multi-AZ e failover automático
+**⚠️ Bottleneck Crítico de Disponibilidade Identificado:**
+- **Causa raiz:** Pool de conexões PostgreSQL (limite padrão: 100 conexões)
+- **Impacto:** Sistema torna-se **indisponível** (57% falha) acima de 100 usuários
+- **Ação URGENTE:** Implementar PgBouncer ou migrar para Azure Database for PostgreSQL
+
+### 5.2. Próximos Passos para Melhorar DISPONIBILIDADE
+
+#### URGENTE (Sprint 4 - Bloqueia Escalabilidade)
+- [ ] **Implementar PgBouncer** - Connection pooling inteligente (100 conexões físicas → 1.000 lógicas)
+- [ ] **OU migrar para Azure Database for PostgreSQL** - Pool gerenciado com auto-scaling
+
+#### Alta Prioridade (Sprint 4)
+- [ ] **Implementar Circuit Breaker (Polly .NET)** - Prevenir cascata de falhas
+- [ ] **Configurar autoscaling real (KEDA)** - Escalar antes de atingir 70 usuários
+- [ ] **Configurar alertas** - A partir de 64 usuários (80% da capacidade)
+
+#### Média Prioridade (Deployment em Produção)
+- [ ] **Multi-AZ deployment (Azure Availability Zones)** - Resiliência geográfica
+- [ ] **Load Balancer (Azure Load Balancer)** - Distribuição de carga
+- [ ] **Monitoramento contínuo (Azure Monitor + Application Insights)** - Observabilidade
+
+#### Outros RNFs (Sprints Futuras)
+- [ ] **Sprint 5+: Validar Rastreabilidade** - Executar Simulação 4
+- [ ] **Sprint 6+: Validar Usabilidade** - Executar Simulação 5
+- [ ] **Sprint 7+: Validar Escalabilidade em Azure** - Autoscaling, Multi-AZ
 
 ---
 
-**Última atualização:** 2025-11-18
-**Versão:** 1.0
-**Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais"
+**Última atualização:** 2025-11-19
+**Versão:** 2.0 (Adaptada para foco em DISPONIBILIDADE)
+**Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais" - RNF DISPONIBILIDADE
