@@ -1,0 +1,22 @@
+
+services:
+  rastreabilidade:
+    build: ./rastreabilidade
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./rastreabilidade:/app
+
+  integridade_dados:
+    build: ./integridade_dados
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./integridade_dados:/app
+
+  disponibilidade:
+    build: ./disponibilidade
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./disponibilidade:/app
