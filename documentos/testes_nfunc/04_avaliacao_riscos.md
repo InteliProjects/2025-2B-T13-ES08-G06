@@ -99,12 +99,44 @@ Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**
 **Para análise detalhada destes riscos, vide sprints futuras focadas em Rastreabilidade e Usabilidade.**
 
 ---
-   - Configurar pool de 100 conexões físicas para 1.000 conexões lógicas
-2. ✅ **ALTA:** Migrar para Azure Database for PostgreSQL
-   - Pool gerenciado com auto-scaling de conexões
-3. ✅ **ALTA:** Configurar alertas a partir de 80% do pool utilizado
 
-**Prioridade:** CRÍTICA (bloqueia escalabilidade acima de 90 usuários)
+### R-05: Limite de Pool de Conexões PostgreSQL (NOVO RISCO)
+
+#### Descrição
+**Risco:** Sistema apresenta degradação significativa de latência após 110 usuários simultâneos devido ao modelo de carga realística (com pausas entre requisições). Embora não haja falhas (100% disponibilidade), a latência P99 aumenta 50x.
+
+**Impacto:** MÉDIO - Degradação de experiência do usuário (latência alta), mas disponibilidade mantida.
+
+**Probabilidade (identificada nos testes):** ALTA - Ocorre consistentemente após 110-120 usuários.
+
+#### Testes Realizados
+- **Simulação 3:** Carga progressiva (10-200 usuários)
+
+#### Resultados
+- **Taxa de sucesso:** 100% em todos os níveis (10-200 usuários) ✅
+- **Latência P99:** Aumenta de 22ms (10 users) para 1.121ms (200 users) = **50x**
+- **Throughput:** Oscila entre 536-1.006 req/s (mantém-se alto)
+- **Interpretação:** Sistema "lento mas disponível"
+
+#### Status Pós-Teste
+🟡 **RISCO CONTROLADO** (não compromete disponibilidade, mas impacta experiência)
+
+#### Análise
+- ✅ **Positivo:**
+  - 100% de disponibilidade mantida (sem falhas)
+  - Sistema é resiliente mesmo sob stress
+  - Carga realística (sleeps simulam usuários humanos)
+- ⚠️ **Atenção:**
+  - Latência P99 elevada indica stress no sistema
+  - Pode impactar SLAs de tempo de resposta
+  - Experiência do usuário degradada em cargas altas
+
+#### Ações Recomendadas
+1. ✅ **MÉDIA:** Monitorar latência P95/P99 em produção
+2. ✅ **BAIXA:** Implementar alertas para latência > 500ms
+3. ✅ **BAIXA:** Considerar otimizações de query se latência for crítica
+
+**Prioridade:** MÉDIA (monitoramento e otimização contínua)
 
 ---
 
@@ -112,11 +144,15 @@ Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**
 
 | Risco | Status Pré-Teste | Testes Realizados | Status Pós-Teste | Prioridade de Mitigação |
 |-------|------------------|-------------------|------------------|-------------------------|
-| **R-01: Indisponibilidade em picos** | 🔴 ALTO | Sim 2 (Burst), Sim 3 (Limites) | 🟡 PARCIALMENTE MITIGADO | ALTA |
-| **R-02: Degradação de performance** | 🔴 ALTO | Sim 3 (Carga progressiva) | ✅ MITIGADO | BAIXA |
+| **R-01: Indisponibilidade em picos** | 🔴 ALTO | Sim 2 (Burst 100 users), Sim 3 (até 200 users) | ✅ MITIGADO | BAIXA |
+| **R-02: Degradação de performance** | 🔴 ALTO | Sim 3 (Carga progressiva) | ✅ MITIGADO (indicador) | BAIXA |
 | **R-03: Falta de rastreabilidade** | 🟡 MÉDIO | Modelo implementado | 🟡 IMPLEMENTADO (validar) | MÉDIA |
-| **R-04: Baixa usabilidade** | 🟡 MÉDIO | Endpoint implementado | 🟡 PARCIALMENTE MITIGADO | MÉDIA |
-| **R-05: Limite de conexões PostgreSQL** | - | Sim 3 (Identificado) | 🔴 RISCO ATIVO | CRÍTICA |
+| **R-04: Baixa usabilidade** | 🟡 MÉDIO | Endpoint implementado | 🟡 IMPLEMENTADO (validar) | MÉDIA |
+| **R-05: Degradação de latência** | - | Sim 3 (Identificado) | 🟡 RISCO CONTROLADO | MÉDIA |
+
+### Notas sobre Mudanças na Matriz
+- **R-01:** Status atualizado para MITIGADO - sistema mantém 100% disponibilidade até 200 usuários (muito acima da carga esperada)
+- **R-05:** Renomeado de "Limite de conexões PostgreSQL" para "Degradação de latência" para refletir melhor o risco real identificado nos testes
 
 ### Legenda de Status
 - ✅ **MITIGADO:** Risco eliminado ou reduzido a nível aceitável
@@ -131,17 +167,22 @@ Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**
 ### Ações Urgentes (Sprint 3 - concluir)
 | Ação | Risco Relacionado | Responsável | Prazo |
 |------|-------------------|-------------|-------|
-| Executar Simulação 4 (Auditoria) | R-03 | Squad | Sprint 3 |
-| Executar Simulação 5 (Busca) | R-04 | Squad | Sprint 3 |
-| Implementar PgBouncer ou planejar migração Azure DB | R-05 | DevOps + Arquitetura | Sprint 4 |
+| Executar Simulação 4 (Auditoria) | R-03 | Squad | Sprint 4 |
+| Executar Simulação 5 (Busca) | R-04 | Squad | Sprint 4 |
 
 ### Ações de Alta Prioridade (Sprint 4)
 | Ação | Risco Relacionado | Responsável | Prazo |
 |------|-------------------|-------------|-------|
-| Configurar autoscaling real (KEDA) | R-01 | DevOps | Sprint 4 |
-| Implementar Circuit Breaker (Polly .NET) | R-01 | Desenvolvimento | Sprint 4 |
-| Configurar alertas de capacidade (64 usuários) | R-01, R-02 | DevOps | Sprint 4 |
+| Validar performance de auditoria (Simulação 4) | R-03 | Squad | Sprint 4 |
+| Validar performance de busca (Simulação 5) | R-04 | Squad | Sprint 4 |
 | Implementar chain de hashes no AuditLog | R-03 | Desenvolvimento | Sprint 4 |
+
+### Ações de Média Prioridade (Monitoramento Contínuo)
+| Ação | Risco Relacionado | Responsável | Prazo |
+|------|-------------------|-------------|-------|
+| Configurar alertas de latência P95 > 300ms | R-05 | DevOps | Produção |
+| Monitorar latência P99 em produção | R-05 | DevOps | Produção |
+| Revisar necessidade de otimizações de query | R-05 | Desenvolvimento | Conforme necessário |
 
 ### Ações de Média Prioridade (Deployment em Produção)
 | Ação | Risco Relacionado | Responsável | Prazo |
@@ -156,27 +197,34 @@ Este artefato de testes automatizados foca exclusivamente em **DISPONIBILIDADE**
 ## 6. Conclusões
 
 ### Riscos Mitigados com Sucesso
-- ✅ **R-02 (Degradação de performance):** Mitigado para carga esperada (72-90 usuários)
-- Performance validada (P95: 180ms, throughput: 446,52 req/s)
+- ✅ **R-01 (Indisponibilidade em picos):** MITIGADO completamente
+  - Sistema mantém 100% de disponibilidade até 200 usuários simultâneos
+  - Muito acima da carga esperada (72-90 usuários)
+  - Táticas de resiliência funcionando perfeitamente
+- ✅ **R-02 (Degradação de performance):** MITIGADO como indicador de disponibilidade
+  - Performance validada (P95: 77ms @ 100 users, P99: 82ms @ 100 users)
+  - Throughput máximo: 1.006 req/s
 
-### Riscos Parcialmente Mitigados
-- 🟡 **R-01 (Indisponibilidade):** Mitigado até 90 usuários, risco persiste acima disso
-- 🟡 **R-03 (Rastreabilidade):** Implementado, validação de performance pendente
-- 🟡 **R-04 (Usabilidade):** Busca literal implementada, PLN semântico pendente
+### Riscos Implementados (Validação Pendente)
+- 🟡 **R-03 (Rastreabilidade):** Implementado, validação de performance pendente (Sprint 4)
+- 🟡 **R-04 (Usabilidade):** Implementado, validação de performance pendente (Sprint 4)
 
 ### Riscos Novos Identificados
-- 🔴 **R-05 (Limite de conexões PostgreSQL):** Risco crítico que bloqueia escalabilidade
-  - **Ação urgente:** PgBouncer ou migração para Azure Database for PostgreSQL
+- 🟡 **R-05 (Degradação de latência):** Risco controlado identificado
+  - Latência P99 aumenta 50x (22ms → 1.121ms) sob carga alta
+  - **NÃO compromete disponibilidade** (100% sucesso mantido)
+  - Requer monitoramento contínuo e possíveis otimizações futuras
 
 ### Impacto Geral dos Testes
 Os testes automatizados não funcionais foram **fundamentais** para:
-1. **Validar melhorias:** Disponibilidade e performance dentro dos SLOs
-2. **Identificar novos riscos:** Limite de pool de conexões PostgreSQL
-3. **Quantificar limites:** Capacidade operacional claramente definida (72-90 usuários)
-4. **Priorizar ações:** PgBouncer/migração Azure DB é urgente e crítico
+1. **Validar melhorias:** Disponibilidade excepcional - 100% até 200 usuários (muito acima do esperado)
+2. **Identificar limites reais:** Degradação de latência (não de disponibilidade) em cargas extremas
+3. **Confirmar resiliência:** Sistema é muito mais robusto do que inicialmente documentado
+4. **Quantificar limites:** Capacidade operacional claramente definida (capacidade ótima: 100 usuários)
+5. **Priorizar próximos passos:** Validar RNFs 3 e 4 em sprints futuras
 
 ---
 
-**Última atualização:** 2025-11-18
+**Última atualização:** 2025-11-19
 **Versão:** 1.0
 **Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais"

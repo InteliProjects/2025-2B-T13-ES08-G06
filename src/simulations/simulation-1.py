@@ -9,7 +9,7 @@ import time
 import json
 from datetime import datetime
 
-API_URL = "http://localhost:5001"
+API_URL = "http://localhost:5000"
 
 # Configurações LEVES para observar melhorias
 NUM_USERS = 10  # Poucos usuários para carga controlada

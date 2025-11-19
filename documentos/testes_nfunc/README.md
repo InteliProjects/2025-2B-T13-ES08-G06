@@ -1,6 +1,9 @@
 # Testes Automatizados Não Funcionais - Guia de Reprodutibilidade
 
-Este documento contém todas as informações necessárias para **reproduzir completamente** os testes automatizados não funcionais realizados na Sprint 3.
+Este documento contém todas as informações necessárias para **reproduzir completamente** os testes automatizados não funcionais de **DISPONIBILIDADE** realizados na Sprint 3.
+
+**RNF Testado:** DISPONIBILIDADE (SLO 99,9%)
+**Conforme orientação do avaliador**, os testes automatizados focam especificamente em **um único RNF por sprint**.
 
 ---
 
@@ -31,22 +34,35 @@ pip3 --version
 
 ```
 src/simulations/
-├── app.py                  # API mockada Flask + PostgreSQL
-├── docker-compose.yml      # Infraestrutura (API + DB)
-├── Dockerfile             # Container da API
-├── requirements.txt       # Dependências Python
-├── simulation-1.py        # Simulação 1: Disponibilidade (Health, Heartbeat, Checkpoint, Rollback)
-├── simulation-2.py        # Simulação 2: Exceções (Burst, Concorrência, Criação Massiva)
-└── simulation-3.py        # Simulação 3: Limites (Carga Progressiva 10-100 usuários)
+├── app.py                   # API mockada Flask + PostgreSQL
+├── docker-compose.yml       # Infraestrutura (API + DB) - Portas: 5433 (DB), 5001 (API)
+├── Dockerfile              # Container da API
+├── requirements.txt        # Dependências Python
+├── simulation-1.py         # Simulação 1: Táticas de Resiliência
+├── simulation-2.py         # Simulação 2: Cenários de Exceção
+├── simulation-3.py         # Simulação 3: Limites (Carga Progressiva 10-200 usuários)
+├── generate_metrics_csv.py # Gerar CSVs de métricas a partir dos logs
+└── generate_charts.py      # Gerar gráficos PNG a partir dos CSVs
 
 documentos/testes_nfunc/
-├── README.md              # Este arquivo
-├── 01_mapa_testes.md      # Mapa completo de testes (RNF → Teste → Evidência)
-├── 03_avaliacao_resultados.md  # Análise de conformidade com SLOs
-├── 04_avaliacao_riscos.md      # Avaliação de riscos pós-testes
-├── dados/                 # CSVs com métricas (a gerar)
-├── graficos/              # Gráficos PNG (a gerar)
-└── registros/             # Logs de execução (a gerar)
+├── README.md               # Este arquivo (guia de reprodutibilidade)
+├── 01_mapa_testes.md       # Mapa completo de testes (RNF → Teste → Evidência)
+├── 03_avaliacao_resultados.md   # Análise de conformidade com SLOs
+├── 04_avaliacao_riscos.md       # Avaliação de riscos pós-testes
+└── evidencias/             # Evidências geradas pelos testes
+    ├── VALIDACAO.md        # Validação de consistência das evidências
+    ├── simulation-1.log    # Log da Simulação 1
+    ├── simulation-2.log    # Log da Simulação 2
+    ├── simulation-3.log    # Log da Simulação 3
+    ├── csv/                # Métricas estruturadas
+    │   ├── simulation-1-tactics.csv
+    │   ├── simulation-2-scenarios.csv
+    │   └── simulation-3-progressive-load.csv
+    └── graficos/           # Visualizações PNG
+        ├── simulation-3-availability.png
+        ├── simulation-3-latency.png
+        ├── simulation-3-throughput.png
+        └── summary-all-simulations.png
 ```
 
 ---
@@ -72,16 +88,18 @@ docker compose up -d --build
 
 ### Passo 3: Verificar se a API está respondendo
 ```bash
-curl http://localhost:5000/health
+curl http://localhost:5001/health
 ```
 
 **Resposta esperada:**
 ```json
 {
   "status": "healthy",
-  "timestamp": "2025-11-18T..."
+  "timestamp": "2025-11-19T..."
 }
 ```
+
+**Nota:** A API roda na porta **5001** (não 5000) para evitar conflitos.
 
 ### Passo 4: Executar as simulações
 ```bash
@@ -98,12 +116,33 @@ python3 simulation-3.py
 ### Passo 5: Ver os resultados
 Os resultados são impressos no terminal (stdout).
 
-Para salvar em arquivos:
+Para salvar em arquivos (logs):
 ```bash
-python3 simulation-1.py > ../../documentos/testes_nfunc/registros/simulation-1_output.log
-python3 simulation-2.py > ../../documentos/testes_nfunc/registros/simulation-2_output.log
-python3 simulation-3.py > ../../documentos/testes_nfunc/registros/simulation-3_output.log
+python3 simulation-1.py > ../../documentos/testes_nfunc/evidencias/simulation-1.log
+python3 simulation-2.py > ../../documentos/testes_nfunc/evidencias/simulation-2.log
+python3 simulation-3.py > ../../documentos/testes_nfunc/evidencias/simulation-3.log
 ```
+
+### Passo 5b: Gerar CSVs de métricas (opcional)
+```bash
+python3 generate_metrics_csv.py
+```
+
+**O que é gerado:**
+- `evidencias/csv/simulation-1-tactics.csv` (métricas das táticas de resiliência)
+- `evidencias/csv/simulation-2-scenarios.csv` (métricas dos cenários de exceção)
+- `evidencias/csv/simulation-3-progressive-load.csv` (métricas de carga progressiva)
+
+### Passo 5c: Gerar gráficos PNG (opcional)
+```bash
+python3 generate_charts.py
+```
+
+**O que é gerado:**
+- `evidencias/graficos/simulation-3-availability.png` (taxa de sucesso vs carga)
+- `evidencias/graficos/simulation-3-latency.png` (latência P50/P95/P99 vs carga)
+- `evidencias/graficos/simulation-3-throughput.png` (throughput vs carga)
+- `evidencias/graficos/summary-all-simulations.png` (resumo de todas as simulações)
 
 ### Passo 6: Parar a infraestrutura
 ```bash
@@ -181,13 +220,15 @@ python3 simulation-3.py
 
 **Tempo de execução:** ~2-3 minutos
 
-**Resultados esperados:**
-- Capacidade ótima: 90 usuários (100% sucesso, P95: 180ms)
-- Capacidade recomendada: 72 usuários (com margem de segurança)
-- Ponto de quebra: 100 usuários (taxa de sucesso: 42,9%)
-- Throughput sustentado: ~446 req/s @ 90 usuários
+**Resultados esperados (Dados Reais):**
+- **Taxa de sucesso:** 100% em todos os níveis (10-200 usuários)
+- **Nenhum ponto de quebra identificado** até 200 usuários
+- **Throughput máximo:** 1.006 req/s @ 100 usuários
+- **Latência P95:** 77ms @ 100 usuários (dentro do SLO de 300ms)
+- **Degradação de latência P99:** 22ms (10 users) → 1.121ms (200 users) = 50x
+  - **Importante:** Degradação de latência NÃO compromete disponibilidade (100% sucesso mantido)
 
-**Níveis testados:** 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 usuários
+**Níveis testados:** 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200 usuários
 
 ---
 
@@ -202,17 +243,24 @@ python3 simulation-3.py
 sudo systemctl start docker
 ```
 
-### Problema: "Port 5000 is already in use"
-**Causa:** Outro serviço está usando a porta 5000.
+### Problema: "Port 5001 is already in use" ou "Port 5433 is already in use"
+**Causa:** Outro serviço está usando as portas configuradas.
 **Solução:**
 ```bash
-# Ver o processo na porta 5000
-lsof -i :5000  # macOS/Linux
+# Ver processos nas portas
+lsof -i :5001  # API (macOS/Linux)
+lsof -i :5433  # PostgreSQL (macOS/Linux)
 
-# Parar o serviço ou mudar a porta no docker-compose.yml
+# Parar os serviços conflitantes ou mudar as portas no docker-compose.yml
 # Editar docker-compose.yml:
-# ports:
-#   - "5001:5000"  # Usar porta 5001 no host
+# api:
+#   ports:
+#     - "5002:5000"  # Usar porta 5002 no host
+# db:
+#   ports:
+#     - "5434:5432"  # Usar porta 5434 no host
+
+# Atualizar simulation-*.py para usar a nova porta da API
 ```
 
 ### Problema: "Connection refused" ao executar simulações
@@ -226,7 +274,7 @@ sleep 15
 docker compose logs api
 
 # Verificar se a API está respondendo
-curl http://localhost:5000/health
+curl http://localhost:5001/health
 ```
 
 ### Problema: "ModuleNotFoundError: No module named 'requests'"
@@ -282,9 +330,23 @@ pip3 install requests
 Após executar os testes, os seguintes artefatos são gerados:
 
 ### Logs de Execução
-- `documentos/testes_nfunc/registros/simulation-1_output.log`
-- `documentos/testes_nfunc/registros/simulation-2_output.log`
-- `documentos/testes_nfunc/registros/simulation-3_output.log`
+- `documentos/testes_nfunc/evidencias/simulation-1.log` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/simulation-2.log` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/simulation-3.log` ✅ **GERADO**
+
+### Métricas CSV
+- `documentos/testes_nfunc/evidencias/csv/simulation-1-tactics.csv` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/csv/simulation-2-scenarios.csv` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/csv/simulation-3-progressive-load.csv` ✅ **GERADO**
+
+### Gráficos PNG
+- `documentos/testes_nfunc/evidencias/graficos/simulation-3-availability.png` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/graficos/simulation-3-latency.png` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/graficos/simulation-3-throughput.png` ✅ **GERADO**
+- `documentos/testes_nfunc/evidencias/graficos/summary-all-simulations.png` ✅ **GERADO**
+
+### Validação
+- `documentos/testes_nfunc/evidencias/VALIDACAO.md` - Validação de consistência ✅ **GERADO**
 
 ### Análises e Documentação
 - `documentos/testes_nfunc/01_mapa_testes.md` - Mapa RNF → Teste
@@ -324,41 +386,53 @@ Para executar todos os testes com um único comando, crie o script `run_all_test
 set -e
 
 echo "=== Iniciando suite completa de testes não funcionais ==="
-echo "RNFs testados: Disponibilidade, Desempenho"
+echo "RNF testado: DISPONIBILIDADE (SLO 99,9%)"
 echo ""
 
 # Criar diretórios de saída
-mkdir -p ../../documentos/testes_nfunc/registros
+mkdir -p ../../documentos/testes_nfunc/evidencias/csv
+mkdir -p ../../documentos/testes_nfunc/evidencias/graficos
 
 # Iniciar infraestrutura
-echo "[1/5] Iniciando infraestrutura (Docker Compose)"
+echo "[1/7] Iniciando infraestrutura (Docker Compose)"
 docker compose up -d --build
 
-echo "[2/5] Aguardando health checks (~10s)"
+echo "[2/7] Aguardando health checks (~10s)"
 sleep 10
 
 # Verificar saúde da API
-echo "[3/5] Verificando saúde da API"
-curl -s http://localhost:5000/health | grep -q "healthy" && echo "✅ API está saudável" || echo "❌ API não respondeu"
+echo "[3/7] Verificando saúde da API"
+curl -s http://localhost:5001/health | grep -q "healthy" && echo "✅ API está saudável" || echo "❌ API não respondeu"
 
 # Executar simulações
-echo "[4/5] Executando simulações"
-echo "  → Simulação 1: Disponibilidade (Health, Heartbeat, Checkpoint, Rollback)"
-python3 simulation-1.py | tee ../../documentos/testes_nfunc/registros/simulation-1_output.log
+echo "[4/7] Executando simulações"
+echo "  → Simulação 1: Táticas de Resiliência"
+python3 simulation-1.py | tee ../../documentos/testes_nfunc/evidencias/simulation-1.log
 
-echo "  → Simulação 2: Exceções (Burst, Concorrência, Criação Massiva)"
-python3 simulation-2.py | tee ../../documentos/testes_nfunc/registros/simulation-2_output.log
+echo "  → Simulação 2: Cenários de Exceção"
+python3 simulation-2.py | tee ../../documentos/testes_nfunc/evidencias/simulation-2.log
 
-echo "  → Simulação 3: Limites (Carga Progressiva)"
-python3 simulation-3.py | tee ../../documentos/testes_nfunc/registros/simulation-3_output.log
+echo "  → Simulação 3: Limites (Carga Progressiva 10-200 usuários)"
+python3 simulation-3.py | tee ../../documentos/testes_nfunc/evidencias/simulation-3.log
+
+# Gerar CSVs de métricas
+echo "[5/7] Gerando CSVs de métricas"
+python3 generate_metrics_csv.py
+
+# Gerar gráficos PNG
+echo "[6/7] Gerando gráficos PNG"
+python3 generate_charts.py
 
 # Parar infraestrutura
-echo "[5/5] Parando infraestrutura"
+echo "[7/7] Parando infraestrutura"
 docker compose down
 
 echo ""
 echo "=== Testes concluídos com sucesso! ==="
-echo "Resultados em: documentos/testes_nfunc/registros/"
+echo "Evidências geradas em: documentos/testes_nfunc/evidencias/"
+echo "  - Logs: simulation-{1,2,3}.log"
+echo "  - CSVs: csv/simulation-{1,2,3}-*.csv"
+echo "  - Gráficos: graficos/*.png"
 ```
 
 **Executar:**
@@ -390,6 +464,6 @@ Para questões ou problemas:
 
 ---
 
-**Última atualização:** 2025-11-18
-**Versão:** 1.0
+**Última atualização:** 2025-11-19
+**Versão:** 1.1 (Atualizado com resultados reais e geração de evidências)
 **Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais"

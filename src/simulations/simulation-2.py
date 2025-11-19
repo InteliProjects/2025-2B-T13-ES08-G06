@@ -11,7 +11,7 @@ import random
 from datetime import datetime
 from collections import defaultdict
 
-API_URL = "http://localhost:5001"
+API_URL = "http://localhost:5000"
 
 # Configurações para FORÇAR EXCEÇÕES
 NUM_USERS_NORMAL = 30  # Carga normal

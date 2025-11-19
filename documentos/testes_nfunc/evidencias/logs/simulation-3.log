@@ -1,0 +1,579 @@
+
+[1m[94m======================================================================[0m
+[1m[94m                   SIMULAÇÃO 3: LIMITES DO SISTEMA                    [0m
+[1m[94m======================================================================[0m
+
+[1mObjetivo:[0m Identificar capacidade máxima e limites operacionais
+[1mEstratégia:[0m Carga PROGRESSIVA até encontrar ponto de quebra
+[1mRange:[0m 10 a 200 usuários (incremento de 10)
+[1mRequisições:[0m 20 por usuário em cada nível
+
+[92m✓ API disponível. Iniciando testes progressivos...
+[0m
+
+[1m[94m======================================================================[0m
+[1m[94m                   EXECUÇÃO DOS TESTES PROGRESSIVOS                   [0m
+[1m[94m======================================================================[0m
+
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 1: 10 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 10 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 10
+    Duração: 0.82s
+    Throughput: 242.80 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 5ms
+    P50: 4ms | P95: 14ms | P99: 22ms
+    Máximo: 22ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 2: 20 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 20 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 20
+    Duração: 0.85s
+    Throughput: 468.16 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 7ms
+    P50: 5ms | P95: 33ms | P99: 45ms
+    Máximo: 54ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 3: 30 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 30 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 30
+    Duração: 0.85s
+    Throughput: 707.02 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 6ms
+    P50: 5ms | P95: 22ms | P99: 35ms
+    Máximo: 40ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 4: 40 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 40 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 40
+    Duração: 0.93s
+    Throughput: 857.26 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 9ms
+    P50: 7ms | P95: 20ms | P99: 57ms
+    Máximo: 73ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 5: 50 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 50 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 50
+    Duração: 1.30s
+    Throughput: 768.32 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 28ms
+    P50: 26ms | P95: 52ms | P99: 60ms
+    Máximo: 67ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 6: 60 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 60 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 60
+    Duração: 1.45s
+    Throughput: 827.71 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 36ms
+    P50: 37ms | P95: 58ms | P99: 65ms
+    Máximo: 76ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 7: 70 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 70 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 70
+    Duração: 1.47s
+    Throughput: 955.21 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 35ms
+    P50: 34ms | P95: 56ms | P99: 83ms
+    Máximo: 87ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 8: 80 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 80 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 80
+    Duração: 1.64s
+    Throughput: 974.28 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 46ms
+    P50: 44ms | P95: 68ms | P99: 75ms
+    Máximo: 94ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 9: 90 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 90 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 90
+    Duração: 1.88s
+    Throughput: 959.72 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 57ms
+    P50: 56ms | P95: 78ms | P99: 89ms
+    Máximo: 94ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 10: 100 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 100 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 100
+    Duração: 1.99s
+    Throughput: 1006.39 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 62ms
+    P50: 62ms | P95: 77ms | P99: 82ms
+    Máximo: 91ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 11: 110 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 110 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 110
+    Duração: 2.20s
+    Throughput: 999.47 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 72ms
+    P50: 72ms | P95: 99ms | P99: 111ms
+    Máximo: 134ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 12: 120 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 120 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 120
+    Duração: 3.27s
+    Throughput: 734.63 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 125ms
+    P50: 83ms | P95: 343ms | P99: 561ms
+    Máximo: 667ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 13: 130 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 130 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 130
+    Duração: 2.87s
+    Throughput: 906.27 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 105ms
+    P50: 91ms | P95: 254ms | P99: 328ms
+    Máximo: 399ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 14: 140 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 140 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 140
+    Duração: 4.67s
+    Throughput: 599.10 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 188ms
+    P50: 137ms | P95: 505ms | P99: 574ms
+    Máximo: 669ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 15: 150 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 150 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 150
+    Duração: 4.42s
+    Throughput: 678.31 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 129ms
+    P50: 124ms | P95: 202ms | P99: 218ms
+    Máximo: 3007ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 16: 160 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 160 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 160
+    Duração: 3.74s
+    Throughput: 856.62 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 111ms
+    P50: 108ms | P95: 145ms | P99: 156ms
+    Máximo: 1129ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 17: 170 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 170 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 170
+    Duração: 6.34s
+    Throughput: 536.44 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 121ms
+    P50: 110ms | P95: 175ms | P99: 358ms
+    Máximo: 4020ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 18: 180 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 180 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 180
+    Duração: 6.25s
+    Throughput: 576.30 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 178ms
+    P50: 142ms | P95: 242ms | P99: 1192ms
+    Máximo: 4021ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 19: 190 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 190 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 190
+    Duração: 5.21s
+    Throughput: 728.70 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 138ms
+    P50: 115ms | P95: 209ms | P99: 1112ms
+    Máximo: 4006ms
+    Erros: 0 | Timeouts: 0
+[96mℹ 
+Aguardando 2s antes do próximo nível...[0m
+
+[1m──────────────────────────────────────────────────────────────────────[0m
+[1mNÍVEL 20: 200 usuários simultâneos[0m
+[1m──────────────────────────────────────────────────────────────────────[0m
+[96mℹ Testando com 200 usuários...[0m
+
+  [1mResultados:[0m
+    Usuários: 200
+    Duração: 5.11s
+    Throughput: 782.30 req/s
+    Taxa de sucesso: 100.0%
+    Tempo médio: 127ms
+    P50: 111ms | P95: 160ms | P99: 1121ms
+    Máximo: 4009ms
+    Erros: 0 | Timeouts: 0
+
+[1m[94m======================================================================[0m
+[1m[94m                        ANÁLISE DE DEGRADAÇÃO                         [0m
+[1m[94m======================================================================[0m
+
+[1mBaseline (menor carga):[0m
+  Usuários: 10
+  Taxa de sucesso: 100.0%
+  Tempo médio: 5ms
+  Throughput: 242.80 req/s
+
+[1mDegradação por nível:[0m
+
+  [96mNível 2: 20 usuários[0m
+    Tempo de resposta: +45.2%
+    Throughput: +92.8%
+    Taxa de sucesso: 100.0% (+0.0%)
+
+  [96mNível 3: 30 usuários[0m
+    Tempo de resposta: +22.4%
+    Throughput: +191.2%
+    Taxa de sucesso: 100.0% (+0.0%)
+
+  [96mNível 4: 40 usuários[0m
+    Tempo de resposta: +73.5%
+    Throughput: +253.1%
+    Taxa de sucesso: 100.0% (+0.0%)
+
+  [96mNível 5: 50 usuários[0m
+    Tempo de resposta: +461.2%
+    Throughput: +216.4%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 6: 60 usuários[0m
+    Tempo de resposta: +608.0%
+    Throughput: +240.9%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 7: 70 usuários[0m
+    Tempo de resposta: +594.3%
+    Throughput: +293.4%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 8: 80 usuários[0m
+    Tempo de resposta: +809.9%
+    Throughput: +301.3%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 9: 90 usuários[0m
+    Tempo de resposta: +1031.3%
+    Throughput: +295.3%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 10: 100 usuários[0m
+    Tempo de resposta: +1124.2%
+    Throughput: +314.5%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 11: 110 usuários[0m
+    Tempo de resposta: +1320.3%
+    Throughput: +311.7%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 12: 120 usuários[0m
+    Tempo de resposta: +2369.2%
+    Throughput: +202.6%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 13: 130 usuários[0m
+    Tempo de resposta: +1974.3%
+    Throughput: +273.3%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 14: 140 usuários[0m
+    Tempo de resposta: +3606.4%
+    Throughput: +146.8%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 15: 150 usuários[0m
+    Tempo de resposta: +2433.8%
+    Throughput: +179.4%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 16: 160 usuários[0m
+    Tempo de resposta: +2081.9%
+    Throughput: +252.8%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 17: 170 usuários[0m
+    Tempo de resposta: +2283.3%
+    Throughput: +120.9%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 18: 180 usuários[0m
+    Tempo de resposta: +3413.6%
+    Throughput: +137.4%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 19: 190 usuários[0m
+    Tempo de resposta: +2620.1%
+    Throughput: +200.1%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+  [96mNível 20: 200 usuários[0m
+    Tempo de resposta: +2409.0%
+    Throughput: +222.2%
+    Taxa de sucesso: 100.0% (+0.0%)
+[93m⚠     ⚠️  Degradação significativa de performance![0m
+
+
+[1m[94m======================================================================[0m
+[1m[94m                     CAPACIDADE ÓTIMA DO SISTEMA                      [0m
+[1m[94m======================================================================[0m
+
+[92m✓ Capacidade Ótima Encontrada:[0m
+  Usuários simultâneos: 200
+  Throughput: 782.30 req/s
+  Taxa de sucesso: 100.0%
+  P95: 160ms
+  Recomendação: Operar com até 160 usuários para margem de segurança
+
+[1mCapacidade Máxima (degradada):[0m
+  Usuários simultâneos: 200
+  Taxa de sucesso: 100.0%
+[93m⚠   ⚠️  Performance já está comprometida neste nível[0m
+
+[1m[94m======================================================================[0m
+[1m[94m                     RESUMO VISUAL DA PERFORMANCE                     [0m
+[1m[94m======================================================================[0m
+
+
+[1mEvolução da Taxa de Sucesso:[0m
+
+   10 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   20 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   30 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   40 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   50 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   60 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   70 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   80 users: [92m██████████████████████████████████████████████████[0m 100.0%
+   90 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  100 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  110 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  120 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  130 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  140 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  150 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  160 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  170 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  180 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  190 users: [92m██████████████████████████████████████████████████[0m 100.0%
+  200 users: [92m██████████████████████████████████████████████████[0m 100.0%
+
+[1mEvolução do Tempo de Resposta (P95):[0m
+
+   10 users: [92m█[0m 14ms
+   20 users: [92m███[0m 33ms
+   30 users: [92m██[0m 22ms
+   40 users: [92m██[0m 20ms
+   50 users: [92m█████[0m 52ms
+   60 users: [92m█████[0m 58ms
+   70 users: [92m█████[0m 56ms
+   80 users: [92m██████[0m 68ms
+   90 users: [92m███████[0m 78ms
+  100 users: [92m███████[0m 77ms
+  110 users: [92m█████████[0m 99ms
+  120 users: [93m█████████████████████████████████[0m 343ms
+  130 users: [93m█████████████████████████[0m 254ms
+  140 users: [91m██████████████████████████████████████████████████[0m 505ms
+  150 users: [93m████████████████████[0m 202ms
+  160 users: [92m██████████████[0m 145ms
+  170 users: [92m█████████████████[0m 175ms
+  180 users: [93m███████████████████████[0m 242ms
+  190 users: [93m████████████████████[0m 209ms
+  200 users: [92m███████████████[0m 160ms
+
+[1m[94m======================================================================[0m
+[1m[94m                            RECOMENDAÇÕES                             [0m
+[1m[94m======================================================================[0m
+
+[1m1. Limites Operacionais:[0m
+  • Operar com até 160 usuários simultâneos
+  • Configurar alertas a partir de 144 usuários
+
+[1m2. Escalabilidade:[0m
+  • Sistema é resiliente aos níveis testados
+  • Considerar testes com cargas maiores
+
+[1m3. Performance:[0m
+  • Excelente tempo de resposta: 127ms
+
+[1m4. Resiliência:[0m
+  • Taxa de timeout baixa: 0.0%
+  • Sistema resiliente
+
+[1m[94m======================================================================[0m
+[1m[94m                            SUMÁRIO FINAL                             [0m
+[1m[94m======================================================================[0m
+
+[1mResultados Chave:[0m
+[92m✓ ✓ Capacidade ótima: 200 usuários[0m
+[92m✓ ✓ Sem ponto de quebra até 200 usuários[0m
+[96mℹ ℹ Throughput máximo: 1006.39 req/s[0m
+
+[1m[94m======================================================================[0m
+[1m[94m                        SIMULAÇÃO 3 CONCLUÍDA                         [0m
+[1m[94m======================================================================[0m
+

@@ -1,0 +1,102 @@
+
+[1m[96m======================================================================[0m
+[1m[96m                SIMULAÇÃO 1: VERIFICAÇÃO DE MELHORIAS                 [0m
+[1m[96m======================================================================[0m
+
+[1mObjetivo:[0m Validar funcionamento das táticas de resiliência
+[1mCarga:[0m LEVE (10 usuários, 200 requisições)
+[1mTáticas testadas:[0m Heartbeat, Checkpoint, Rollback
+
+
+[1m[96m======================================================================[0m
+[1m[96m                    FASE 1: Verificações Iniciais                     [0m
+[1m[96m======================================================================[0m
+
+[92m✓ API está saudável[0m
+[94mℹ Testando HEARTBEAT (Monitoramento)...[0m
+[92m✓ Heartbeat funcionando - Status: alive[0m
+  └─ Uptime: 1763545404.23s
+  └─ Banco: connected
+  └─ Documentos: 10
+
+[1m[96m======================================================================[0m
+[1m[96m                  FASE 2: Captura do Estado Inicial                   [0m
+[1m[96m======================================================================[0m
+
+[92m✓ Estado inicial: 10 documentos[0m
+
+[1m[96m======================================================================[0m
+[1m[96m                 FASE 3: Criar Checkpoint (Prevenção)                 [0m
+[1m[96m======================================================================[0m
+
+[94mℹ Criando CHECKPOINT (Prevenção)...[0m
+[92m✓ Checkpoint criado: checkpoint_1763545404[0m
+  └─ Documentos salvos: 10
+  └─ Timestamp: 2025-11-19T09:43:24.247015
+
+[1m[96m======================================================================[0m
+[1m[96m                 FASE 4: Modificar Estado do Sistema                  [0m
+[1m[96m======================================================================[0m
+
+[94mℹ Realizando operações no sistema...[0m
+  └─ Criando 5 novos documentos...
+  └─ Atualizando documentos existentes...
+[92m✓ Operações concluídas:[0m
+  └─ Criados: 5
+  └─ Atualizados: 3
+
+[1m[96m======================================================================[0m
+[1m[96m                      FASE 5: Verificar Mudanças                      [0m
+[1m[96m======================================================================[0m
+
+[92m✓ Estado modificado: 10 → 15 documentos[0m
+[94mℹ Diferença: +5 documentos[0m
+
+[1m[96m======================================================================[0m
+[1m[96m               FASE 6: Executar Rollback (Recuperação)                [0m
+[1m[96m======================================================================[0m
+
+[94mℹ Executando ROLLBACK (Recuperação)...[0m
+[92m✓ Rollback executado com sucesso![0m
+  └─ Checkpoint: checkpoint_1763545404
+  └─ Documentos restaurados: 10
+  └─ Timestamp original: 2025-11-19T09:43:24.247015
+
+[1m[96m======================================================================[0m
+[1m[96m                    FASE 7: Verificar Restauração                     [0m
+[1m[96m======================================================================[0m
+
+[94mℹ Verificando restauração...[0m
+[92m✓ Sistema restaurado corretamente! Documentos: 10[0m
+
+[1m[96m======================================================================[0m
+[1m[96m                      FASE 8: Verificação Final                       [0m
+[1m[96m======================================================================[0m
+
+[94mℹ Testando HEARTBEAT (Monitoramento)...[0m
+[92m✓ Heartbeat funcionando - Status: alive[0m
+  └─ Uptime: 1763545407.40s
+  └─ Banco: connected
+  └─ Documentos: 10
+
+[1m[96m======================================================================[0m
+[1m[96m                      RESULTADOS DA SIMULAÇÃO 1                       [0m
+[1m[96m======================================================================[0m
+
+[1mResumo dos Testes:[0m
+
+  Health: [92m✓ PASSOU[0m
+  Heartbeat: [92m✓ PASSOU[0m
+  Checkpoint: [92m✓ PASSOU[0m
+  Rollback: [92m✓ PASSOU[0m
+  Restoration: [92m✓ PASSOU[0m
+
+[1mScore Final:[0m 5/5 testes passaram
+[1mTaxa de Sucesso:[0m 100.0%
+
+[92m✓ 🎉 TODAS as táticas de resiliência estão funcionando corretamente![0m
+
+[1m[96m======================================================================[0m
+[1m[96m                        SIMULAÇÃO 1 CONCLUÍDA                         [0m
+[1m[96m======================================================================[0m
+

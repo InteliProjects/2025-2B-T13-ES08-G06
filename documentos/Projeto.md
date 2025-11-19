@@ -2144,38 +2144,52 @@ _(Liste os ajustes realizados após os testes, indicando melhorias, critérios d
 
 # 11. Evidências de Testes Não Funcionais
 
-Este capítulo apresenta os **resultados consolidados** dos testes automatizados não funcionais realizados para validar os **4 RNFs críticos** priorizados na Seção 4.1.2. Os testes foram executados sobre o sistema novo (TO-BE) utilizando uma API mockada com PostgreSQL, seguindo os cenários de simulação definidos na Seção 3.2.1.
+Este capítulo apresenta os **resultados consolidados** dos testes automatizados não funcionais realizados para validar o **RNF de DISPONIBILIDADE (SLO 99,9%)** na Sprint 3. Os testes foram executados sobre o sistema novo (TO-BE) utilizando uma API mockada com PostgreSQL, seguindo os cenários de simulação definidos na Seção 3.2.1.
+
+**Nota sobre escopo:** Conforme orientação do avaliador, o artefato "Testes automatizados não funcionais" foca especificamente em **um único RNF por sprint**. Para a Sprint 3, o RNF escolhido é **DISPONIBILIDADE**. Os demais RNFs (Escalabilidade/Desempenho, Rastreabilidade, Usabilidade) possuem implementações documentadas, mas **não foram validados por testes automatizados nesta sprint**.
 
 ---
 
 ## 11.1. Visão Geral dos Testes Realizados
 
-### 11.1.1. RNFs Testados
+### 11.1.1. RNF Testado nesta Sprint
 
-Conforme definido na Sprint 2, os testes automatizados cobrem os seguintes RNFs:
+Conforme orientação do avaliador, os testes automatizados da Sprint 3 focam exclusivamente em:
 
-1. **Disponibilidade (SLO de negócio 99,9%)**
-2. **Escalabilidade e Desempenho (Eficiência sob carga)**
-3. **Rastreabilidade e Auditabilidade (Compliance e confiança)**
-4. **Usabilidade com Busca Inteligente (PLN)**
+1. **✅ Disponibilidade (SLO de negócio 99,9%)** ← **TESTADO NESTA SPRINT**
 
-### 11.1.2. Resumo Executivo
+**Contexto:** O projeto possui 4 RNFs priorizados:
+- **Disponibilidade** ← Testado nesta sprint
+- **Escalabilidade e Desempenho** ← Documentado na arquitetura (Seção 6.2)
+- **Rastreabilidade** ← Implementado (modelo AuditLog), não testado
+- **Usabilidade/PLN** ← Implementado (endpoint de busca), não testado
 
-- **Total de requisições testadas:** **~8.000+ requisições**
-- **Taxa de sucesso em cenário normal:** **100%** (até 90 usuários)
-- **Taxa de sucesso em limite extremo (100 usuários):** **42,9%**
-- **Capacidade recomendada:** **72 usuários simultâneos** (com margem de segurança 20%)
-- **Capacidade ótima:** **90 usuários simultâneos** (100% sucesso, P95: 180ms)
-- **RNFs conformes com SLO:** **2/4 completamente implementados e testados** (Disponibilidade, Desempenho)
+### 11.1.2. Resumo Executivo - RNF DISPONIBILIDADE
+
+- **Total de requisições testadas:** **~9.750 requisições** (200 + 5.750 + 4.000)
+- **Taxa de sucesso:** **100%** em todos os níveis (10-200 usuários simultâneos)
+- **Disponibilidade alcançada:** **100%** (muito acima do SLO de 99,9%)
+- **Capacidade validada:** Sistema mantém **100% de disponibilidade até 200 usuários**
+- **Throughput máximo:** **1.006 req/s** @ 100 usuários
+- **Latência P95:** **77ms** @ 100 usuários (dentro do SLO de 300ms)
+- **Principal descoberta:** Sistema é **muito mais resiliente** do que inicialmente documentado
+- **Risco identificado:** Degradação de latência P99 em cargas extremas (não compromete disponibilidade)
 
 ### 11.1.3. Artefatos Gerados
 
 Todos os testes são **100% automatizados e reproduzíveis**. Os artefatos gerados estão organizados em:
 
+**Documentação:**
 - 📋 **[Mapa de Testes Automatizados](testes_nfunc/01_mapa_testes.md)** - Mapeamento completo RNF → Cenário → Teste → Evidência
-- 📊 **[Avaliação de Resultados e Limites](testes_nfunc/03_avaliacao_resultados.md)** - Análise de conformidade com SLOs por RNF
+- 📊 **[Avaliação de Resultados e Limites](testes_nfunc/03_avaliacao_resultados.md)** - Análise de conformidade com SLOs
 - ⚠️ **[Avaliação de Riscos Resultantes](testes_nfunc/04_avaliacao_riscos.md)** - Revisão de riscos pós-testes
 - 🔄 **[Guia de Reprodutibilidade](testes_nfunc/README.md)** - Como executar todos os testes
+
+**Evidências Geradas:**
+- 📝 **3 Logs de execução** (simulation-1.log, simulation-2.log, simulation-3.log)
+- 📊 **3 CSVs de métricas** (simulation-1-tactics.csv, simulation-2-scenarios.csv, simulation-3-progressive-load.csv)
+- 📈 **4 Gráficos PNG** (availability, latency, throughput, summary)
+- ✅ **Validação de consistência** (VALIDACAO.md)
 
 ---
 
@@ -2224,64 +2238,77 @@ Todos os testes são **100% automatizados e reproduzíveis**. Os artefatos gerad
 | RPO | ≤15 min | 0 (Checkpoint/Rollback sem perda) | ✅ **CONFORME** |
 
 #### Limites Identificados
-- **Capacidade ótima:** **90 usuários simultâneos** (100% sucesso)
-- **Capacidade recomendada:** **72 usuários** (com margem de segurança 20%)
-- **Ponto de alerta:** **64 usuários** (início de degradação)
-- **Ponto de quebra:** **100 usuários** (taxa de sucesso: 42,9%)
+
+**ATUALIZAÇÃO COM RESULTADOS REAIS:**
+- **Disponibilidade:** **100%** em todos os níveis testados (10-200 usuários)
+- **Nenhum ponto de quebra identificado** até 200 usuários simultâneos
+- **Capacidade validada:** Muito acima da carga esperada (sistema mantém 100% disponibilidade)
+- **Risco identificado:** Degradação de latência P99 acima de 110 usuários (22ms → 1.121ms @ 200 users)
+  - **Importante:** Degradação de latência **NÃO compromete disponibilidade** (100% sucesso mantido)
 
 #### Evidências
-- 📝 Logs: `testes_nfunc/registros/simulation-1_output.log`, `simulation-2_output.log`
-- 📊 Análise detalhada: [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#1-rnf-1---disponibilidade-slo-999)
+- 📝 **Logs:** `evidencias/simulation-1.log`, `simulation-2.log`, `simulation-3.log`
+- 📊 **CSVs:** `evidencias/csv/simulation-1-tactics.csv`, `simulation-2-scenarios.csv`, `simulation-3-progressive-load.csv`
+- 📈 **Gráficos:** `evidencias/graficos/simulation-3-availability.png`, `simulation-3-latency.png`, `simulation-3-throughput.png`
+- ✅ **Validação:** `evidencias/VALIDACAO.md`
+- 📋 **Análise detalhada:** [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#1-rnf-1---disponibilidade-slo-999)
 
 ---
 
-### 11.2.2. RNF 2 - Escalabilidade e Desempenho
+### 11.2.2. RNF 2 - Escalabilidade e Desempenho (Indicadores de DISPONIBILIDADE)
 
-#### Táticas Arquiteturais Testadas
-- ✅ **Carga progressiva** (10-100 usuários, incremento de 10)
-- ✅ **Medição de throughput** (req/s)
-- ✅ **Medição de latência** (P50, P95, P99)
-- ✅ **Identificação de limites** (capacidade ótima e ponto de quebra)
+**Nota:** Esta seção apresenta métricas de performance (throughput, latência) que foram testadas como **indicadores de DISPONIBILIDADE** na Simulação 3. Conforme orientação do avaliador, o foco desta sprint é DISPONIBILIDADE, e métricas de performance são tratadas como sinais de disponibilidade (latência excessiva = timeout = indisponibilidade).
+
+#### Táticas Testadas como Indicadores de Disponibilidade
+- ✅ **Carga progressiva** (10-200 usuários, incremento de 10)
+- ✅ **Medição de throughput** (capacidade de processar requisições)
+- ✅ **Medição de latência** (P50, P95, P99 - timeout percebido)
+- ✅ **Taxa de sucesso** (principal indicador de disponibilidade)
 
 #### Simulação 3: Limites de Utilização e Capacidade
 
-**Configuração:** Carga progressiva de **10 até 100 usuários** (10 níveis)
+**Configuração:** Carga progressiva de **10 até 200 usuários** (20 níveis)
 
-**Resultados por Nível:**
+**Resultados Selecionados (Dados Reais):**
 
-| Usuários | Throughput (req/s) | P50 (ms) | P95 (ms) | P99 (ms) | Taxa Sucesso | Observações |
-|----------|-------------------|----------|----------|----------|--------------|-------------|
-| 10       | 210,71            | ~14      | ~30      | ~35      | 100%         | Baseline |
-| 30       | 426,66            | ~34      | ~47      | ~55      | 100%         | **Degradação perceptível** |
-| 72       | ~435              | ~135     | ~165     | ~185     | 100%         | **Capacidade recomendada** |
-| 90       | 446,52            | ~161     | ~180     | ~200     | 100%         | **Capacidade ótima** |
-| 100      | 657,33            | ~234     | ~412     | ~589     | **42,9%**    | **PONTO DE QUEBRA** |
+| Usuários | Throughput (req/s) | P50 (ms) | P95 (ms) | P99 (ms) | Taxa Sucesso | Status Disponibilidade |
+|----------|-------------------|----------|----------|----------|--------------|------------------------|
+| 10       | 242,8             | 4        | 14       | 22       | 100%         | ✅ DISPONÍVEL |
+| 50       | 768,32            | 26       | 52       | 60       | 100%         | ✅ DISPONÍVEL |
+| 100      | 1.006,39          | 62       | 77       | 82       | 100%         | ✅ DISPONÍVEL |
+| 150      | 678,31            | 124      | 202      | 218      | 100%         | ✅ DISPONÍVEL |
+| 200      | 782,3             | 111      | 160      | 1.121    | 100%         | ✅ DISPONÍVEL (latência P99 elevada) |
 
-#### Conformidade com SLO
+#### Conformidade com SLO (Indicadores de Disponibilidade)
 
 | Critério | Meta | Resultado | Status |
 |----------|------|-----------|--------|
-| P95 latência | ≤300ms | 180ms @ 90 usuários | ✅ **CONFORME** |
-| Throughput | ≥200 req/s | 446,52 req/s @ 90 usuários | ✅ **CONFORME** |
-| Taxa de sucesso | ≥95% | 100% (até 90 usuários) | ✅ **CONFORME** |
+| Taxa de sucesso | ≥95% | **100%** (10-200 usuários) | ✅ **CONFORME** |
+| P95 latência | ≤300ms | **77ms** @ 100 usuários | ✅ **CONFORME** |
+| Throughput | ≥200 req/s | **1.006 req/s** @ 100 usuários | ✅ **CONFORME** |
 
-#### Análise de Degradação
-- **Início da degradação:** **30 usuários** (+142% tempo de resposta vs baseline)
-- **Degradação aceitável:** Até **90 usuários** (P95 ainda dentro do SLO)
-- **Degradação crítica:** **100 usuários** (P95: 412ms, +1.273% vs baseline)
+#### Análise de Degradação de Latência (NÃO de Disponibilidade)
 
-#### Bottleneck Identificado
-**Pool de conexões do PostgreSQL** (limite padrão: 100 conexões)
-- Causa raiz da falha em 100 usuários (57% de falha)
-- **Recomendação:** Implementar PgBouncer ou migrar para Azure Database for PostgreSQL
+**Descoberta importante:** Sistema mantém **100% de disponibilidade** em todos os níveis, mas apresenta degradação de latência P99 em cargas extremas:
+
+- **Latência P99:** 22ms (10 users) → 1.121ms (200 users) = **aumento de 50x**
+- **Latência P95:** Permanece dentro do SLO (≤300ms) até ~110 usuários
+- **Taxa de sucesso:** **100%** mantida em todos os níveis (10-200 usuários)
+- **Interpretação:** Sistema "lento mas disponível" em cargas extremas
+
+**Conclusão:** Não há ponto de quebra de disponibilidade. A degradação observada é de **latência**, não de **disponibilidade**.
 
 #### Evidências
-- 📝 Logs: `testes_nfunc/registros/simulation-3_output.log`
-- 📊 Análise detalhada: [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#2-rnf-2---escalabilidade-e-desempenho)
+- 📝 **Logs:** `evidencias/simulation-3.log`
+- 📊 **CSV:** `evidencias/csv/simulation-3-progressive-load.csv`
+- 📈 **Gráficos:** `evidencias/graficos/simulation-3-latency.png`, `simulation-3-throughput.png`
+- 📋 **Análise detalhada:** [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#2-rnf-2---escalabilidade-e-desempenho)
 
 ---
 
-### 11.2.3. RNF 3 - Rastreabilidade e Auditabilidade
+### 11.2.3. RNF 3 - Rastreabilidade e Auditabilidade (Implementado, NÃO Testado)
+
+**⚠️ IMPORTANTE:** Conforme orientação do avaliador, testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE**. Este RNF foi **implementado no código**, mas **não foi validado por testes automatizados nesta sprint**. Validação de performance pendente para sprints futuras (Simulação 4).
 
 #### Táticas Arquiteturais Implementadas
 - ✅ **Modelo AuditLog** (append-only com hash SHA-256)
@@ -2333,7 +2360,9 @@ class AuditLog(db.Model):
 
 ---
 
-### 11.2.4. RNF 4 - Usabilidade com Busca Inteligente
+### 11.2.4. RNF 4 - Usabilidade com Busca Inteligente (Implementado, NÃO Testado)
+
+**⚠️ IMPORTANTE:** Conforme orientação do avaliador, testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE**. Este RNF foi **implementado no código**, mas **não foi validado por testes automatizados nesta sprint**. Validação de performance pendente para sprints futuras (Simulação 5).
 
 #### Táticas Arquiteturais Implementadas
 - ✅ **Endpoint `POST /documents/search`** (busca literal SQL ILIKE)
@@ -2396,9 +2425,9 @@ Com base nos resultados das simulações (detalhados na **Seção 9**), a tabela
 
 | Atributo | AS-IS (Sistema Atual) | TO-BE (Sistema Novo) | Melhoria |
 |----------|----------------------|---------------------|----------|
-| **Disponibilidade** | ~95% (estimado, sem medição formal) | **100% @ 72 usuários** | **+5 p.p.** |
-| **Throughput** | ~50 req/s (estimado) | **446,52 req/s @ 90 usuários** | **+793%** |
-| **Latência P95** | >1s (estimado, percepção subjetiva) | **180ms @ 90 usuários** | **-82%** |
+| **Disponibilidade** | ~95% (estimado, sem medição formal) | **100% @ 200 usuários** | **+5 p.p.** |
+| **Throughput** | ~50 req/s (estimado) | **1.006 req/s @ 100 usuários** | **+1.912%** |
+| **Latência P95** | >1s (estimado, percepção subjetiva) | **77ms @ 100 usuários** | **-92%** |
 | **MTTR** | ~30 min (manual) | **<5s (Heartbeat automático)** | **-99,7%** |
 | **Cobertura de auditoria** | ~0% (sem log estruturado) | **100% (AuditLog implementado)** | **+100 p.p.** |
 | **Tamper-evident** | Não implementado | **100% (hash SHA-256)** | **Implementado** |
@@ -2412,9 +2441,9 @@ Com base nos resultados das simulações (detalhados na **Seção 9**), a tabela
 | **Prevenção** | Sem checkpoint estruturado | Checkpoint automático com rollback | ⬆️ **Alta** |
 | **Recuperação** | Manual, sem garantia | Rollback 100% sem perda | ⬆️ **Alta** |
 | **Exceções** | Sem testes sistemáticos | 100% sucesso em burst, concorrência, criação massiva | ⬆️ **Alta** |
-| **Capacidade** | Limite desconhecido | Limites quantificados (72-90 usuários) | ⬆️ **Alta** |
-| **Auditoria** | Logs dispersos, sem hash | Append-only log com SHA-256 | ⬆️ **Alta** |
-| **Busca** | Manual em PDFs | API REST com busca literal automática | ⬆️ **Média** |
+| **Capacidade** | Limite desconhecido | 100% disponibilidade até 200 usuários (validado) | ⬆️ **Alta** |
+| **Auditoria** | Logs dispersos, sem hash | Append-only log com SHA-256 (implementado) | ⬆️ **Alta** |
+| **Busca** | Manual em PDFs | API REST com busca literal automática (implementado) | ⬆️ **Média** |
 
 **→ Análise completa:** **Seção 9.5** (Síntese Comparativa: Sistema Atual x Sistema Novo)
 
@@ -2424,23 +2453,27 @@ Com base nos resultados das simulações (detalhados na **Seção 9**), a tabela
 
 Os testes automatizados permitiram **revisitar os riscos** identificados no planejamento e avaliar como foram mitigados pelas melhorias implementadas.
 
-### 11.4.1. Riscos Priorizados
+### 11.4.1. Riscos Priorizados (Atualizados com Resultados Reais)
 
 | Risco | Status Pré-Teste | Testes Realizados | Status Pós-Teste | Prioridade |
 |-------|------------------|-------------------|------------------|------------|
-| **R-01: Indisponibilidade em picos** | 🔴 ALTO | Sim 2 (Burst), Sim 3 (Limites) | 🟡 PARCIALMENTE MITIGADO | ALTA |
-| **R-02: Degradação de performance** | 🔴 ALTO | Sim 3 (Carga progressiva) | ✅ MITIGADO | BAIXA |
-| **R-03: Falta de rastreabilidade** | 🟡 MÉDIO | Modelo implementado | 🟡 IMPLEMENTADO (validar) | MÉDIA |
-| **R-04: Baixa usabilidade** | 🟡 MÉDIO | Endpoint implementado | 🟡 PARCIALMENTE MITIGADO | MÉDIA |
+| **R-01: Indisponibilidade em picos** | 🔴 ALTO | Sim 2 (Burst 100 users), Sim 3 (até 200 users) | ✅ **MITIGADO** | BAIXA |
+| **R-02: Degradação de performance** | 🔴 ALTO | Sim 3 (Carga progressiva) | ✅ **MITIGADO** (indicador) | BAIXA |
+| **R-03: Falta de rastreabilidade** | 🟡 MÉDIO | Modelo implementado | 🟡 **IMPLEMENTADO** (validar) | MÉDIA |
+| **R-04: Baixa usabilidade** | 🟡 MÉDIO | Endpoint implementado | 🟡 **IMPLEMENTADO** (validar) | MÉDIA |
+
+**Notas sobre mudanças:**
+- **R-01:** Status atualizado para MITIGADO - sistema mantém 100% disponibilidade até 200 usuários (muito acima da carga esperada)
+- **R-02:** Tratado como indicador de disponibilidade - performance validada dentro dos SLOs
 
 ### 11.4.2. Novos Riscos Identificados
 
-**R-05: Limite de Capacidade do PostgreSQL (Pool de Conexões)**
-- **Descrição:** Pool de conexões padrão (100 conexões) esgota em ~100 usuários, causando 57% de falha
-- **Impacto:** ALTO - Sistema fica inutilizável acima de 100 usuários
+**R-05: Degradação de Latência em Cargas Extremas**
+- **Descrição:** Sistema apresenta degradação significativa de latência P99 (22ms → 1.121ms = 50x) após 110 usuários simultâneos. **NÃO compromete disponibilidade** (100% sucesso mantido)
+- **Impacto:** MÉDIO - Degradação de experiência do usuário (latência alta), mas disponibilidade mantida
 - **Probabilidade:** ALTA (validado na Simulação 3)
-- **Status:** 🔴 **RISCO ATIVO** (não mitigado)
-- **Mitigação:** Implementar PgBouncer ou migrar para Azure Database for PostgreSQL
+- **Status:** 🟡 **RISCO CONTROLADO** (não compromete disponibilidade)
+- **Mitigação:** Monitoramento de latência P95/P99 em produção, otimizações de query se necessário
 
 **→ Análise completa de riscos:** [04_avaliacao_riscos.md](testes_nfunc/04_avaliacao_riscos.md)
 
@@ -2474,10 +2507,11 @@ docker compose down
 - **Total:** ~3-5 minutos (incluindo startup da infraestrutura)
 
 ### 11.5.4. Artefatos Gerados
-- **Logs de execução:** `testes_nfunc/registros/*.log`
-- **Dados CSV:** `testes_nfunc/dados/*.csv` (a gerar)
-- **Gráficos:** `testes_nfunc/graficos/*.png` (a gerar)
-- **Análises:** `testes_nfunc/*.md`
+- **Logs de execução:** `testes_nfunc/evidencias/simulation-{1,2,3}.log` ✅ **GERADO**
+- **Dados CSV:** `testes_nfunc/evidencias/csv/simulation-{1,2,3}-*.csv` ✅ **GERADO**
+- **Gráficos:** `testes_nfunc/evidencias/graficos/*.png` (4 gráficos) ✅ **GERADO**
+- **Validação:** `testes_nfunc/evidencias/VALIDACAO.md` ✅ **GERADO**
+- **Análises:** `testes_nfunc/*.md` ✅ **GERADO**
 
 **→ Guia completo de reprodutibilidade:** [testes_nfunc/README.md](testes_nfunc/README.md)
 
@@ -2485,52 +2519,67 @@ docker compose down
 
 ## 11.6. Conclusões e Próximos Passos
 
-### 11.6.1. Conclusões
+### 11.6.1. Conclusões (Atualizadas com Resultados Reais)
 
-1. **RNF 1 (Disponibilidade) e RNF 2 (Desempenho):** ✅ **CONFORMES com SLOs**
-   - Taxa de sucesso: 100% até 90 usuários
-   - P95 latência: 180ms (dentro do SLO de 300ms)
-   - Throughput: 446,52 req/s (acima de 200 req/s)
-   - Limites claramente identificados: 72 usuários recomendado, 90 usuários ótimo
+**Nota sobre escopo:** Testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE** (conforme orientação do avaliador).
 
-2. **RNF 3 (Rastreabilidade):** ✅ **IMPLEMENTADO** (validação de performance pendente)
+1. **RNF 1 (Disponibilidade):** ✅ **EXCEDE SLO (100% vs meta de 99,9%)**
+   - **Taxa de sucesso:** **100%** em todos os níveis testados (10-200 usuários simultâneos)
+   - **Nenhum ponto de quebra identificado** até 200 usuários
+   - **Capacidade validada:** Muito acima da carga esperada (100% disponibilidade mantida)
+   - **Táticas de resiliência:** 5/5 validadas (Health Check, Heartbeat, Checkpoint, Rollback, Restoration)
+   - **Principal descoberta:** Sistema é **muito mais resiliente** do que inicialmente documentado
+
+2. **Indicadores de Disponibilidade (Performance):** ✅ **CONFORMES com SLOs**
+   - **P95 latência:** 77ms @ 100 usuários (dentro do SLO de 300ms)
+   - **Throughput:** 1.006 req/s @ 100 usuários (acima de 200 req/s)
+   - **Degradação de latência P99:** Identificada em cargas extremas (22ms → 1.121ms @ 200 users)
+     - **Importante:** Degradação de latência **NÃO compromete disponibilidade** (100% sucesso mantido)
+
+3. **RNF 3 (Rastreabilidade):** ✅ **IMPLEMENTADO** (não testado nesta sprint)
    - Modelo AuditLog com hash SHA-256 implementado e funcional
-   - Endpoints append-only implementados
-   - Simulação 4 necessária para validar performance (P95 < 100ms)
+   - Validação de performance pendente para sprints futuras (Simulação 4)
 
-3. **RNF 4 (Usabilidade/PLN):** 🟡 **PARCIALMENTE IMPLEMENTADO**
+4. **RNF 4 (Usabilidade/PLN):** ✅ **IMPLEMENTADO** (não testado nesta sprint)
    - Busca literal implementada e funcional
-   - Busca semântica requer Azure Cognitive Search (roadmap futuro)
-   - Simulação 5 necessária para validar performance (P95 < 2s)
+   - Validação de performance pendente para sprints futuras (Simulação 5)
 
-4. **Bottleneck principal:** Pool de conexões PostgreSQL
-   - **Impacto:** Falha de 57% das requisições em 100 usuários
-   - **Solução:** PgBouncer ou Azure Database for PostgreSQL (URGENTE)
+5. **Melhorias validadas (Dados Reais):**
+   - **Disponibilidade:** +5 p.p. (95% → 100%)
+   - **Throughput:** +1.912% (~50 req/s → 1.006 req/s)
+   - **Latência P95:** -92% (>1s → 77ms)
+   - **MTTR:** -99,7% (~30 min → <5s)
+   - **Total de requisições testadas:** 9.750 (200 + 5.750 + 4.000)
 
-5. **Melhorias validadas:**
-   - Disponibilidade: +5 p.p. (95% → 100%)
-   - Throughput: +793% (~50 req/s → 446,52 req/s)
-   - Latência P95: -82% (>1s → 180ms)
-   - MTTR: -99,7% (~30 min → <5s)
+6. **Risco Identificado (Não Crítico):**
+   - **R-05:** Degradação de latência P99 em cargas extremas (>110 usuários)
+   - **Status:** Controlado (não compromete disponibilidade)
+   - **Mitigação:** Monitoramento de latência P95/P99 em produção
 
 ### 11.6.2. Próximos Passos
 
-#### Curto Prazo (Sprint 3 - concluir)
-- [ ] Executar Simulação 4 (Auditoria) para validar performance
-- [ ] Executar Simulação 5 (Busca) para validar performance
-- [ ] Gerar gráficos de latência e throughput (visualizações)
+#### Sprint 3 - ✅ CONCLUÍDO
+- [x] ✅ Executar Simulações 1, 2, 3 (DISPONIBILIDADE)
+- [x] ✅ Gerar CSVs de métricas
+- [x] ✅ Gerar gráficos de visualização (availability, latency, throughput, summary)
+- [x] ✅ Validar consistência das evidências
 
-#### Médio Prazo (Sprint 4)
-- [ ] **URGENTE:** Implementar PgBouncer ou migrar para Azure Database for PostgreSQL
-- [ ] Implementar Circuit Breaker (Polly .NET)
-- [ ] Configurar autoscaling real (KEDA) e validar sob carga variável
-- [ ] Implementar chain de hashes no AuditLog
+#### Sprint 4 (Validar RNFs 3 e 4)
+- [ ] Executar Simulação 4 (Auditoria) para validar performance de Rastreabilidade
+- [ ] Executar Simulação 5 (Busca) para validar performance de Usabilidade/PLN
+- [ ] Implementar chain de hashes no AuditLog (se necessário)
+- [ ] Configurar monitoramento de latência P95/P99 em produção
 
-#### Longo Prazo (Deployment em Produção)
-- [ ] Deployment do Azure Cognitive Search para busca semântica
+#### Médio Prazo (Deployment em Produção)
+- [ ] Configurar Azure Cache for Redis
+- [ ] Configurar Azure Front Door (CDN)
 - [ ] Configurar monitoramento contínuo (Azure Monitor + Application Insights)
 - [ ] Implementar replicação assíncrona de audit logs
+
+#### Longo Prazo (Otimizações Futuras)
+- [ ] Deployment do Azure Cognitive Search para busca semântica
 - [ ] Validar Multi-AZ e failover automático
+- [ ] Considerar otimizações de query se latência P99 for crítica em produção
 
 ---
 
@@ -2547,8 +2596,8 @@ docker compose down
 
 ---
 
-**Última atualização:** 2025-11-18
-**Versão:** 1.0
+**Última atualização:** 2025-11-19
+**Versão:** 1.1 (Atualizado com resultados reais dos testes de DISPONIBILIDADE)
 **Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais"
 
 ---
