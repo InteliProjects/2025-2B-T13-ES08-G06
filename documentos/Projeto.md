@@ -466,9 +466,7 @@ Conforme a análise do cenário **AS-IS**, foram identificadas vulnerabilidades 
 | **Rastreabilidade/Auditabilidade** (Segurança: accountability)      | Alterações em documentos (PDF/planilhas) sem trilha completa (quem, o quê, quando). | Fraudes, disputas contratuais, não conformidade.  | % de eventos sem log; nº de incidentes de “autor desconhecido”. |
 | **Disponibilidade** (Confiabilidade)                                | Ambiente sem redundância e alto acoplamento; quedas durante picos de acesso.        | Perda de receita e paralisação operacional.       | Uptime mensal, MTTR, nº de incidentes por pico.                 |
 | **Escalabilidade e Desempenho** (Eficiência de Desempenho)          | Busca e geração de relatórios degradam com volume; ausência de autoscaling e cache. | Respostas lentas e gargalos em horários críticos. | p95/p99 de latência; throughput (req/s).                        |
-| **Usabilidade e Descoberta de Informação** (Usabilidade)            | Busca literal em PDFs; baixa encontrabilidade e navegação não orientada a tarefas.  | Retrabalho, erros e baixa adoção da solução.      | Tempo para localizar artefato; taxa de sucesso na 1ª busca.     |
 | **Integridade/Versionamento de Dados** (Segurança/Manutenibilidade) | Múltiplas cópias divergentes sem controle de versão imutável.                       | Decisões baseadas em documentos desatualizados.   | % de documentos com versão única; incidentes de inconsistência. |
-| **Observabilidade** (Manutenibilidade)                              | Logs dispersos, sem correlação e ausência de métricas/tracing.                      | MTTR elevado e dificuldade de diagnóstico.        | Cobertura de logs por domínio; tempo médio de diagnóstico.      |
 
 Essas vulnerabilidades impactam diretamente a confiabilidade e a eficiência do ambiente atual do **PMO do Metrô-SP**, comprometendo a rastreabilidade e a consistência operacional necessárias para a automação inteligente planejada.
 
