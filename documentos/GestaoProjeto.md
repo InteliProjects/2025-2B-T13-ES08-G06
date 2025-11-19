@@ -214,23 +214,60 @@ A Sprint 2 representou a **transição entre o diagnóstico e a consolidação d
 ---
 
 ## 2.3 Sprint 3
-> **Nota:** Manter a mesma estrutura de avaliação e comparação com a sprint imediatamente anterior.
-
 ### 2.3.1 Resumo da Sprint
-- _Foco, entregas e PRs._
+‑ **Foco:** Detalhamento técnico da arquitetura (níveis C3–C4), experimentação de **simulação de acessos simultâneos** e início da **automação de logs**.
+‑ **Principais entregas (evidências):**  
+  - Diagramas **C3 e C4** padronizados no Draw.io, refinando componentes internos, fluxos de dados e pontos de integração do SGIPM.  
+  - Protótipo de **simulação de acessos simultâneos** (fila/prioridades), com cenários documentados, tempos de resposta estimados e registros de logs.  
+  - **Fluxo Power Automate** inicial para captura e armazenamento de logs de eventos em listas SharePoint, conectado a dashboards no Power BI.  
+  - **Checklist de PR** revisado com critérios de arquitetura (RNFs críticos, impacto em segurança, desempenho, rastreabilidade e interoperabilidade).  
+  - Evidências de uso do **Trello** com cards vinculados a PRs específicos de simulação, diagramas e automação de logs.  
 
 ### 2.3.2 Forças e Fraquezas
-- **Forças:** _…_
-- **Fraquezas:** _…_
+
+**Forças**  
+- **Profundidade técnica da arquitetura:** evolução dos diagramas C3–C4 com maior clareza de componentes, responsabilidades e contratos de integração.  
+- **Primeiros experimentos de simulação:** protótipo funcional para avaliar cenários de carga e prioridades, alinhado aos riscos de disponibilidade/performance.  
+- **Início da automação de rastreabilidade:** fluxo Power Automate para logs conectando SharePoint e Power BI, reduzindo dependência de registros manuais.  
+- **Melhoria na qualidade de PRs:** checklist de arquitetura passou a ser utilizado de forma mais sistemática nas revisões.  
+- **Rastreabilidade entre artefatos:** Trello, PRs e documentos (`Projeto.md`, `GestaoConfiguracao.md` e este `GestaoProjeto.md`) começaram a se referenciar mutuamente.  
+
+**Fraquezas**  
+- **Simulação ainda parcial:** cenários de carga e filas foram implementados de forma restrita (protótipo), sem cobrir todos os casos críticos do portfólio.  
+- **Automação de logs incompleta:** o fluxo Power Automate cobre apenas eventos principais; ainda faltam logs mais finos de auditoria e exceções.  
+- **Dependência de dados fictícios:** as simulações e dashboards utilizam dados sintéticos, limitando a validação próxima da realidade operacional.  
+- **Gestão de tempo em tarefas técnicas complexas:** algumas atividades (principalmente C4 e simulação) consumiram mais tempo que o previsto, impactando a conclusão de ajustes visuais e documentação complementar.  
 
 ### 2.3.3 Ações de Melhoria (verificáveis)
-- _Tabela com ações, responsáveis e prazos._
+
+| Ação | Critério impactado | Evidência esperada | Prazo |
+|---|---|---|---|
+| Ampliar cenários de simulação (incluindo variações de fila e falhas) | Disponibilidade / Desempenho | Relatório comparando cenários S1/S2/S3 com tempos de resposta e gargalos | Sprint 4 |
+| Detalhar logs de auditoria (ações de usuário e integrações) | Rastreabilidade / Compliance | Fluxos Power Automate revisados + listas SharePoint com novos campos de log | Sprint 4 |
+| Refinar diagramas C3–C4 com foco em falhas e recuperação | Resiliência / Manutenibilidade | Versões C3–C4 com caminhos de erro, timeouts e mecanismos de fallback documentados | Sprint 4 |
+| Criar guias de boas práticas para PRs com impacto em arquitetura | Governança técnica | Seção em `GestaoConfiguracao.md` com exemplos e checklist aplicado em PRs | Sprint 4 |
+| Revisar capacidade do time vs tarefas de alta complexidade | Planejamento / Pontualidade | Ajuste no planejamento do Trello (T‑shirt) com reservas de capacidade para atividades críticas | Sprint 4 |
 
 ### 2.3.4 Evolução vs Sprint 2
-- _Comparação dos mesmos critérios, destacando aprendizados e ganhos._
+
+| Aspecto | Sprint 2 | Sprint 3 | Evolução |
+|---|---|---|---|
+| **Pontualidade** | Organização e controle via Trello | Planejamento mantido, com pequenos desvios em tarefas de alta complexidade técnica | Mantida com alertas |
+| **Divisão de tarefas** | Cards com T‑shirt sizes e DoR/DoD definidos | Tarefas técnicas críticas (simulação, C4, logs) concentradas em subgrupo, com pareamento pontual | Mais foco, risco de concentração |
+| **Comunicação** | Dailies com pauta fixa e ata registrada | Dailies usadas para destravar impedimentos técnicos; reviews mais voltadas a experimentos e riscos | Mais orientada a decisão |
+| **Documentação técnica** | Diagramas C1–C2 + RNFs priorizados | Diagramas C3–C4, documentação de simulação e logs; maior densidade técnica | Profundidade |
+| **Gestão de riscos** | Riscos revisados e reclassificados (probabilidade/impacto) | Riscos de disponibilidade e rastreabilidade testados em cenários simulados e automação inicial | Da teoria à experimentação |
+| **Revisões (PRs)** | Checklists ativos e validações cruzadas | Checklist de arquitetura utilizado de forma mais rigorosa, especialmente em PRs de simulação e integração | Mais maturidade |
+| **Integração com PMO** | Arquitetura alinhada ao PMO corporativo e Microsoft stack | Entregas voltadas a evidenciar mitigação prática dos riscos prioritários do PMO (disponibilidade, rastreabilidade, compliance) | Maior aderência prática |
 
 ### 2.3.5 Alinhamento com PMO
-- _Notas sobre aderência e evidências._
+- As atividades da Sprint 3 aproximaram a arquitetura do **tratamento prático dos riscos priorizados pelo PMO**, com simulações e automação de logs que dialogam diretamente com a matriz de riscos.  
+- A evolução dos diagramas C3–C4 reforçou a **visão de arquitetura sustentável**, evidenciando como o sistema lida com falhas, picos de acesso e rastreabilidade de ações.  
+- A automação inicial de logs e a documentação de integração Azure AI ↔ Power BI respeitaram as **restrições de compliance e confidencialidade** da Power Platform, mantendo o uso apenas conceitual/arquitetural de IA.  
+- O uso combinado de **Trello, PRs e documentação** reforçou a governança exigida pelo PMO, facilitando auditoria de decisões e rastreabilidade das entregas da sprint.  
+
+### Conclusão da Sprint 3
+A Sprint 3 marcou a **passagem da arquitetura conceitual para experimentos técnicos concretos**, com foco em simulação de carga, detalhamento estrutural (C3–C4) e automação inicial de logs e integrações. O time consolidou critérios arquiteturais em PRs e ampliou a rastreabilidade entre artefatos, ainda que com limitações de tempo e uso de dados sintéticos. Essa base prepara o grupo para, nas próximas sprints, **evoluir a robustez dos cenários de teste, fortalecer a resiliência e refinar a documentação operacional** do sistema proposto.
 
 ---
 
