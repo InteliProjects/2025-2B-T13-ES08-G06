@@ -35,7 +35,7 @@ pip3 --version
 ```
 src/simulations/
 ├── app.py                   # API mockada Flask + PostgreSQL
-├── docker-compose.yml       # Infraestrutura (API + DB) - Portas: 5433 (DB), 5001 (API)
+├── docker-compose.yml       # Infraestrutura (API + DB) - Portas: 5432 (DB), 5000 (API)
 ├── Dockerfile              # Container da API
 ├── requirements.txt        # Dependências Python
 ├── simulation-1.py         # Simulação 1: Táticas de Resiliência
@@ -88,7 +88,7 @@ docker compose up -d --build
 
 ### Passo 3: Verificar se a API está respondendo
 ```bash
-curl http://localhost:5001/health
+curl http://localhost:5000/health
 ```
 
 **Resposta esperada:**
@@ -99,7 +99,7 @@ curl http://localhost:5001/health
 }
 ```
 
-**Nota:** A API roda na porta **5001** (não 5000) para evitar conflitos.
+**Nota:** A API roda na porta **5000** (porta padrão).
 
 ### Passo 4: Executar as simulações
 ```bash
@@ -243,13 +243,13 @@ python3 simulation-3.py
 sudo systemctl start docker
 ```
 
-### Problema: "Port 5001 is already in use" ou "Port 5433 is already in use"
+### Problema: "Port 5000 is already in use" ou "Port 5432 is already in use"
 **Causa:** Outro serviço está usando as portas configuradas.
 **Solução:**
 ```bash
 # Ver processos nas portas
-lsof -i :5001  # API (macOS/Linux)
-lsof -i :5433  # PostgreSQL (macOS/Linux)
+lsof -i :5000  # API (macOS/Linux)
+lsof -i :5432  # PostgreSQL (macOS/Linux)
 
 # Parar os serviços conflitantes ou mudar as portas no docker-compose.yml
 # Editar docker-compose.yml:
@@ -274,7 +274,7 @@ sleep 15
 docker compose logs api
 
 # Verificar se a API está respondendo
-curl http://localhost:5001/health
+curl http://localhost:5000/health
 ```
 
 ### Problema: "ModuleNotFoundError: No module named 'requests'"
@@ -402,7 +402,7 @@ sleep 10
 
 # Verificar saúde da API
 echo "[3/7] Verificando saúde da API"
-curl -s http://localhost:5001/health | grep -q "healthy" && echo "✅ API está saudável" || echo "❌ API não respondeu"
+curl -s http://localhost:5000/health | grep -q "healthy" && echo "✅ API está saudável" || echo "❌ API não respondeu"
 
 # Executar simulações
 echo "[4/7] Executando simulações"

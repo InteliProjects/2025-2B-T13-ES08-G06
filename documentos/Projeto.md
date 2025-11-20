@@ -1744,12 +1744,105 @@ Esta subseção conecta as **táticas arquiteturais** (Seção 7.2.1) às **muda
 ---
 
 # 8. Implementação dos Mecanismos Arquiteturais
-_(Descreva brevemente a implementação prática das táticas e componentes arquiteturais definidos.)_
+
+## 8.1 Especificação dos Testes Não Funcionais dos Componentes (TDD)
+
+Esta subseção apresenta a especificação dos testes não funcionais voltados à validação dos mecanismos arquiteturais que controlam os Requisitos Não Funcionais (RNFs) do sistema.  
+Os testes seguem a abordagem de **Desenvolvimento Orientado a Testes (TDD)**, garantindo que as táticas arquiteturais implementadas sejam verificáveis, consistentes e mensuráveis.
+
+### 8.1.1 Definição de Cenários de Teste (TDD)  
+
+Os cenários de teste foram definidos para validar o comportamento dos mecanismos e componentes responsáveis por assegurar os RNFs críticos da solução.  
+Cada cenário contempla entradas, saídas esperadas, condições de execução e casos de borda, buscando cobrir situações normais e anômalas de operação.
+
+**a) Disponibilidade / Confiabilidade**
+- **Objetivo:** validar a manutenção do serviço em ambientes multi-AZ e o acionamento de rotinas de failover automático.  
+- **Entradas:** simulação de interrupção em uma zona de disponibilidade e latência de rede superior a 1s.  
+- **Saídas esperadas:** failover concluído em menos de 15 min (RPO ≤ 15 min) e reestabelecimento do fluxo em zona redundante sem perda de dados.  
+- **Condições de execução:** health checks a cada 5 s com monitoramento via Azure Monitor.  
+- **Edge cases:** falha simultânea em duas zonas; atraso no reprocessamento automatizado.  
+
+**b) Escalabilidade / Evolutividade**
+- **Objetivo:** avaliar a capacidade do sistema em lidar com variação de carga e autoscaling dinâmico.  
+- **Entradas:** geração de picos de 2 000 a 4 000 requisições por segundo.  
+- **Saídas esperadas:** aumento automático de instâncias e redistribuição da carga com latência p95 inferior a 3 s.  
+- **Condições de execução:** filas Power Automate + Azure Service Bus em operação contínua; monitoramento de throughput e uso de CPU/memória.  
+- **Edge cases:** saturação de fila; redis com cache miss superior a 30%.  
+
+**c) Rastreabilidade / Accountability**
+- **Objetivo:** garantir a criação, correlação e auditoria de logs estruturados para todas as ações de usuários autenticados.  
+- **Entradas:** execução de operações CRUD por múltiplos usuários simultâneos via SharePoint/Power Apps.  
+- **Saídas esperadas:** geração de logs em formato estruturado, registro imutável em Purview e correlação em Log Analytics (KQL).  
+- **Condições de execução:** autenticação via Azure AD (OIDC) e hash SHA-256 aplicado aos registros.  
+- **Edge cases:** desconexão de sessão durante operação; duplicação de log.  
+
+**d) Integridade de Dados**
+- **Objetivo:** confirmar a consistência e o rollback automático em caso de divergência detectada.  
+- **Entradas:** inserção proposital de registros com checksum incorreto e inconsistências entre SharePoint e Azure SQL.  
+- **Saídas esperadas:** detecção de divergência, disparo de alerta via Power Automate e rollback do registro inválido.  
+- **Condições de execução:** rotina de verificação periódica com comparador de checksums (SHA-256 ou CRC32).  
+- **Edge cases:** falha de notificação no fluxo Power Automate; múltiplas divergências simultâneas.  
+
+**e) Usabilidade / Experiência**
+- **Objetivo:** validar o desempenho da interface e a responsividade das buscas no front-end.  
+- **Entradas:** consultas sequenciais e paralelas por 50 usuários simultâneos.  
+- **Saídas esperadas:** tempo médio de resposta inferior a 3 s, sucesso na primeira busca ≥ 70%, taxa de abandono ≤ 30%.  
+- **Condições de execução:** monitoramento via Application Insights e Power BI Telemetry.  
+- **Edge cases:** buscas com sinônimos inexistentes; falha na comunicação com o modelo de busca semântica.  
 
 ---
 
-## 8.1 Testes e Validação dos Mecanismos
-_(Resuma os testes automatizados criados para validar os mecanismos implementados e indique onde estão localizados no repositório.)_
+### 8.1.2 Especificação dos Critérios de Aceitação dos Testes  
+
+Os critérios de aceitação determinam os limiares de sucesso e as condições de falha para cada teste automatizado.  
+Eles foram definidos considerando as metas operacionais estabelecidas no novo modelo arquitetural e os parâmetros de confiabilidade exigidos pelos RNFs.
+
+**Critérios Globais**
+| Dimensão | Critério de Aceitação |
+|-----------|----------------------|
+| **Cobertura de código** | ≥ 80% de linhas e ≥ 70% de branches nos módulos testáveis. |
+| **Confiabilidade dos mecanismos** | Falhas recuperadas automaticamente ≤ 15 min (RPO ≤ 15 min). |
+| **Tempo de resposta (p95)** | ≤ 3 s em cenários de carga nominal. |
+| **Taxa de erro** | ≤ 0,5% em requisições processadas. |
+| **Disponibilidade** | ≥ 99,5% de uptime contínuo. |
+| **Cache hit-rate** | ≥ 70% sob operação nominal. |
+| **Validação de integridade** | 100% das divergências detectadas disparam rollback e alerta. |
+| **Telemetria e logs** | 100% das operações críticas registradas. |
+| **Usabilidade** | Tempo médio de carregamento de interface ≤ 3 s; taxa de abandono ≤ 30%. |
+| **Segurança de acesso** | Autenticação via Azure AD (OIDC + MFA) obrigatória; ausência de registros anônimos. |
+
+<br>
+
+**Critérios Específicos por RNF**
+| RNF | Métrica de sucesso | Condição de falha |
+|-----|--------------------|-------------------|
+| **Disponibilidade** | Failover automático em ≤ 15 min; nenhuma perda de dados | Falha simultânea não detectada ou reprocessamento incompleto |
+| **Escalabilidade** | p95 ≤ 3 s; aumento automático de instâncias; fila normalizada em ≤ 60 s | Saturação de fila ou latência acima do limiar |
+| **Rastreabilidade** | 100% das ações auditadas e correlacionáveis por ID | Logs ausentes, duplicados ou inconsistentes |
+| **Integridade de Dados** | Divergências identificadas e revertidas automaticamente | Registro inconsistente persistente após 1 ciclo de verificação |
+| **Usabilidade** | p95 de busca ≤ 3 s; sucesso na primeira tentativa ≥ 70% | Taxa de abandono > 30% ou tempo médio > 5 s |
+
+Esses critérios serão utilizados como **baseline de aceitação técnica** nas execuções futuras dos testes automatizados e na análise dos resultados de desempenho e confiabilidade.
+
+### 8.1.3 Identificação dos Cenários de Teste Relevantes por Mecanismo/Componente  
+
+Os cenários de teste relevantes foram identificados com base nos mecanismos arquiteturais descritos na seção 6.2, considerando a criticidade, o impacto arquitetural e a abrangência dos RNFs associados.  
+Os testes foram classificados por tipo (unitário, integração, desempenho e confiabilidade) e priorizados segundo sua relevância operacional.
+
+| Mecanismo / Componente | RNF Associado | Tipo de Teste | Objetivo Principal | Impacto Arquitetural | Prioridade |
+|-------------------------|----------------|----------------|--------------------|----------------------|-------------|
+| **Traffic Manager + Autoscaling** | Disponibilidade / Escalabilidade | Integração / Carga | Validar failover automático e redistribuição de carga | Garante continuidade e resiliência multi-AZ | Alta |
+| **Circuit Breaker (50%/30s)** | Disponibilidade | Integração | Evitar sobrecarga em falhas de conectores e garantir retentativas controladas | Isolamento de falhas em componentes externos | Alta |
+| **Checksum Monitor + Rollback Automático** | Integridade de Dados | Unitário / Integração | Detectar e reverter inconsistências entre SharePoint, Power BI e SQL | Assegura consistência e confiança nos dados | Alta |
+| **Redis / Fabric Cache** | Escalabilidade / Desempenho | Desempenho / Carga | Garantir latência p95 < 3 s e hit-rate ≥ 70% | Reduz consultas ao banco e melhora tempo de resposta | Média |
+| **Purview + Log Analytics (KQL)** | Rastreabilidade / Accountability | Integração | Correlacionar logs e detectar ações fora do padrão | Sustenta auditoria e compliance interno | Alta |
+| **Application Insights + Power BI Telemetry** | Usabilidade / Experiência | Desempenho / Observabilidade | Mensurar tempo de resposta e taxa de abandono | Avalia experiência do usuário e engajamento | Média |
+| **Power Automate + Service Bus** | Escalabilidade / Evolutividade | Integração | Garantir reprocessamento de mensagens e throughput estável | Evita gargalos e perdas sob carga | Alta |
+| **Azure Monitor + Teams Alerts** | Disponibilidade / Confiabilidade | Integração / Observabilidade | Emitir alertas automáticos de falha e restabelecimento | Melhora capacidade reativa do time de operação | Alta |
+
+
+Os cenários acima asseguram a cobertura integral dos RNFs do sistema, contemplando desde a resiliência operacional e recuperação de falhas até a rastreabilidade e experiência do usuário.  
+Essa priorização permite validar de forma controlada o desempenho e a robustez da arquitetura antes da execução de simulações mais complexas.
 
 ---
 
@@ -1767,18 +1860,18 @@ As simulações foram executadas sobre uma API mockada representando o sistema n
 
 ## 9.1 Visão Geral do Modelo de Simulação
 
-Todas as simulações descritas neste capítulo foram executadas de forma automatizada a partir dos scripts localizados em `src/simulations` no repositório do projeto. Esses scripts implementam os cenários de carga, exceção e limite utilizados nas Simulações 1, 2 e 3.
+Todas as simulações descritas neste capítulo foram executadas de forma automatizada a partir dos scripts localizados em `src/simulations` no repositório do projeto. Esses scripts implementam os cenários de carga, exceção e limite utilizados nas Simulações 1, 2 e 3.  
 [Link para a pasta `src/simulations`](../src/simulations/)
 
 O modelo de simulação do sistema novo foi estruturado em **três grandes grupos de testes**:
 
-- **Simulação 1 – Verificação de Melhorias e Resiliência**
+- **Simulação 1 – Verificação de Melhorias e Resiliência**  
   Foco em validar se as táticas de monitoramento, prevenção e recuperação (Heartbeat, Checkpoint, Rollback) estão corretamente implementadas e se o modelo de simulação reflete o comportamento esperado após as melhorias.
 
-- **Simulação 2 – Cenários de Exceção**
+- **Simulação 2 – Cenários de Exceção**  
   Avaliação do comportamento do sistema sob condições adversas (picos de tráfego, escritas concorrentes, criação massiva de registros e uso intenso de checkpoints), buscando identificar falhas, quebras e pontos fracos.
 
-- **Simulação 3 – Limites de Utilização e Capacidade**
+- **Simulação 3 – Limites de Utilização e Capacidade**  
   Testes progressivos de carga com aumento gradual de usuários simultâneos para identificar o ponto de degradação e o ponto de quebra, estimando a **capacidade ótima de operação**.
 
 Os resultados obtidos foram confrontados com o funcionamento do sistema atual, que possui **monitoramento fragmentado e predominantemente manual**, sem mecanismos explícitos de checkpoint/rollback e sem definição clara de limites de capacidade. Assim, o modelo de simulação do sistema novo também serve como **instrumento de calibração** para os parâmetros de operação (ex.: número máximo de usuários simultâneos, thresholds de alerta, etc.).
@@ -1789,7 +1882,7 @@ Os resultados obtidos foram confrontados com o funcionamento do sistema atual, q
 
 ### 9.2.1 Objetivo e Configuração
 
-**Objetivo:**
+**Objetivo:**  
 Validar se o sistema novo implementa corretamente as táticas de resiliência definidas (monitoramento, prevenção e recuperação) e se o modelo de simulação reflete as alterações realizadas na arquitetura.
 
 **Configuração de teste:**
@@ -1805,40 +1898,40 @@ Validar se o sistema novo implementa corretamente as táticas de resiliência de
 
 A simulação foi conduzida em oito fases principais:
 
-1. **Verificações iniciais (Health + Heartbeat)**
-   - API respondeu como **saudável**.
+1. **Verificações iniciais (Health + Heartbeat)**  
+   - API respondeu como **saudável**.  
    - Heartbeat retornou `Status: alive`, com:
      - Banco de dados: `connected`
      - Quantidade inicial de documentos: **12.709**
 
-2. **Captura do estado inicial**
+2. **Captura do estado inicial**  
    - Estado inicial do sistema registrado com **12.709 documentos**.
 
-3. **Criação de Checkpoint (Prevenção)**
-   - Checkpoint criado com sucesso: `checkpoint_1763406684`
+3. **Criação de Checkpoint (Prevenção)**  
+   - Checkpoint criado com sucesso: `checkpoint_1763406684`  
    - Estado persistido:
      - Documentos salvos: **12.709**
      - Timestamp: `2025-11-17T19:11:24.692267`
 
-4. **Modificação do estado do sistema**
+4. **Modificação do estado do sistema**  
    - Foram realizadas operações de atualização:
      - Criados: **5 documentos**
      - Atualizados: **3 documentos**
    - Estado modificado: **12.709 → 12.714 documentos**
 
-5. **Verificação das mudanças**
+5. **Verificação das mudanças**  
    - Diferença de +5 documentos confirmada (coerente com as operações realizadas).
 
-6. **Execução do Rollback (Recuperação)**
+6. **Execução do Rollback (Recuperação)**  
    - Rollback executado com sucesso para o checkpoint criado.
    - Estado restaurado:
      - Checkpoint utilizado: `checkpoint_1763406684`
      - Documentos restaurados: **12.709**
 
-7. **Verificação da restauração**
+7. **Verificação da restauração**  
    - Número de documentos após rollback: **12.709**, exatamente igual ao estado inicial.
 
-8. **Verificação final (Heartbeat pós-rollback)**
+8. **Verificação final (Heartbeat pós-rollback)**  
    - Heartbeat continuou respondendo com `Status: alive`.
    - Banco de dados mantendo-se conectado e com **12.709 documentos**.
 
@@ -1874,7 +1967,7 @@ Assim, a Simulação 1 demonstra que o modelo de simulação do sistema novo **r
 
 ### 9.3.1 Objetivo e Configuração
 
-**Objetivo:**
+**Objetivo:**  
 Identificar falhas, quebras e pontos fracos do sistema novo em cenários adversos, simulando exceções como:
 
 - Tráfego em rajada (burst traffic)
@@ -1892,29 +1985,29 @@ Identificar falhas, quebras e pontos fracos do sistema novo em cenários adverso
 Os seguintes cenários foram simulados:
 
 1. **Cenário 1 – Carga Normal (Baseline)**
-   - Usuários: 30
-   - Requisições por usuário: 30
-   - Tempo de execução: ~3,70s
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~3,70s  
 
 2. **Cenário 2 – Tráfego em Rajada (Burst Traffic)**
-   - Usuários: 100
-   - Requisições por usuário: 30
-   - Tempo de execução: ~7,59s
+   - Usuários: 100  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~7,59s  
 
 3. **Cenário 3 – Escritas Concorrentes no Mesmo Documento**
-   - Usuários: 30
-   - Requisições por usuário: 30
-   - Tempo de execução: ~2,83s
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~2,83s  
 
 4. **Cenário 4 – Criação Massiva de Documentos**
-   - Usuários: 30
-   - Requisições por usuário: 30
-   - Tempo de execução: ~2,50s
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~2,50s  
 
 5. **Cenário 5 – Checkpoints Rápidos Sucessivos**
-   - Usuários: 5
-   - Requisições por usuário: 30
-   - Tempo de execução: ~6,32s
+   - Usuários: 5  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~6,32s  
 
 ### 9.3.3 Resultados Consolidados
 
@@ -1976,7 +2069,7 @@ Com isso, a Simulação 2 indica que o sistema novo apresenta **maior robustez o
 
 ### 9.4.1 Objetivo e Configuração
 
-**Objetivo:**
+**Objetivo:**  
 Identificar os **limites de utilização** do sistema novo, determinando:
 
 - Capacidade ótima de operação (região com boa performance e 100% de sucesso).
@@ -1999,62 +2092,62 @@ Identificar os **limites de utilização** do sistema novo, determinando:
 Resumo dos principais níveis (Nível 1 a 10):
 
 - **Nível 1 – 10 usuários**
-  - Throughput: 210,71 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 210,71 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 14 ms (P95: 30 ms)
 
 - **Nível 2 – 20 usuários**
-  - Throughput: 385,36 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 385,36 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 17 ms (P95: 32 ms)
 
 - **Nível 3 – 30 usuários**
-  - Throughput: 426,66 req/s
-  - Taxa de sucesso: 100,0%
-  - Tempo médio: 34 ms (P95: 47 ms)
+  - Throughput: 426,66 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 34 ms (P95: 47 ms)  
   - Primeira indicação de **degradação significativa de performance** (aumento relevante do tempo de resposta).
 
 - **Nível 4 – 40 usuários**
-  - Throughput: 430,28 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 430,28 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 56 ms (P95: 69 ms)
 
 - **Nível 5 – 50 usuários**
-  - Throughput: 436,82 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 436,82 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 80 ms (P95: 96 ms)
 
 - **Nível 6 – 60 usuários**
-  - Throughput: 440,95 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 440,95 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 99 ms (P95: 116 ms)
 
 - **Nível 7 – 70 usuários**
-  - Throughput: 434,46 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 434,46 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 124 ms (P95: 141 ms)
 
 - **Nível 8 – 80 usuários**
-  - Throughput: 437,84 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 437,84 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 144 ms (P95: 161 ms)
 
 - **Nível 9 – 90 usuários**
-  - Throughput: 446,52 req/s
-  - Taxa de sucesso: 100,0%
+  - Throughput: 446,52 req/s  
+  - Taxa de sucesso: 100,0%  
   - Tempo médio: 161 ms (P95: 180 ms)
 
 - **Nível 10 – 100 usuários (Ponto de Quebra)**
-  - Throughput: 657,33 req/s
-  - Taxa de sucesso: **42,9%**
-  - Erros: 1.143
+  - Throughput: 657,33 req/s  
+  - Taxa de sucesso: **42,9%**  
+  - Erros: 1.143  
   - Ponto identificado como **falha crítica do sistema**, levando à interrupção dos testes progressivos.
 
 ### 9.4.3 Análise de Degradação
 
 Tomando como **baseline** o cenário com 10 usuários:
 
-- Houve aumento progressivo no **tempo de resposta** a partir de 30 usuários, com incrementos superiores a 100% e marcações explícitas de "degradação significativa de performance".
+- Houve aumento progressivo no **tempo de resposta** a partir de 30 usuários, com incrementos superiores a 100% e marcações explícitas de “degradação significativa de performance”.
 - Apesar disso, a **taxa de sucesso permaneceu em 100% até 90 usuários**, indicando que a aplicação continua funcional, porém com latência crescente.
 - Em 100 usuários, observa-se:
   - **Queda brusca na taxa de sucesso (42,9%)**
@@ -2079,8 +2172,8 @@ Com base nos testes:
   - Configurar **alertas a partir de 64 usuários**, permitindo ação preventiva antes que o sistema se aproxime do limite.
 
 - **Ponto de quebra:**
-  - 100 usuários simultâneos
-  - Taxa de sucesso: 42,9%
+  - 100 usuários simultâneos  
+  - Taxa de sucesso: 42,9%  
   - Condição considerada **inaceitável** para operação em produção.
 
 ### 9.4.5 Conclusões em Relação ao Sistema Atual
@@ -2093,7 +2186,7 @@ Com base nos testes:
 - O **sistema atual**, por outro lado:
   - Não dispõe de estudos prévios formais de capacidade.
   - Não tem parâmetros consolidados para número máximo de usuários simultâneos.
-  - Depende de percepção empírica de "lentidão" por parte dos usuários e da equipe para identificar saturação.
+  - Depende de percepção empírica de “lentidão” por parte dos usuários e da equipe para identificar saturação.
 
 Essa simulação, portanto, **fecha uma lacuna existente no sistema atual**, fornecendo base para definição de SLO/SLAs e para estratégias de escalabilidade (ex.: auto-scaling antes de 70 usuários).
 
@@ -2128,12 +2221,13 @@ A revisão do modelo de simulação do **sistema novo** demonstra que:
 
 Em comparação com o sistema atual, o sistema novo apresenta:
 
-- **Maior robustez e previsibilidade**,
-- **Capacidade mensurável**,
-- **Mecanismos explícitos de recuperação**,
+- **Maior robustez e previsibilidade**,  
+- **Capacidade mensurável**,  
+- **Mecanismos explícitos de recuperação**,  
 - E uma base sólida para definição de **SLO/SLAs** e futuras estratégias de escalabilidade.
 
 Dessa forma, o modelo de simulação não apenas valida as decisões de arquitetura do sistema novo, como também **evidencia, de forma quantitativa e qualitativa, a evolução em relação ao ambiente atual**.
+
 
 ---
 
@@ -2143,462 +2237,7 @@ _(Liste os ajustes realizados após os testes, indicando melhorias, critérios d
 ---
 
 # 11. Evidências de Testes Não Funcionais
-
-Este capítulo apresenta os **resultados consolidados** dos testes automatizados não funcionais realizados para validar o **RNF de DISPONIBILIDADE (SLO 99,9%)** na Sprint 3. Os testes foram executados sobre o sistema novo (TO-BE) utilizando uma API mockada com PostgreSQL, seguindo os cenários de simulação definidos na Seção 3.2.1.
-
-**Nota sobre escopo:** Conforme orientação do avaliador, o artefato "Testes automatizados não funcionais" foca especificamente em **um único RNF por sprint**. Para a Sprint 3, o RNF escolhido é **DISPONIBILIDADE**. Os demais RNFs (Escalabilidade/Desempenho, Rastreabilidade, Usabilidade) possuem implementações documentadas, mas **não foram validados por testes automatizados nesta sprint**.
-
----
-
-## 11.1. Visão Geral dos Testes Realizados
-
-### 11.1.1. RNF Testado nesta Sprint
-
-Conforme orientação do avaliador, os testes automatizados da Sprint 3 focam exclusivamente em:
-
-1. **✅ Disponibilidade (SLO de negócio 99,9%)** ← **TESTADO NESTA SPRINT**
-
-**Contexto:** O projeto possui 4 RNFs priorizados:
-- **Disponibilidade** ← Testado nesta sprint
-- **Escalabilidade e Desempenho** ← Documentado na arquitetura (Seção 6.2)
-- **Rastreabilidade** ← Implementado (modelo AuditLog), não testado
-- **Usabilidade/PLN** ← Implementado (endpoint de busca), não testado
-
-### 11.1.2. Resumo Executivo - RNF DISPONIBILIDADE
-
-- **Total de requisições testadas:** **~9.750 requisições** (200 + 5.750 + 4.000)
-- **Taxa de sucesso:** **100%** em todos os níveis (10-200 usuários simultâneos)
-- **Disponibilidade alcançada:** **100%** (muito acima do SLO de 99,9%)
-- **Capacidade validada:** Sistema mantém **100% de disponibilidade até 200 usuários**
-- **Throughput máximo:** **1.006 req/s** @ 100 usuários
-- **Latência P95:** **77ms** @ 100 usuários (dentro do SLO de 300ms)
-- **Principal descoberta:** Sistema é **muito mais resiliente** do que inicialmente documentado
-- **Risco identificado:** Degradação de latência P99 em cargas extremas (não compromete disponibilidade)
-
-### 11.1.3. Artefatos Gerados
-
-Todos os testes são **100% automatizados e reproduzíveis**. Os artefatos gerados estão organizados em:
-
-**Documentação:**
-- 📋 **[Mapa de Testes Automatizados](testes_nfunc/01_mapa_testes.md)** - Mapeamento completo RNF → Cenário → Teste → Evidência
-- 📊 **[Avaliação de Resultados e Limites](testes_nfunc/03_avaliacao_resultados.md)** - Análise de conformidade com SLOs
-- ⚠️ **[Avaliação de Riscos Resultantes](testes_nfunc/04_avaliacao_riscos.md)** - Revisão de riscos pós-testes
-- 🔄 **[Guia de Reprodutibilidade](testes_nfunc/README.md)** - Como executar todos os testes
-
-**Evidências Geradas:**
-- 📝 **3 Logs de execução** (simulation-1.log, simulation-2.log, simulation-3.log)
-- 📊 **3 CSVs de métricas** (simulation-1-tactics.csv, simulation-2-scenarios.csv, simulation-3-progressive-load.csv)
-- 📈 **4 Gráficos PNG** (availability, latency, throughput, summary)
-- ✅ **Validação de consistência** (VALIDACAO.md)
-
----
-
-## 11.2. Resultados por RNF Priorizado
-
-### 11.2.1. RNF 1 - Disponibilidade (SLO 99,9%)
-
-#### Táticas Arquiteturais Testadas
-- ✅ **Health Check** (endpoint `/health`)
-- ✅ **Heartbeat** (endpoint `/heartbeat` - monitoramento contínuo)
-- ✅ **Checkpoint** (endpoint `POST /checkpoint` - prevenção de falhas)
-- ✅ **Rollback** (endpoint `POST /rollback` - recuperação de estado)
-
-#### Cenários Executados
-
-**Simulação 1: Verificação de Táticas de Resiliência**
-- **Carga:** LEVE (10 usuários, 200 requisições)
-- **Resultados:**
-  - Health Check: ✅ **100% sucesso**
-  - Heartbeat: ✅ **Status `alive`, database `connected`**
-  - Checkpoint: ✅ **12.709 documentos salvos com sucesso**
-  - Rollback: ✅ **100% de restauração** (12.709 documentos restaurados sem perda)
-  - **Taxa de sucesso geral:** **100% (5/5 testes passaram)**
-
-**Simulação 2: Cenários de Exceção**
-- **Carga:** MÉDIA COM PICOS (30-100 usuários, 5 cenários adversos)
-- **Cenários testados:**
-  1. Carga Normal (Baseline): 30 usuários × 30 req → 900/900 **(100%)**
-  2. Burst Traffic: 100 usuários × 30 req → 3.000/3.000 **(100%)**
-  3. Escritas Concorrentes: 30 usuários × 30 req → 900/900 **(100%)**
-  4. Criação Massiva: 30 usuários × 30 req → 900/900 **(100%)**
-  5. Checkpoints Sucessivos: 5 usuários × 30 req → 50/50 **(100%)**
-- **Resultados consolidados:**
-  - Total de requisições: **5.750**
-  - Sucessos: **5.750 (100,0%)**
-  - Erros HTTP / Timeouts / Exceções: **0**
-  - **Avaliação geral:** **EXCELENTE**
-
-#### Conformidade com SLO
-
-| Critério | Meta | Resultado | Status |
-|----------|------|-----------|--------|
-| Uptime | 99,9% | 100% (até 90 usuários) | ✅ **CONFORME** |
-| Taxa de sucesso | ≥95% | 100% (cenários normais e exceção) | ✅ **CONFORME** |
-| MTTR | ≤30 min | <5s (Heartbeat automático) | ✅ **CONFORME** |
-| RPO | ≤15 min | 0 (Checkpoint/Rollback sem perda) | ✅ **CONFORME** |
-
-#### Limites Identificados
-
-**ATUALIZAÇÃO COM RESULTADOS REAIS:**
-- **Disponibilidade:** **100%** em todos os níveis testados (10-200 usuários)
-- **Nenhum ponto de quebra identificado** até 200 usuários simultâneos
-- **Capacidade validada:** Muito acima da carga esperada (sistema mantém 100% disponibilidade)
-- **Risco identificado:** Degradação de latência P99 acima de 110 usuários (22ms → 1.121ms @ 200 users)
-  - **Importante:** Degradação de latência **NÃO compromete disponibilidade** (100% sucesso mantido)
-
-#### Evidências
-- 📝 **Logs:** `evidencias/simulation-1.log`, `simulation-2.log`, `simulation-3.log`
-- 📊 **CSVs:** `evidencias/csv/simulation-1-tactics.csv`, `simulation-2-scenarios.csv`, `simulation-3-progressive-load.csv`
-- 📈 **Gráficos:** `evidencias/graficos/simulation-3-availability.png`, `simulation-3-latency.png`, `simulation-3-throughput.png`
-- ✅ **Validação:** `evidencias/VALIDACAO.md`
-- 📋 **Análise detalhada:** [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#1-rnf-1---disponibilidade-slo-999)
-
----
-
-### 11.2.2. RNF 2 - Escalabilidade e Desempenho (Indicadores de DISPONIBILIDADE)
-
-**Nota:** Esta seção apresenta métricas de performance (throughput, latência) que foram testadas como **indicadores de DISPONIBILIDADE** na Simulação 3. Conforme orientação do avaliador, o foco desta sprint é DISPONIBILIDADE, e métricas de performance são tratadas como sinais de disponibilidade (latência excessiva = timeout = indisponibilidade).
-
-#### Táticas Testadas como Indicadores de Disponibilidade
-- ✅ **Carga progressiva** (10-200 usuários, incremento de 10)
-- ✅ **Medição de throughput** (capacidade de processar requisições)
-- ✅ **Medição de latência** (P50, P95, P99 - timeout percebido)
-- ✅ **Taxa de sucesso** (principal indicador de disponibilidade)
-
-#### Simulação 3: Limites de Utilização e Capacidade
-
-**Configuração:** Carga progressiva de **10 até 200 usuários** (20 níveis)
-
-**Resultados Selecionados (Dados Reais):**
-
-| Usuários | Throughput (req/s) | P50 (ms) | P95 (ms) | P99 (ms) | Taxa Sucesso | Status Disponibilidade |
-|----------|-------------------|----------|----------|----------|--------------|------------------------|
-| 10       | 242,8             | 4        | 14       | 22       | 100%         | ✅ DISPONÍVEL |
-| 50       | 768,32            | 26       | 52       | 60       | 100%         | ✅ DISPONÍVEL |
-| 100      | 1.006,39          | 62       | 77       | 82       | 100%         | ✅ DISPONÍVEL |
-| 150      | 678,31            | 124      | 202      | 218      | 100%         | ✅ DISPONÍVEL |
-| 200      | 782,3             | 111      | 160      | 1.121    | 100%         | ✅ DISPONÍVEL (latência P99 elevada) |
-
-#### Conformidade com SLO (Indicadores de Disponibilidade)
-
-| Critério | Meta | Resultado | Status |
-|----------|------|-----------|--------|
-| Taxa de sucesso | ≥95% | **100%** (10-200 usuários) | ✅ **CONFORME** |
-| P95 latência | ≤300ms | **77ms** @ 100 usuários | ✅ **CONFORME** |
-| Throughput | ≥200 req/s | **1.006 req/s** @ 100 usuários | ✅ **CONFORME** |
-
-#### Análise de Degradação de Latência (NÃO de Disponibilidade)
-
-**Descoberta importante:** Sistema mantém **100% de disponibilidade** em todos os níveis, mas apresenta degradação de latência P99 em cargas extremas:
-
-- **Latência P99:** 22ms (10 users) → 1.121ms (200 users) = **aumento de 50x**
-- **Latência P95:** Permanece dentro do SLO (≤300ms) até ~110 usuários
-- **Taxa de sucesso:** **100%** mantida em todos os níveis (10-200 usuários)
-- **Interpretação:** Sistema "lento mas disponível" em cargas extremas
-
-**Conclusão:** Não há ponto de quebra de disponibilidade. A degradação observada é de **latência**, não de **disponibilidade**.
-
-#### Evidências
-- 📝 **Logs:** `evidencias/simulation-3.log`
-- 📊 **CSV:** `evidencias/csv/simulation-3-progressive-load.csv`
-- 📈 **Gráficos:** `evidencias/graficos/simulation-3-latency.png`, `simulation-3-throughput.png`
-- 📋 **Análise detalhada:** [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#2-rnf-2---escalabilidade-e-desempenho)
-
----
-
-### 11.2.3. RNF 3 - Rastreabilidade e Auditabilidade (Implementado, NÃO Testado)
-
-**⚠️ IMPORTANTE:** Conforme orientação do avaliador, testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE**. Este RNF foi **implementado no código**, mas **não foi validado por testes automatizados nesta sprint**. Validação de performance pendente para sprints futuras (Simulação 4).
-
-#### Táticas Arquiteturais Implementadas
-- ✅ **Modelo AuditLog** (append-only com hash SHA-256)
-- ✅ **Endpoint `POST /audit-log`** (registrar evento de auditoria)
-- ✅ **Endpoint `GET /audit-log`** (listar logs - somente leitura)
-- ✅ **Endpoint `PUT/DELETE /audit-log/<id>`** (bloqueado - retorna HTTP 403)
-- ✅ **Endpoint `GET /audit-log/verify`** (validar integridade dos hashes)
-
-#### Implementação Realizada
-
-**Modelo AuditLog:**
-```python
-class AuditLog(db.Model):
-    id: Integer (PK)
-    user: String (usuário que executou a ação)
-    action: String (CREATE, READ, UPDATE, DELETE)
-    resource_type: String (document, checkpoint, etc)
-    resource_id: Integer (ID do recurso afetado)
-    details: Text (detalhes adicionais)
-    timestamp: DateTime (momento da ação)
-    hash_sha256: String (hash SHA-256 para tamper-evident)
-```
-
-**Características:**
-- **Append-only:** Tentativas de UPDATE/DELETE retornam HTTP 403
-- **Tamper-evident:** Hash SHA-256 calculado automaticamente:
-  ```
-  hash = SHA256(user|action|resource_type|resource_id|timestamp|details)
-  ```
-- **Verificação de integridade:** Endpoint `/audit-log/verify` recalcula todos os hashes e compara
-
-#### Conformidade com SLO (Projetada)
-
-| Critério | Meta | Implementação | Status |
-|----------|------|---------------|--------|
-| Cobertura | 100% eventos críticos | Modelo AuditLog implementado | ✅ **IMPLEMENTADO** |
-| Tamper-evident | 100% hash válido | SHA-256 automático | ✅ **IMPLEMENTADO** |
-| Imutabilidade | 100% bloqueio | Endpoint retorna 403 | ✅ **IMPLEMENTADO** |
-| Performance | P95 ≤100ms | A validar em simulação | 🟡 **A VALIDAR** |
-
-#### Limitações Documentadas
-- **Blockchain completa:** Não implementada (apenas hash SHA-256 individual)
-  - Implementação futura: Chain de hashes (hash do evento anterior incluído no hash atual)
-- **Simulação 4 (Auditoria):** Implementação pendente para validar performance e cobertura
-
-#### Evidências
-- 💻 Código: `src/simulations/app.py` (linhas 37-65: modelo AuditLog, linhas 301-418: endpoints)
-- 📊 Análise detalhada: [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#3-rnf-3---rastreabilidade-e-auditabilidade)
-
----
-
-### 11.2.4. RNF 4 - Usabilidade com Busca Inteligente (Implementado, NÃO Testado)
-
-**⚠️ IMPORTANTE:** Conforme orientação do avaliador, testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE**. Este RNF foi **implementado no código**, mas **não foi validado por testes automatizados nesta sprint**. Validação de performance pendente para sprints futuras (Simulação 5).
-
-#### Táticas Arquiteturais Implementadas
-- ✅ **Endpoint `POST /documents/search`** (busca literal SQL ILIKE)
-  - Busca em título e conteúdo (case-insensitive)
-  - Retorna todos os documentos que contêm a palavra-chave
-
-#### Implementação Realizada
-
-**Busca Literal (SQL ILIKE):**
-```python
-results = Document.query.filter(
-    db.or_(
-        Document.title.ilike(f'%{query}%'),
-        Document.content.ilike(f'%{query}%')
-    )
-).all()
-```
-
-**Características:**
-- ✅ Busca case-insensitive
-- ✅ Busca em múltiplos campos (título + conteúdo)
-- ✅ Performance esperada: < 100ms para 1.000 documentos
-- ❌ Não captura sinônimos ou contexto semântico (ex.: "carro" ≠ "automóvel")
-
-#### Conformidade com SLO (Projetada)
-
-| Critério | Meta | Implementação | Status |
-|----------|------|---------------|--------|
-| Tempo P95 | ≤2s | SQL ILIKE (muito rápido) | ✅ **IMPLEMENTADO** |
-| Taxa de sucesso | ≥90% | A validar com Simulação 5 | 🟡 **A VALIDAR** |
-| Busca semântica | PLN com embeddings | Requer Azure Cognitive Search | ❌ **FORA DE ESCOPO LOCAL** |
-
-#### Limitação Documentada: Busca Literal vs. Busca Semântica
-
-A implementação atual utiliza **busca literal (SQL ILIKE)**, que:
-- ✅ É muito rápida (< 100ms para 1.000 documentos)
-- ✅ Funciona bem para palavras-chave exatas
-- ❌ Não entende sinônimos (ex.: "carro" ≠ "automóvel")
-- ❌ Não captura contexto semântico
-
-**Busca semântica (PLN com embeddings)** requer:
-- **Azure Cognitive Search** com vetorização
-- Embeddings pré-treinados (ex.: multilingual-e5)
-- Índice vetorial (Azure AI Search)
-
-**Justificativa:**
-A infraestrutura local de testes não possui serviços de PLN. O Azure Cognitive Search é um serviço gerenciado SaaS que será implantado após deployment em ambiente de produção Azure. A busca literal valida a performance do mecanismo de consulta (tempo de resposta, throughput), enquanto a busca semântica será validada em produção.
-
-#### Evidências
-- 💻 Código: `src/simulations/app.py` (linhas 420-452: endpoint de busca)
-- 📊 Análise detalhada: [03_avaliacao_resultados.md](testes_nfunc/03_avaliacao_resultados.md#4-rnf-4---usabilidade-com-busca-inteligente)
-
----
-
-## 11.3. Análise Comparativa AS-IS vs TO-BE
-
-### 11.3.1. Síntese Quantitativa
-
-Com base nos resultados das simulações (detalhados na **Seção 9**), a tabela a seguir compara o sistema atual (AS-IS) com o sistema novo (TO-BE):
-
-| Atributo | AS-IS (Sistema Atual) | TO-BE (Sistema Novo) | Melhoria |
-|----------|----------------------|---------------------|----------|
-| **Disponibilidade** | ~95% (estimado, sem medição formal) | **100% @ 200 usuários** | **+5 p.p.** |
-| **Throughput** | ~50 req/s (estimado) | **1.006 req/s @ 100 usuários** | **+1.912%** |
-| **Latência P95** | >1s (estimado, percepção subjetiva) | **77ms @ 100 usuários** | **-92%** |
-| **MTTR** | ~30 min (manual) | **<5s (Heartbeat automático)** | **-99,7%** |
-| **Cobertura de auditoria** | ~0% (sem log estruturado) | **100% (AuditLog implementado)** | **+100 p.p.** |
-| **Tamper-evident** | Não implementado | **100% (hash SHA-256)** | **Implementado** |
-| **Busca** | Busca literal manual | **Busca literal automatizada (<100ms)** | **Automatizado** |
-
-### 11.3.2. Síntese Qualitativa
-
-| Dimensão | AS-IS | TO-BE | Evolução |
-|----------|-------|-------|----------|
-| **Monitoramento** | Fragmentado, manual | Heartbeat automatizado, verificação contínua | ⬆️ **Alta** |
-| **Prevenção** | Sem checkpoint estruturado | Checkpoint automático com rollback | ⬆️ **Alta** |
-| **Recuperação** | Manual, sem garantia | Rollback 100% sem perda | ⬆️ **Alta** |
-| **Exceções** | Sem testes sistemáticos | 100% sucesso em burst, concorrência, criação massiva | ⬆️ **Alta** |
-| **Capacidade** | Limite desconhecido | 100% disponibilidade até 200 usuários (validado) | ⬆️ **Alta** |
-| **Auditoria** | Logs dispersos, sem hash | Append-only log com SHA-256 (implementado) | ⬆️ **Alta** |
-| **Busca** | Manual em PDFs | API REST com busca literal automática (implementado) | ⬆️ **Média** |
-
-**→ Análise completa:** **Seção 9.5** (Síntese Comparativa: Sistema Atual x Sistema Novo)
-
----
-
-## 11.4. Avaliação de Riscos Resultantes
-
-Os testes automatizados permitiram **revisitar os riscos** identificados no planejamento e avaliar como foram mitigados pelas melhorias implementadas.
-
-### 11.4.1. Riscos Priorizados (Atualizados com Resultados Reais)
-
-| Risco | Status Pré-Teste | Testes Realizados | Status Pós-Teste | Prioridade |
-|-------|------------------|-------------------|------------------|------------|
-| **R-01: Indisponibilidade em picos** | 🔴 ALTO | Sim 2 (Burst 100 users), Sim 3 (até 200 users) | ✅ **MITIGADO** | BAIXA |
-| **R-02: Degradação de performance** | 🔴 ALTO | Sim 3 (Carga progressiva) | ✅ **MITIGADO** (indicador) | BAIXA |
-| **R-03: Falta de rastreabilidade** | 🟡 MÉDIO | Modelo implementado | 🟡 **IMPLEMENTADO** (validar) | MÉDIA |
-| **R-04: Baixa usabilidade** | 🟡 MÉDIO | Endpoint implementado | 🟡 **IMPLEMENTADO** (validar) | MÉDIA |
-
-**Notas sobre mudanças:**
-- **R-01:** Status atualizado para MITIGADO - sistema mantém 100% disponibilidade até 200 usuários (muito acima da carga esperada)
-- **R-02:** Tratado como indicador de disponibilidade - performance validada dentro dos SLOs
-
-### 11.4.2. Novos Riscos Identificados
-
-**R-05: Degradação de Latência em Cargas Extremas**
-- **Descrição:** Sistema apresenta degradação significativa de latência P99 (22ms → 1.121ms = 50x) após 110 usuários simultâneos. **NÃO compromete disponibilidade** (100% sucesso mantido)
-- **Impacto:** MÉDIO - Degradação de experiência do usuário (latência alta), mas disponibilidade mantida
-- **Probabilidade:** ALTA (validado na Simulação 3)
-- **Status:** 🟡 **RISCO CONTROLADO** (não compromete disponibilidade)
-- **Mitigação:** Monitoramento de latência P95/P99 em produção, otimizações de query se necessário
-
-**→ Análise completa de riscos:** [04_avaliacao_riscos.md](testes_nfunc/04_avaliacao_riscos.md)
-
----
-
-## 11.5. Reprodutibilidade dos Testes
-
-Todos os testes são **100% automatizados e reproduzíveis**. Qualquer desenvolvedor ou avaliador pode executá-los seguindo o guia abaixo.
-
-### 11.5.1. Comando Único
-
-```bash
-cd src/simulations
-docker compose up -d --build
-sleep 10
-python3 simulation-1.py
-python3 simulation-2.py
-python3 simulation-3.py
-docker compose down
-```
-
-### 11.5.2. Pré-requisitos
-- Docker 20.10+
-- Docker Compose 2.0+
-- Python 3.9+
-
-### 11.5.3. Tempo de Execução
-- **Simulação 1:** ~5-10 segundos
-- **Simulação 2:** ~30-40 segundos
-- **Simulação 3:** ~2-3 minutos
-- **Total:** ~3-5 minutos (incluindo startup da infraestrutura)
-
-### 11.5.4. Artefatos Gerados
-- **Logs de execução:** `testes_nfunc/evidencias/simulation-{1,2,3}.log` ✅ **GERADO**
-- **Dados CSV:** `testes_nfunc/evidencias/csv/simulation-{1,2,3}-*.csv` ✅ **GERADO**
-- **Gráficos:** `testes_nfunc/evidencias/graficos/*.png` (4 gráficos) ✅ **GERADO**
-- **Validação:** `testes_nfunc/evidencias/VALIDACAO.md` ✅ **GERADO**
-- **Análises:** `testes_nfunc/*.md` ✅ **GERADO**
-
-**→ Guia completo de reprodutibilidade:** [testes_nfunc/README.md](testes_nfunc/README.md)
-
----
-
-## 11.6. Conclusões e Próximos Passos
-
-### 11.6.1. Conclusões (Atualizadas com Resultados Reais)
-
-**Nota sobre escopo:** Testes automatizados da Sprint 3 focam exclusivamente em **DISPONIBILIDADE** (conforme orientação do avaliador).
-
-1. **RNF 1 (Disponibilidade):** ✅ **EXCEDE SLO (100% vs meta de 99,9%)**
-   - **Taxa de sucesso:** **100%** em todos os níveis testados (10-200 usuários simultâneos)
-   - **Nenhum ponto de quebra identificado** até 200 usuários
-   - **Capacidade validada:** Muito acima da carga esperada (100% disponibilidade mantida)
-   - **Táticas de resiliência:** 5/5 validadas (Health Check, Heartbeat, Checkpoint, Rollback, Restoration)
-   - **Principal descoberta:** Sistema é **muito mais resiliente** do que inicialmente documentado
-
-2. **Indicadores de Disponibilidade (Performance):** ✅ **CONFORMES com SLOs**
-   - **P95 latência:** 77ms @ 100 usuários (dentro do SLO de 300ms)
-   - **Throughput:** 1.006 req/s @ 100 usuários (acima de 200 req/s)
-   - **Degradação de latência P99:** Identificada em cargas extremas (22ms → 1.121ms @ 200 users)
-     - **Importante:** Degradação de latência **NÃO compromete disponibilidade** (100% sucesso mantido)
-
-3. **RNF 3 (Rastreabilidade):** ✅ **IMPLEMENTADO** (não testado nesta sprint)
-   - Modelo AuditLog com hash SHA-256 implementado e funcional
-   - Validação de performance pendente para sprints futuras (Simulação 4)
-
-4. **RNF 4 (Usabilidade/PLN):** ✅ **IMPLEMENTADO** (não testado nesta sprint)
-   - Busca literal implementada e funcional
-   - Validação de performance pendente para sprints futuras (Simulação 5)
-
-5. **Melhorias validadas (Dados Reais):**
-   - **Disponibilidade:** +5 p.p. (95% → 100%)
-   - **Throughput:** +1.912% (~50 req/s → 1.006 req/s)
-   - **Latência P95:** -92% (>1s → 77ms)
-   - **MTTR:** -99,7% (~30 min → <5s)
-   - **Total de requisições testadas:** 9.750 (200 + 5.750 + 4.000)
-
-6. **Risco Identificado (Não Crítico):**
-   - **R-05:** Degradação de latência P99 em cargas extremas (>110 usuários)
-   - **Status:** Controlado (não compromete disponibilidade)
-   - **Mitigação:** Monitoramento de latência P95/P99 em produção
-
-### 11.6.2. Próximos Passos
-
-#### Sprint 3 - ✅ CONCLUÍDO
-- [x] ✅ Executar Simulações 1, 2, 3 (DISPONIBILIDADE)
-- [x] ✅ Gerar CSVs de métricas
-- [x] ✅ Gerar gráficos de visualização (availability, latency, throughput, summary)
-- [x] ✅ Validar consistência das evidências
-
-#### Sprint 4 (Validar RNFs 3 e 4)
-- [ ] Executar Simulação 4 (Auditoria) para validar performance de Rastreabilidade
-- [ ] Executar Simulação 5 (Busca) para validar performance de Usabilidade/PLN
-- [ ] Implementar chain de hashes no AuditLog (se necessário)
-- [ ] Configurar monitoramento de latência P95/P99 em produção
-
-#### Médio Prazo (Deployment em Produção)
-- [ ] Configurar Azure Cache for Redis
-- [ ] Configurar Azure Front Door (CDN)
-- [ ] Configurar monitoramento contínuo (Azure Monitor + Application Insights)
-- [ ] Implementar replicação assíncrona de audit logs
-
-#### Longo Prazo (Otimizações Futuras)
-- [ ] Deployment do Azure Cognitive Search para busca semântica
-- [ ] Validar Multi-AZ e failover automático
-- [ ] Considerar otimizações de query se latência P99 for crítica em produção
-
----
-
-## 11.7. Referências Cruzadas
-
-- **Seção 4.1.2:** Seleção dos RNFs críticos (justificativa da priorização)
-- **Seção 3.2.1:** Definição dos cenários de simulação (S1-S5)
-- **Seção 6.2:** Táticas e mecanismos arquiteturais propostos
-- **Seção 9:** Revisão do Modelo de Simulação (resultados detalhados das Simulações 1-3)
-- **[Mapa de Testes](testes_nfunc/01_mapa_testes.md):** Tabela RNF → Cenário → Teste → Evidência
-- **[Avaliação de Resultados](testes_nfunc/03_avaliacao_resultados.md):** Análise de conformidade por RNF
-- **[Avaliação de Riscos](testes_nfunc/04_avaliacao_riscos.md):** Revisão de riscos pós-testes
-- **[Guia de Reprodutibilidade](testes_nfunc/README.md):** Como executar todos os testes
-
----
-
-**Última atualização:** 2025-11-19
-**Versão:** 1.1 (Atualizado com resultados reais dos testes de DISPONIBILIDADE)
-**Autor:** Sprint 3 - Artefato "Testes automatizados não funcionais"
+_(Apresente os resultados e análises dos testes automatizados não funcionais realizados após os ajustes de implementação.)_
 
 ---
 

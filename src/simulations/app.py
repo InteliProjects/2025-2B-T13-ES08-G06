@@ -4,7 +4,6 @@ from datetime import datetime
 import os
 import json
 import time
-import hashlib
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://user:password@db:5432/documents_db')
@@ -18,13 +17,13 @@ last_checkpoint_time = None
 # Modelo do Documento
 class Document(db.Model):
     __tablename__ = 'documents'
-
+    
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     content = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
+    
     def to_dict(self):
         return {
             'id': self.id,
@@ -33,36 +32,6 @@ class Document(db.Model):
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat()
         }
-
-# Modelo de Audit Log (Append-only)
-class AuditLog(db.Model):
-    __tablename__ = 'audit_logs'
-
-    id = db.Column(db.Integer, primary_key=True)
-    user = db.Column(db.String(100), nullable=False)
-    action = db.Column(db.String(50), nullable=False)  # CREATE, READ, UPDATE, DELETE
-    resource_type = db.Column(db.String(50), nullable=False)  # document, checkpoint, etc
-    resource_id = db.Column(db.Integer, nullable=True)
-    details = db.Column(db.Text, nullable=True)
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    hash_sha256 = db.Column(db.String(64), nullable=False)  # Hash para tamper-evident
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'user': self.user,
-            'action': self.action,
-            'resource_type': self.resource_type,
-            'resource_id': self.resource_id,
-            'details': self.details,
-            'timestamp': self.timestamp.isoformat(),
-            'hash_sha256': self.hash_sha256
-        }
-
-    def calculate_hash(self):
-        """Calcula hash SHA-256 do evento para garantir tamper-evident"""
-        data_to_hash = f"{self.user}|{self.action}|{self.resource_type}|{self.resource_id}|{self.timestamp.isoformat()}|{self.details}"
-        return hashlib.sha256(data_to_hash.encode('utf-8')).hexdigest()
 
 # Inicializar banco de dados
 with app.app_context():
@@ -296,159 +265,6 @@ def rollback():
         }), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-# ============ AUDITORIA E RASTREABILIDADE ============
-
-@app.route('/audit-log', methods=['POST'])
-def create_audit_log():
-    """
-    AUDIT LOG - Rastreabilidade
-    Registra um evento de auditoria (append-only)
-    """
-    try:
-        data = request.get_json()
-
-        if not data or 'user' not in data or 'action' not in data or 'resource_type' not in data:
-            return jsonify({
-                'success': False,
-                'error': 'Campos obrigatórios: user, action, resource_type'
-            }), 400
-
-        # Criar entrada de auditoria
-        audit_entry = AuditLog(
-            user=data['user'],
-            action=data['action'],
-            resource_type=data['resource_type'],
-            resource_id=data.get('resource_id'),
-            details=data.get('details', '')
-        )
-
-        # Calcular hash antes de salvar
-        audit_entry.hash_sha256 = audit_entry.calculate_hash()
-
-        db.session.add(audit_entry)
-        db.session.commit()
-
-        return jsonify({
-            'success': True,
-            'message': 'Evento de auditoria registrado',
-            'audit_log': audit_entry.to_dict()
-        }), 201
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-@app.route('/audit-log', methods=['GET'])
-def get_audit_logs():
-    """
-    Listar todos os eventos de auditoria (somente leitura - append-only)
-    """
-    try:
-        # Parâmetros opcionais de filtro
-        user = request.args.get('user')
-        action = request.args.get('action')
-        resource_type = request.args.get('resource_type')
-        limit = request.args.get('limit', type=int)
-
-        query = AuditLog.query.order_by(AuditLog.timestamp.desc())
-
-        if user:
-            query = query.filter_by(user=user)
-        if action:
-            query = query.filter_by(action=action)
-        if resource_type:
-            query = query.filter_by(resource_type=resource_type)
-        if limit:
-            query = query.limit(limit)
-
-        logs = query.all()
-
-        return jsonify({
-            'success': True,
-            'count': len(logs),
-            'audit_logs': [log.to_dict() for log in logs]
-        }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-@app.route('/audit-log/<int:log_id>', methods=['PUT', 'DELETE'])
-def modify_audit_log(log_id):
-    """
-    Bloquear modificação/deleção de logs (append-only enforcement)
-    """
-    return jsonify({
-        'success': False,
-        'error': 'Operação não permitida: Audit Log é append-only (imutável)'
-    }), 403
-
-@app.route('/audit-log/verify', methods=['GET'])
-def verify_audit_logs():
-    """
-    Verificar integridade dos logs de auditoria
-    Recalcula hashes e compara com os armazenados
-    """
-    try:
-        logs = AuditLog.query.all()
-        total = len(logs)
-        valid = 0
-        invalid = 0
-        invalid_ids = []
-
-        for log in logs:
-            expected_hash = log.calculate_hash()
-            if log.hash_sha256 == expected_hash:
-                valid += 1
-            else:
-                invalid += 1
-                invalid_ids.append(log.id)
-
-        integrity = 'VALID' if invalid == 0 else 'COMPROMISED'
-
-        return jsonify({
-            'success': True,
-            'integrity': integrity,
-            'total_logs': total,
-            'valid_logs': valid,
-            'invalid_logs': invalid,
-            'invalid_log_ids': invalid_ids,
-            'message': f'Verificação concluída: {valid}/{total} logs válidos'
-        }), 200
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-# ============ BUSCA (USABILIDADE) ============
-
-@app.route('/documents/search', methods=['POST'])
-def search_documents():
-    """
-    BUSCA - Usabilidade
-    Busca literal em documentos (SQL LIKE)
-    """
-    try:
-        data = request.get_json()
-
-        if not data or 'query' not in data:
-            return jsonify({'success': False, 'error': 'Campo obrigatório: query'}), 400
-
-        search_query = data['query']
-        search_pattern = f'%{search_query}%'
-
-        # Busca em título e conteúdo (ILIKE = case-insensitive no PostgreSQL)
-        results = Document.query.filter(
-            db.or_(
-                Document.title.ilike(search_pattern),
-                Document.content.ilike(search_pattern)
-            )
-        ).all()
-
-        return jsonify({
-            'success': True,
-            'query': search_query,
-            'results_count': len(results),
-            'results': [doc.to_dict() for doc in results]
-        }), 200
-    except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
 if __name__ == '__main__':
