@@ -7,36 +7,41 @@
   </tr>
 </table>
 
-# Nome do Projeto: <nome do projeto>
+# Nome do Projeto: Arquitetura para Agente de IA – Portfólio de Projetos do Metrô
 
-## Nome do Grupo: <nome do grupo>
+## Nome do Grupo: Estação JCPB 
 
 ## Integrantes:
 
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
-- <a href="https://www.linkedin.com/in/username/">Nome</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
+- <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
+- <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
 
 # Sumário
 
 
 
 # 1. Introdução
-_conteúdo_
+
+O projeto **Arquitetura – Portfólio de Projetos do Metrô** tem como foco modernizar o ambiente de gestão de portfólio do PMO Corporativo do Metrô-SP, reduzindo tarefas manuais, aumentando a rastreabilidade e preparando a companhia para integrações futuras com agentes inteligentes.  
+Para sustentar essa visão, é essencial que todo o código desenvolvido siga padrões consistentes, seguros e alinhados aos requisitos não funcionais priorizados (disponibilidade, desempenho, rastreabilidade e usabilidade).
+
+Este guia consolida as diretrizes de desenvolvimento que devem ser adotadas pela equipe ao implementar uma arquitetura para serviços, APIs, componentes de frontend e integrações, garantindo qualidade técnica, padronização entre repositórios e facilidade de manutenção ao longo da evolução arquitetural do sistema.
 
 ## 1.1 Objetivo do Documento
 
-Este documento apresenta estabelecer padrões de codificação e práticas de desenvolvimento para garantir a qualidade e a consistência do código.
+Este documento tem como objetivo estabelecer **padrões de codificação**, **padrões de projeto** e **práticas de desenvolvimento** para o sistema de gestão de portfólio do Metrô-SP, garantindo qualidade, segurança, rastreabilidade e consistência em todo o ciclo de desenvolvimento.
 
-Nota: Explicar a importância de seguir padrões de desenvolvimento para facilitar a manutenção, melhorar a legibilidade e promover a colaboração.
+Ao seguir estas diretrizes, a equipe reduz ambiguidades, facilita o trabalho colaborativo, melhora a legibilidade do código e aumenta a previsibilidade de comportamento dos serviços, o que é fundamental em um contexto de alta criticidade operacional e requisitos rígidos de auditoria e conformidade.
 
 # 2. Padrões de Codificação
-_conteúdo_
+
+Os padrões descritos nesta seção devem ser aplicados a todos os módulos do sistema — APIs, serviços de backend, clientes de mensageria, testes automatizados e componentes de frontend.  
+São priorizadas convenções de nomenclatura, formatação, comentários e documentação que favoreçam clareza, simplicidade e aderência às boas práticas de desenvolvimento com TypeScript.
 
 ## 2.1 Naming Conventions
 
@@ -90,20 +95,34 @@ _conteúdo_
   - Configure uma rota, como /api-docs, para que a documentação gerada pelo Swagger seja facilmente acessível aos desenvolvedores e stakeholders.
 
 # 3. Padrões de Projeto
-_conteúdo_
+
+Os padrões de projeto adotados visam garantir **baixa acoplamento**, **alta coesão** e **extensibilidade** dos serviços que compõem a arquitetura (Audit Service, Search Service, Document Service, Monitor Service, entre outros).  
+Sempre que possível, devem ser utilizados padrões reconhecidos para organizar o código, evitar duplicação de lógica e facilitar a evolução incremental do sistema.
 
 ## 3.1 Design Patterns
 
-_Opcionalmente, o grupo pode definir um ou mais design patterns para serem adotados, como forma de exercitarem tipos de solução para problemas/situações recorrentes_
-_Sugestão de leitura: https://refactoring.guru/_
+Para este projeto, os seguintes **design patterns** serão priorizados:
+
+- **Repository**: para encapsular o acesso aos dados em PostgreSQL/Azure SQL, Storage de documentos e Redis, isolando a camada de domínio de detalhes de persistência.
+- **Service Layer**: para concentrar regras de negócio em serviços de aplicação (por exemplo, serviços de auditoria, busca e documentos), evitando lógica complexa em controladores ou handlers de filas.
+- **Adapter**: para integração com serviços externos e de infraestrutura (Azure Service Bus, Azure Cognitive Search, APIs internas do Metrô, SharePoint), traduzindo modelos e contratos externos para objetos internos.
+- **Circuit Breaker e Retry** (padrões de resiliência): para chamadas entre serviços e a recursos externos, respeitando as estratégias definidas para disponibilidade e tolerância a falhas.
+
+O uso desses padrões deve ser documentado nos principais serviços, de forma que novos membros da equipe consigam compreender rapidamente a organização do código e os pontos de extensão planejados.
 
 ## 3.2 Arquitetura de Software
 
-- Utilize a Arquitetura de Três Camadas: Separe a lógica de negócios (Camada de Negócios), a interface do usuário (Camada de Apresentção) e o acesso aos dados (Camada de Dados).
-  - Exemplo: Em uma aplicação Angular, utilize serviços para lógica de negócios, componentes para a interface e controladores para gerenciar a interação.
+- A arquitetura adotada segue uma **estrutura em camadas**, alinhada à visão definida no documento de projeto:
+  - **Camada de Apresentação**: portal e interface web (ex.: frontend em Angular/SharePoint) responsáveis pela experiência do usuário do PMO e pela exposição de dashboards e funcionalidades de busca.
+  - **Camada de Negócios/Serviços**: composta por microserviços e APIs (por exemplo, Audit Service, Search Service, Document Service e Monitor Service), implementados em Node.js com TypeScript, onde residem as regras de negócio, validações e orquestração de fluxos.
+  - **Camada de Dados e Infraestrutura**: engloba bancos relacionais (PostgreSQL/Azure SQL), Storage de documentos, Redis (cache), filas/mensageria (Azure Service Bus), além de componentes de observabilidade e telemetria.
+
+Cada camada deve se comunicar apenas por interfaces bem definidas (APIs, mensagens, DTOs), mantendo baixo acoplamento e permitindo que o sistema evolua de forma incremental, com substituição ou escalonamento de serviços de maneira isolada.
 
 # 4. Práticas de Desenvolvimento
-_conteúdo_
+
+As práticas descritas nesta seção orientam como o time deve organizar o trabalho diário de desenvolvimento, incluindo estratégia de testes, revisão de código, uso de ferramentas de qualidade e integração com o pipeline de CI/CD.  
+O objetivo é garantir que as entregas sejam frequentes, testáveis e rastreáveis, reduzindo riscos de regressão e problemas em produção.
 
 ## 4.1 Testes Automatizados
 

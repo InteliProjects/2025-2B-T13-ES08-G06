@@ -1744,17 +1744,685 @@ Esta subseção conecta as **táticas arquiteturais** (Seção 7.2.1) às **muda
 ---
 
 # 8. Implementação dos Mecanismos Arquiteturais
-_(Descreva brevemente a implementação prática das táticas e componentes arquiteturais definidos.)_
+
+## 8.1 Especificação dos Testes Não Funcionais dos Componentes (TDD)
+
+Esta subseção apresenta a especificação dos testes não funcionais voltados à validação dos mecanismos arquiteturais que controlam os Requisitos Não Funcionais (RNFs) do sistema.  
+Os testes seguem a abordagem de **Desenvolvimento Orientado a Testes (TDD)**, garantindo que as táticas arquiteturais implementadas sejam verificáveis, consistentes e mensuráveis.
+
+### 8.1.1 Definição de Cenários de Teste (TDD)  
+
+Os cenários de teste foram definidos para validar o comportamento dos mecanismos e componentes responsáveis por assegurar os RNFs críticos da solução.  
+Cada cenário contempla entradas, saídas esperadas, condições de execução e casos de borda, buscando cobrir situações normais e anômalas de operação.
+
+**a) Disponibilidade / Confiabilidade**
+- **Objetivo:** validar a manutenção do serviço em ambientes multi-AZ e o acionamento de rotinas de failover automático.  
+- **Entradas:** simulação de interrupção em uma zona de disponibilidade e latência de rede superior a 1s.  
+- **Saídas esperadas:** failover concluído em menos de 15 min (RPO ≤ 15 min) e reestabelecimento do fluxo em zona redundante sem perda de dados.  
+- **Condições de execução:** health checks a cada 5 s com monitoramento via Azure Monitor.  
+- **Edge cases:** falha simultânea em duas zonas; atraso no reprocessamento automatizado.  
+
+**b) Escalabilidade / Evolutividade**
+- **Objetivo:** avaliar a capacidade do sistema em lidar com variação de carga e autoscaling dinâmico.  
+- **Entradas:** geração de picos de 2 000 a 4 000 requisições por segundo.  
+- **Saídas esperadas:** aumento automático de instâncias e redistribuição da carga com latência p95 inferior a 3 s.  
+- **Condições de execução:** filas Power Automate + Azure Service Bus em operação contínua; monitoramento de throughput e uso de CPU/memória.  
+- **Edge cases:** saturação de fila; redis com cache miss superior a 30%.  
+
+**c) Rastreabilidade / Accountability**
+- **Objetivo:** garantir a criação, correlação e auditoria de logs estruturados para todas as ações de usuários autenticados.  
+- **Entradas:** execução de operações CRUD por múltiplos usuários simultâneos via SharePoint/Power Apps.  
+- **Saídas esperadas:** geração de logs em formato estruturado, registro imutável em Purview e correlação em Log Analytics (KQL).  
+- **Condições de execução:** autenticação via Azure AD (OIDC) e hash SHA-256 aplicado aos registros.  
+- **Edge cases:** desconexão de sessão durante operação; duplicação de log.  
+
+**d) Integridade de Dados**
+- **Objetivo:** confirmar a consistência e o rollback automático em caso de divergência detectada.  
+- **Entradas:** inserção proposital de registros com checksum incorreto e inconsistências entre SharePoint e Azure SQL.  
+- **Saídas esperadas:** detecção de divergência, disparo de alerta via Power Automate e rollback do registro inválido.  
+- **Condições de execução:** rotina de verificação periódica com comparador de checksums (SHA-256 ou CRC32).  
+- **Edge cases:** falha de notificação no fluxo Power Automate; múltiplas divergências simultâneas.  
+
+**e) Usabilidade / Experiência**
+- **Objetivo:** validar o desempenho da interface e a responsividade das buscas no front-end.  
+- **Entradas:** consultas sequenciais e paralelas por 50 usuários simultâneos.  
+- **Saídas esperadas:** tempo médio de resposta inferior a 3 s, sucesso na primeira busca ≥ 70%, taxa de abandono ≤ 30%.  
+- **Condições de execução:** monitoramento via Application Insights e Power BI Telemetry.  
+- **Edge cases:** buscas com sinônimos inexistentes; falha na comunicação com o modelo de busca semântica.  
 
 ---
 
-## 8.1 Testes e Validação dos Mecanismos
-_(Resuma os testes automatizados criados para validar os mecanismos implementados e indique onde estão localizados no repositório.)_
+### 8.1.2 Especificação dos Critérios de Aceitação dos Testes  
+
+Os critérios de aceitação determinam os limiares de sucesso e as condições de falha para cada teste automatizado.  
+Eles foram definidos considerando as metas operacionais estabelecidas no novo modelo arquitetural e os parâmetros de confiabilidade exigidos pelos RNFs.
+
+**Critérios Globais**
+| Dimensão | Critério de Aceitação |
+|-----------|----------------------|
+| **Cobertura de código** | ≥ 80% de linhas e ≥ 70% de branches nos módulos testáveis. |
+| **Confiabilidade dos mecanismos** | Falhas recuperadas automaticamente ≤ 15 min (RPO ≤ 15 min). |
+| **Tempo de resposta (p95)** | ≤ 3 s em cenários de carga nominal. |
+| **Taxa de erro** | ≤ 0,5% em requisições processadas. |
+| **Disponibilidade** | ≥ 99,5% de uptime contínuo. |
+| **Cache hit-rate** | ≥ 70% sob operação nominal. |
+| **Validação de integridade** | 100% das divergências detectadas disparam rollback e alerta. |
+| **Telemetria e logs** | 100% das operações críticas registradas. |
+| **Usabilidade** | Tempo médio de carregamento de interface ≤ 3 s; taxa de abandono ≤ 30%. |
+| **Segurança de acesso** | Autenticação via Azure AD (OIDC + MFA) obrigatória; ausência de registros anônimos. |
+
+<br>
+
+**Critérios Específicos por RNF**
+| RNF | Métrica de sucesso | Condição de falha |
+|-----|--------------------|-------------------|
+| **Disponibilidade** | Failover automático em ≤ 15 min; nenhuma perda de dados | Falha simultânea não detectada ou reprocessamento incompleto |
+| **Escalabilidade** | p95 ≤ 3 s; aumento automático de instâncias; fila normalizada em ≤ 60 s | Saturação de fila ou latência acima do limiar |
+| **Rastreabilidade** | 100% das ações auditadas e correlacionáveis por ID | Logs ausentes, duplicados ou inconsistentes |
+| **Integridade de Dados** | Divergências identificadas e revertidas automaticamente | Registro inconsistente persistente após 1 ciclo de verificação |
+| **Usabilidade** | p95 de busca ≤ 3 s; sucesso na primeira tentativa ≥ 70% | Taxa de abandono > 30% ou tempo médio > 5 s |
+
+Esses critérios serão utilizados como **baseline de aceitação técnica** nas execuções futuras dos testes automatizados e na análise dos resultados de desempenho e confiabilidade.
+
+### 8.1.3 Identificação dos Cenários de Teste Relevantes por Mecanismo/Componente  
+
+Os cenários de teste relevantes foram identificados com base nos mecanismos arquiteturais descritos na seção 6.2, considerando a criticidade, o impacto arquitetural e a abrangência dos RNFs associados.  
+Os testes foram classificados por tipo (unitário, integração, desempenho e confiabilidade) e priorizados segundo sua relevância operacional.
+
+| Mecanismo / Componente | RNF Associado | Tipo de Teste | Objetivo Principal | Impacto Arquitetural | Prioridade |
+|-------------------------|----------------|----------------|--------------------|----------------------|-------------|
+| **Traffic Manager + Autoscaling** | Disponibilidade / Escalabilidade | Integração / Carga | Validar failover automático e redistribuição de carga | Garante continuidade e resiliência multi-AZ | Alta |
+| **Circuit Breaker (50%/30s)** | Disponibilidade | Integração | Evitar sobrecarga em falhas de conectores e garantir retentativas controladas | Isolamento de falhas em componentes externos | Alta |
+| **Checksum Monitor + Rollback Automático** | Integridade de Dados | Unitário / Integração | Detectar e reverter inconsistências entre SharePoint, Power BI e SQL | Assegura consistência e confiança nos dados | Alta |
+| **Redis / Fabric Cache** | Escalabilidade / Desempenho | Desempenho / Carga | Garantir latência p95 < 3 s e hit-rate ≥ 70% | Reduz consultas ao banco e melhora tempo de resposta | Média |
+| **Purview + Log Analytics (KQL)** | Rastreabilidade / Accountability | Integração | Correlacionar logs e detectar ações fora do padrão | Sustenta auditoria e compliance interno | Alta |
+| **Application Insights + Power BI Telemetry** | Usabilidade / Experiência | Desempenho / Observabilidade | Mensurar tempo de resposta e taxa de abandono | Avalia experiência do usuário e engajamento | Média |
+| **Power Automate + Service Bus** | Escalabilidade / Evolutividade | Integração | Garantir reprocessamento de mensagens e throughput estável | Evita gargalos e perdas sob carga | Alta |
+| **Azure Monitor + Teams Alerts** | Disponibilidade / Confiabilidade | Integração / Observabilidade | Emitir alertas automáticos de falha e restabelecimento | Melhora capacidade reativa do time de operação | Alta |
+
+
+Os cenários acima asseguram a cobertura integral dos RNFs do sistema, contemplando desde a resiliência operacional e recuperação de falhas até a rastreabilidade e experiência do usuário.  
+Essa priorização permite validar de forma controlada o desempenho e a robustez da arquitetura antes da execução de simulações mais complexas.
+
+---
+
+# Implementação dos Mecanismos Arquiteturais em FastAPI
+
+Este documento descreve a implementação simples e funcional dos mecanismos arquiteturais para rastreabilidade, integridade de dados e disponibilidade, utilizando FastAPI em Python. Cada mecanismo é implementado como uma API separada, containerizada com Docker, e orquestrada via Docker Compose. O foco é em simplicidade, compactação e testabilidade via terminal (usando `curl`).
+
+O projeto simula operações CRUD em documentos (armazenados como arquivos `.txt`), com autenticação básica (email/senha cadastrados em SQLite). Cada API roda em uma porta diferente e pode ser testada independentemente.
+
+## Estrutura do Projeto
+
+A estrutura de pastas e arquivos está diretório raiz do projeto (`architecture/`):
+
+```
+architecture/
+├── docker-compose.yml          # Arquivo de orquestração Docker
+├── rastreabilidade/
+│   ├── app.py                  # Código da API de Rastreabilidade
+│   └── Dockerfile              # Dockerfile para build da imagem
+├── integridade_dados/
+│   ├── app.py                  # Código da API de Integridade de Dados
+│   └── Dockerfile              # Dockerfile para build da imagem
+└── disponibilidade/
+    ├── app.py                  # Código da API de Disponibilidade
+    └── Dockerfile              # Dockerfile para build da imagem
+```
+
+
+
+## Pré-requisitos
+
+- **Docker e Docker Compose**: Instale o Docker (incluindo Docker Compose) no seu ambiente. Verifique com `docker --version` e `docker compose --version`.
+- **Python**: Não é necessário para rodar (pois usa Docker), mas útil para desenvolvimento local.
+- **Terminal/Shell**: Para executar comandos `docker` e `curl`.
+- **Portas Livres**: Certifique-se de que as portas 8001, 8002 e 8003 estejam livres no host.
+
+## Como Rodar o Projeto
+
+1. **Navegue para a raiz do projeto**:
+   ```
+   cd architecture
+   ```
+
+2. **Build e Inicie os Containers**:
+   ```
+   docker compose up --build
+   ```
+   - Isso constrói as imagens Docker para cada serviço e inicia os containers.
+   - Os serviços estarão disponíveis em:
+     - Rastreabilidade: `http://localhost:8001`
+     - Integridade de Dados: `http://localhost:8002`
+     - Disponibilidade: `http://localhost:8003`
+   - Para parar: Pressione `Ctrl+C` ou execute `docker compose down` em outro terminal.
+
+3. **Volumes e Persistência**:
+   - Os volumes montados permitem que arquivos `.txt`, `db.sqlite` e `logs.txt` sejam persistidos no host (nas pastas correspondentes).
+   - Para depuração, acesse as pastas no host para inspecionar arquivos gerados.
+
+## Testando Cada Mecanismo Arquitetural
+
+Todos os testes são feitos via `curl` no terminal. Certifique-se de que os serviços estejam rodando (via `docker compose up`).
+
+- **Autenticação**: Todos os endpoints (exceto `/register` e `/health` em disponibilidade) requerem `email` e `password` como query params. Use um usuário registrado (ex: `test@example.com` / `pass`).
+- **Fluxo Geral**: Sempre registre um usuário primeiro. Use `testdoc` como nome de documento exemplo e `Conteudo%20inicial` como conteúdo (URL-encoded).
+- **Observações**:
+  - Respostas são em JSON.
+  - Para erros: Verifique o status HTTP (ex: 401 para auth inválida).
+  - Execute em um terminal separado enquanto os containers rodam.
+
+### Testando Rastreabilidade (Porta 8001)
+
+Esta API registra logs de todas as ações CRUD em `logs.txt`. Após operações, visualize os logs para confirmar rastreabilidade.
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8001/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Listar documentos**:
+   ```
+   curl "http://localhost:8001/documents?email=test@example.com&password=pass"
+   ```
+
+3. **Criar um documento**:
+   ```
+   curl -X POST "http://localhost:8001/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+4. **Ler um documento**:
+   ```
+   curl "http://localhost:8001/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+5. **Atualizar um documento**:
+   ```
+   curl -X PUT "http://localhost:8001/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+6. **Deletar um documento**:
+   ```
+   curl -X DELETE "http://localhost:8001/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+7. **Visualizar logs**:
+   ```
+   curl "http://localhost:8001/logs?email=test@example.com&password=pass"
+   ```
+
+**Teste de Rastreabilidade**: Após CRUD, o `/logs` deve mostrar entradas como "User test@example.com performed create on testdoc".
+
+### Testando Integridade de Dados (Porta 8002)
+
+Esta API verifica checksum (SHA-256) em leituras/atualizações para detectar corrupção. Para simular falha: Edite manualmente `testdoc.txt` na pasta `./integridade_dados` e tente ler/atualizar.
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8002/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Listar documentos**:
+   ```
+   curl "http://localhost:8002/documents?email=test@example.com&password=pass"
+   ```
+
+3. **Criar um documento**:
+   ```
+   curl -X POST "http://localhost:8002/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+4. **Ler um documento** (verifica integridade):
+   ```
+   curl "http://localhost:8002/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+5. **Atualizar um documento** (verifica integridade antes):
+   ```
+   curl -X PUT "http://localhost:8002/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+6. **Deletar um documento**:
+   ```
+   curl -X DELETE "http://localhost:8002/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+**Teste de Integridade**: Após criar, edite `testdoc.txt` manualmente (ex: adicione texto). Tente ler: Deve retornar erro 400 ("Integrity check failed").
+
+### Testando Disponibilidade (Porta 8003)
+
+Esta API simula falhas aleatórias (~10%) em autenticação e health check para testar resiliência. Execute comandos múltiplas vezes para observar falhas (HTTP 503).
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8003/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Verificar health check**:
+   ```
+   curl "http://localhost:8003/health"
+   ```
+
+3. **Listar documentos** (pode falhar aleatoriamente):
+   ```
+   curl "http://localhost:8003/documents?email=test@example.com&password=pass"
+   ```
+
+4. **Criar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X POST "http://localhost:8003/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+5. **Ler um documento** (pode falhar aleatoriamente):
+   ```
+   curl "http://localhost:8003/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+6. **Atualizar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X PUT "http://localhost:8003/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+7. **Deletar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X DELETE "http://localhost:8003/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+**Teste de Disponibilidade**: Repita chamadas ao `/health` ou CRUD: Em ~10% dos casos, deve retornar 503 ("Service temporarily unavailable" ou "Unhealthy").
+
+## Depuração e Considerações
+
+- **Logs e Arquivos**: Acesse as pastas no host para ver `logs.txt` (rastreabilidade), `db.sqlite` e `.txt` files.
+- **Segurança**: Esta é uma implementação simples; em produção, use autenticação segura (ex: JWT) e HTTPS.
+- **Extensões**: Para escalar, adicione Redis/Azure equivalents como mencionado na spec original.
+- **Problemas Comuns**: Se portas conflitam, edite `docker-compose.yml`. Para rebuild: `docker compose down && docker compose up --build`.
+
+Este documento é auto-contido para copiar/colar em um arquivo `.md` e integrar ao seu projeto.
 
 ---
 
 # 9. Revisão do Modelo de Simulação do Sistema Novo
-_(Apresente a revisão do modelo de simulação e a comparação entre os resultados do sistema atual e do novo, incluindo condições normais, de exceção e de limite.)_
+
+Esta seção apresenta a revisão do modelo de simulação do **sistema novo**, bem como a **comparação entre o sistema atual (AS-IS) e o sistema novo (TO-BE)** em três perspectivas principais:
+
+1. **Condições normais de operação** (verificação das melhorias e táticas de resiliência).
+2. **Cenários de exceção** (falhas internas, cargas atípicas e situações adversas).
+3. **Condições de limite** (capacidade máxima e ponto de quebra).
+
+As simulações foram executadas sobre uma API mockada representando o sistema novo, com base nos requisitos não funcionais definidos anteriormente, utilizando diferentes perfis de carga e cenários de falha.
+
+---
+
+## 9.1 Visão Geral do Modelo de Simulação
+
+Todas as simulações descritas neste capítulo foram executadas de forma automatizada a partir dos scripts localizados em `src/simulations` no repositório do projeto. Esses scripts implementam os cenários de carga, exceção e limite utilizados nas Simulações 1, 2 e 3.  
+[Link para a pasta `src/simulations`](../src/simulations/)
+
+O modelo de simulação do sistema novo foi estruturado em **três grandes grupos de testes**:
+
+- **Simulação 1 – Verificação de Melhorias e Resiliência**  
+  Foco em validar se as táticas de monitoramento, prevenção e recuperação (Heartbeat, Checkpoint, Rollback) estão corretamente implementadas e se o modelo de simulação reflete o comportamento esperado após as melhorias.
+
+- **Simulação 2 – Cenários de Exceção**  
+  Avaliação do comportamento do sistema sob condições adversas (picos de tráfego, escritas concorrentes, criação massiva de registros e uso intenso de checkpoints), buscando identificar falhas, quebras e pontos fracos.
+
+- **Simulação 3 – Limites de Utilização e Capacidade**  
+  Testes progressivos de carga com aumento gradual de usuários simultâneos para identificar o ponto de degradação e o ponto de quebra, estimando a **capacidade ótima de operação**.
+
+Os resultados obtidos foram confrontados com o funcionamento do sistema atual, que possui **monitoramento fragmentado e predominantemente manual**, sem mecanismos explícitos de checkpoint/rollback e sem definição clara de limites de capacidade. Assim, o modelo de simulação do sistema novo também serve como **instrumento de calibração** para os parâmetros de operação (ex.: número máximo de usuários simultâneos, thresholds de alerta, etc.).
+
+---
+
+## 9.2 Simulação 1 – Verificação das Melhorias e Táticas de Resiliência
+
+### 9.2.1 Objetivo e Configuração
+
+**Objetivo:**  
+Validar se o sistema novo implementa corretamente as táticas de resiliência definidas (monitoramento, prevenção e recuperação) e se o modelo de simulação reflete as alterações realizadas na arquitetura.
+
+**Configuração de teste:**
+
+- **Carga:** LEVE (≈10 usuários, 200 requisições).
+- **Escopo:** Operações de leitura e escrita em documentos.
+- **Táticas testadas:**
+  - **Heartbeat** (Monitoramento)
+  - **Checkpoint** (Prevenção)
+  - **Rollback** (Recuperação)
+
+### 9.2.2 Resultados Observados
+
+A simulação foi conduzida em oito fases principais:
+
+1. **Verificações iniciais (Health + Heartbeat)**  
+   - API respondeu como **saudável**.  
+   - Heartbeat retornou `Status: alive`, com:
+     - Banco de dados: `connected`
+     - Quantidade inicial de documentos: **12.709**
+
+2. **Captura do estado inicial**  
+   - Estado inicial do sistema registrado com **12.709 documentos**.
+
+3. **Criação de Checkpoint (Prevenção)**  
+   - Checkpoint criado com sucesso: `checkpoint_1763406684`  
+   - Estado persistido:
+     - Documentos salvos: **12.709**
+     - Timestamp: `2025-11-17T19:11:24.692267`
+
+4. **Modificação do estado do sistema**  
+   - Foram realizadas operações de atualização:
+     - Criados: **5 documentos**
+     - Atualizados: **3 documentos**
+   - Estado modificado: **12.709 → 12.714 documentos**
+
+5. **Verificação das mudanças**  
+   - Diferença de +5 documentos confirmada (coerente com as operações realizadas).
+
+6. **Execução do Rollback (Recuperação)**  
+   - Rollback executado com sucesso para o checkpoint criado.
+   - Estado restaurado:
+     - Checkpoint utilizado: `checkpoint_1763406684`
+     - Documentos restaurados: **12.709**
+
+7. **Verificação da restauração**  
+   - Número de documentos após rollback: **12.709**, exatamente igual ao estado inicial.
+
+8. **Verificação final (Heartbeat pós-rollback)**  
+   - Heartbeat continuou respondendo com `Status: alive`.
+   - Banco de dados mantendo-se conectado e com **12.709 documentos**.
+
+**Resumo da Simulação 1:**
+
+- Health: **PASSOU**
+- Heartbeat: **PASSOU**
+- Checkpoint: **PASSOU**
+- Rollback: **PASSOU**
+- Restauração: **PASSOU**
+
+**Taxa de sucesso geral:** 100% (5/5 testes passaram).
+
+### 9.2.3 Conclusões em Relação ao Sistema Atual
+
+Comparando com o sistema atual:
+
+- O **sistema novo**:
+  - Implementa um **ciclo completo de resiliência** (monitoramento → prevenção → recuperação).
+  - Garante **reversão consistente de estado** por meio de checkpoints.
+  - Prova, por simulação, que é possível **restaurar o estado sem perda de dados** após alterações.
+
+- Já o **sistema atual**:
+  - Depende de **procedimentos manuais** e monitoramento fragmentado.
+  - Não dispõe de mecanismos explícitos e automatizados de checkpoint/rollback.
+  - Não possui, na prática, meios estruturados para validar se o estado pode ser restaurado após falhas.
+
+Assim, a Simulação 1 demonstra que o modelo de simulação do sistema novo **reflete fielmente as melhorias implementadas** e evidencia um avanço significativo em resiliência em comparação ao ambiente atual.
+
+---
+
+## 9.3 Simulação 2 – Cenários de Exceção
+
+### 9.3.1 Objetivo e Configuração
+
+**Objetivo:**  
+Identificar falhas, quebras e pontos fracos do sistema novo em cenários adversos, simulando exceções como:
+
+- Tráfego em rajada (burst traffic)
+- Escritas concorrentes
+- Criação massiva de documentos
+- Uso intensivo de checkpoints em sequência
+
+**Configuração de carga:**
+
+- **Carga:** MÉDIA com picos e condições adversas
+- **Cenários testados:** 5
+
+### 9.3.2 Cenários Executados
+
+Os seguintes cenários foram simulados:
+
+1. **Cenário 1 – Carga Normal (Baseline)**
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~3,70s  
+
+2. **Cenário 2 – Tráfego em Rajada (Burst Traffic)**
+   - Usuários: 100  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~7,59s  
+
+3. **Cenário 3 – Escritas Concorrentes no Mesmo Documento**
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~2,83s  
+
+4. **Cenário 4 – Criação Massiva de Documentos**
+   - Usuários: 30  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~2,50s  
+
+5. **Cenário 5 – Checkpoints Rápidos Sucessivos**
+   - Usuários: 5  
+   - Requisições por usuário: 30  
+   - Tempo de execução: ~6,32s  
+
+### 9.3.3 Resultados Consolidados
+
+**Estatísticas por cenário:**
+
+- **NORMAL**
+  - Total: 900 requisições
+  - Sucesso: 900 (100,0%)
+  - Erros HTTP/Timeouts/Exceções: 0
+  - Avaliação: **EXCELENTE**
+
+- **BURST**
+  - Total: 3.000 requisições
+  - Sucesso: 3.000 (100,0%)
+  - Erros HTTP/Timeouts/Exceções: 0
+  - Avaliação: **EXCELENTE**
+
+- **CONCURRENT**
+  - Total: 900 requisições
+  - Sucesso: 900 (100,0%)
+  - Erros HTTP/Timeouts/Exceções: 0
+  - Avaliação: **EXCELENTE**
+
+- **MASSIVE_CREATE**
+  - Total: 900 requisições
+  - Sucesso: 900 (100,0%)
+  - Erros HTTP/Timeouts/Exceções: 0
+  - Avaliação: **EXCELENTE**
+
+- **CHECKPOINTS**
+  - Total: 50 requisições
+  - Sucesso: 50 (100,0%)
+  - Erros HTTP/Timeouts/Exceções: 0
+  - Avaliação: **EXCELENTE**
+
+**Resumo global da Simulação 2:**
+
+- Total de requisições: **5.750**
+- Sucessos: **5.750 (100,0%)**
+- Erros HTTP: **0**
+- Timeouts: **0**
+- Exceções: **0**
+- Problemas críticos identificados: **nenhum**
+
+### 9.3.4 Conclusões em Relação ao Sistema Atual
+
+- O **sistema novo** manteve **100% de taxa de sucesso** mesmo sob rajadas de tráfego e cenários tradicionalmente problemáticos (como escritas concorrentes e criação massiva).
+- Os testes não evidenciaram quebra de consistência, erros de concorrência ou indisponibilidade significativa durante os cenários simulados.
+- Em contraste, o **sistema atual**, com monitoramento predominantemente manual e sem mecanismos estruturados para testes de concorrência e picos de carga, não possui:
+  - Evidência consolidada de comportamento sob tráfego em rajada.
+  - Validação sistemática de condições de corrida.
+  - Testes formais com checkpoints sucessivos.
+
+Com isso, a Simulação 2 indica que o sistema novo apresenta **maior robustez operacional e previsibilidade** em cenários de exceção, alinhando-se aos requisitos de disponibilidade e confiabilidade estabelecidos.
+
+---
+
+## 9.4 Simulação 3 – Limites de Utilização e Capacidade do Sistema
+
+### 9.4.1 Objetivo e Configuração
+
+**Objetivo:**  
+Identificar os **limites de utilização** do sistema novo, determinando:
+
+- Capacidade ótima de operação (região com boa performance e 100% de sucesso).
+- Ponto de degradação progressiva da performance.
+- Ponto de quebra (falha crítica na taxa de sucesso).
+
+**Configuração dos testes progressivos:**
+
+- Aumento gradual de **10 até 100 usuários simultâneos**.
+- Entre cada nível, foi incluído intervalo para estabilização.
+- Coleta de métricas de:
+  - Throughput (req/s)
+  - Taxa de sucesso
+  - Tempo médio de resposta
+  - Percentis de latência (P50, P95, P99)
+  - Erros e timeouts
+
+### 9.4.2 Resultados por Nível de Carga
+
+Resumo dos principais níveis (Nível 1 a 10):
+
+- **Nível 1 – 10 usuários**
+  - Throughput: 210,71 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 14 ms (P95: 30 ms)
+
+- **Nível 2 – 20 usuários**
+  - Throughput: 385,36 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 17 ms (P95: 32 ms)
+
+- **Nível 3 – 30 usuários**
+  - Throughput: 426,66 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 34 ms (P95: 47 ms)  
+  - Primeira indicação de **degradação significativa de performance** (aumento relevante do tempo de resposta).
+
+- **Nível 4 – 40 usuários**
+  - Throughput: 430,28 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 56 ms (P95: 69 ms)
+
+- **Nível 5 – 50 usuários**
+  - Throughput: 436,82 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 80 ms (P95: 96 ms)
+
+- **Nível 6 – 60 usuários**
+  - Throughput: 440,95 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 99 ms (P95: 116 ms)
+
+- **Nível 7 – 70 usuários**
+  - Throughput: 434,46 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 124 ms (P95: 141 ms)
+
+- **Nível 8 – 80 usuários**
+  - Throughput: 437,84 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 144 ms (P95: 161 ms)
+
+- **Nível 9 – 90 usuários**
+  - Throughput: 446,52 req/s  
+  - Taxa de sucesso: 100,0%  
+  - Tempo médio: 161 ms (P95: 180 ms)
+
+- **Nível 10 – 100 usuários (Ponto de Quebra)**
+  - Throughput: 657,33 req/s  
+  - Taxa de sucesso: **42,9%**  
+  - Erros: 1.143  
+  - Ponto identificado como **falha crítica do sistema**, levando à interrupção dos testes progressivos.
+
+### 9.4.3 Análise de Degradação
+
+Tomando como **baseline** o cenário com 10 usuários:
+
+- Houve aumento progressivo no **tempo de resposta** a partir de 30 usuários, com incrementos superiores a 100% e marcações explícitas de “degradação significativa de performance”.
+- Apesar disso, a **taxa de sucesso permaneceu em 100% até 90 usuários**, indicando que a aplicação continua funcional, porém com latência crescente.
+- Em 100 usuários, observa-se:
+  - **Queda brusca na taxa de sucesso (42,9%)**
+  - Manutenção de tempos de resposta mais altos
+  - Indicação clara de **ponto de quebra**
+
+### 9.4.4 Capacidade Ótima e Recomendações Operacionais
+
+Com base nos testes:
+
+- **Capacidade ótima (teórica):**
+  - Até **90 usuários simultâneos**, com:
+    - Taxa de sucesso: 100%
+    - Throughput: ~446,52 req/s
+    - P95: 180 ms
+  - Contudo, a partir de 30–40 usuários já há degradação perceptível de latência.
+
+- **Capacidade recomendada (operacional, com margem de segurança):**
+  - Operar com até **72 usuários simultâneos**, garantindo:
+    - Latência ainda controlada
+    - Margem de segurança antes do ponto crítico
+  - Configurar **alertas a partir de 64 usuários**, permitindo ação preventiva antes que o sistema se aproxime do limite.
+
+- **Ponto de quebra:**
+  - 100 usuários simultâneos  
+  - Taxa de sucesso: 42,9%  
+  - Condição considerada **inaceitável** para operação em produção.
+
+### 9.4.5 Conclusões em Relação ao Sistema Atual
+
+- O **sistema novo** passa a ter:
+  - **Limites quantitativos claros** de capacidade (ótima e máxima).
+  - Métricas de throughput, latência e taxa de sucesso por nível de carga.
+  - Recomendação explícita de **limites operacionais e thresholds de alerta**.
+
+- O **sistema atual**, por outro lado:
+  - Não dispõe de estudos prévios formais de capacidade.
+  - Não tem parâmetros consolidados para número máximo de usuários simultâneos.
+  - Depende de percepção empírica de “lentidão” por parte dos usuários e da equipe para identificar saturação.
+
+Essa simulação, portanto, **fecha uma lacuna existente no sistema atual**, fornecendo base para definição de SLO/SLAs e para estratégias de escalabilidade (ex.: auto-scaling antes de 70 usuários).
+
+---
+
+## 9.5 Síntese Comparativa: Sistema Atual x Sistema Novo
+
+A tabela a seguir resume, de forma qualitativa, a comparação entre o **sistema atual** e o **sistema novo**, com base nos resultados das simulações:
+
+| Dimensão                  | Sistema Atual (AS-IS)                                                                 | Sistema Novo (TO-BE) – Resultados das Simulações                         |
+|---------------------------|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| Monitoramento             | Fragmentado, majoritariamente manual; pouca visibilidade em tempo real                | Heartbeat automatizado, verificação de saúde contínua                     |
+| Prevenção (Checkpoint)   | Não há mecanismo estruturado de checkpoint de estado                                   | Checkpoints criados e restaurados com sucesso (Simulação 1)              |
+| Recuperação (Rollback)   | Procedimentos manuais, sem garantia de reversão consistente                            | Rollback funcionando com 100% de sucesso, sem perda de dados             |
+| Cenários de Exceção      | Ausência de testes sistemáticos para burst, concorrência e criação massiva            | 100% de sucesso em todos os cenários adversos simulados (Simulação 2)    |
+| Capacidade / Limite      | Sem estudo formal; limite conhecido apenas empiricamente                               | Limites quantificados: capacidade ótima até 90 usuários, quebra em 100   |
+| Degradação de Performance| Não mensurada; percepção subjetiva de lentidão                                        | Degradação medida por níveis (P95, throughput) e sinalizada a partir de 30 usuários |
+| Definição de SLO/SLAs    | Difícil de especificar devido à falta de métricas consolidadas                         | Base objetiva para definir SLAs de tempo de resposta e disponibilidade    |
+| Resiliência Global       | Baixa previsibilidade frente a falhas internas ou picos                                | Alta previsibilidade, com ciclo completo de monitoramento, prevenção e recuperação validado em simulação |
+
+---
+
+## 9.6 Conclusão da Revisão do Modelo de Simulação
+
+A revisão do modelo de simulação do **sistema novo** demonstra que:
+
+- As **melhorias de resiliência** (Heartbeat, Checkpoint, Rollback) foram implementadas corretamente e se comportam conforme esperado em ambiente simulado.
+- Em **cenários de exceção**, o sistema novo se mantém estável, sem erros ou timeouts, mesmo sob cargas adversas (burst, concorrência, criação massiva e checkpoints sucessivos).
+- Os **limites de utilização** foram claramente identificados, permitindo definir:
+  - Faixa de operação recomendada (até ~72 usuários com margem de segurança).
+  - Ponto de degradação e **ponto de quebra** (100 usuários).
+
+Em comparação com o sistema atual, o sistema novo apresenta:
+
+- **Maior robustez e previsibilidade**,  
+- **Capacidade mensurável**,  
+- **Mecanismos explícitos de recuperação**,  
+- E uma base sólida para definição de **SLO/SLAs** e futuras estratégias de escalabilidade.
+
+Dessa forma, o modelo de simulação não apenas valida as decisões de arquitetura do sistema novo, como também **evidencia, de forma quantitativa e qualitativa, a evolução em relação ao ambiente atual**.
+
 
 ---
 

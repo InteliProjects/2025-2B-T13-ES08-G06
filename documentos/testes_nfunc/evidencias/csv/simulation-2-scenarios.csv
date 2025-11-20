@@ -1,0 +1,11 @@
+simulation,metric,value,unit,target,status,details
+Simulação 2 - Cenário NORMAL,Taxa de Sucesso,100.0,%,95,PASSOU,900/900 requisições
+Simulação 2 - Cenário NORMAL,Total de Requisições,900,req,-,INFO,"Erros: 0, Timeouts: 0"
+Simulação 2 - Cenário BURST,Taxa de Sucesso,100.0,%,95,PASSOU,3000/3000 requisições
+Simulação 2 - Cenário BURST,Total de Requisições,3000,req,-,INFO,"Erros: 0, Timeouts: 0"
+Simulação 2 - Cenário CONCURRENT,Taxa de Sucesso,100.0,%,95,PASSOU,900/900 requisições
+Simulação 2 - Cenário CONCURRENT,Total de Requisições,900,req,-,INFO,"Erros: 0, Timeouts: 0"
+Simulação 2 - Cenário MASSIVE_CREATE,Taxa de Sucesso,100.0,%,95,PASSOU,900/900 requisições
+Simulação 2 - Cenário MASSIVE_CREATE,Total de Requisições,900,req,-,INFO,"Erros: 0, Timeouts: 0"
+Simulação 2 - Cenário CHECKPOINTS,Taxa de Sucesso,100.0,%,95,PASSOU,50/50 requisições
+Simulação 2 - Cenário CHECKPOINTS,Total de Requisições,50,req,-,INFO,"Erros: 0, Timeouts: 0"

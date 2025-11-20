@@ -1,0 +1,7 @@
+simulation,metric,value,unit,target,status,details
+Simulação 1 - Táticas de Resiliência,Taxa de Sucesso das Táticas,100.0,%,100,PASSOU,5/5 táticas funcionando
+Simulação 1 - Health Check,Funcionamento,100,%,100,PASSOU,API saudável
+Simulação 1 - Heartbeat,Funcionamento,100,%,100,PASSOU,Monitoramento ativo
+Simulação 1 - Checkpoint,Funcionamento,100,%,100,PASSOU,Estado preservado
+Simulação 1 - Rollback,Funcionamento,100,%,100,PASSOU,Recuperação bem-sucedida
+Simulação 1 - Restoration,Funcionamento,100,%,100,PASSOU,Sistema restaurado

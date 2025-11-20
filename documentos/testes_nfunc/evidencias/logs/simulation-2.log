@@ -1,0 +1,129 @@
+
+[1m[95m======================================================================[0m
+[1m[95m                   SIMULAÇÃO 2: CENÁRIOS DE EXCEÇÃO                   [0m
+[1m[95m======================================================================[0m
+
+[1mObjetivo:[0m Identificar falhas, quebras e pontos fracos
+[1mCarga:[0m MÉDIA COM PICOS E CONDIÇÕES ADVERSAS
+[1mCenários:[0m 5 cenários de stress diferentes
+
+[92m✓ API disponível. Iniciando testes...
+[0m
+
+[1m[95m======================================================================[0m
+[1m[95m                  CENÁRIO 1: Carga Normal (Baseline)                  [0m
+[1m[95m======================================================================[0m
+
+[94mℹ Executando: Carga Normal[0m
+  └─ Usuários: 30
+  └─ Requisições por usuário: 30
+[92m✓ Concluído em 3.52s[0m
+
+[1m[95m======================================================================[0m
+[1m[95m             CENÁRIO 2: Tráfego em Rajada (Burst Traffic)             [0m
+[1m[95m======================================================================[0m
+
+[93m⚠ Este cenário pode causar timeouts![0m
+[94mℹ Executando: Tráfego em Rajada[0m
+  └─ Usuários: 100
+  └─ Requisições por usuário: 30
+[92m✓ Concluído em 3.25s[0m
+
+[1m[95m======================================================================[0m
+[1m[95m         CENÁRIO 3: Escritas Concorrentes no Mesmo Documento          [0m
+[1m[95m======================================================================[0m
+
+[93m⚠ Testando condição de corrida (race condition)![0m
+[94mℹ Executando: Escritas Concorrentes[0m
+  └─ Usuários: 30
+  └─ Requisições por usuário: 30
+[92m✓ Concluído em 1.36s[0m
+
+[1m[95m======================================================================[0m
+[1m[95m               CENÁRIO 4: Criação Massiva de Documentos               [0m
+[1m[95m======================================================================[0m
+
+[93m⚠ Pode sobrecarregar o banco de dados![0m
+[94mℹ Executando: Criação Massiva[0m
+  └─ Usuários: 30
+  └─ Requisições por usuário: 30
+[92m✓ Concluído em 1.03s[0m
+
+[1m[95m======================================================================[0m
+[1m[95m              CENÁRIO 5: Checkpoints Rápidos Sucessivos               [0m
+[1m[95m======================================================================[0m
+
+[93m⚠ Testando operações pesadas em sequência![0m
+[94mℹ Executando: Checkpoints Rápidos[0m
+  └─ Usuários: 5
+  └─ Requisições por usuário: 30
+[92m✓ Concluído em 1.38s[0m
+
+[1m[95m======================================================================[0m
+[1m[95m                    ANÁLISE DETALHADA DOS CENÁRIOS                    [0m
+[1m[95m======================================================================[0m
+
+
+[1mCenário: NORMAL[0m
+  Total de requisições: 900
+  └─ Sucessos: 900 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+[92m✓   Avaliação: EXCELENTE (taxa de sucesso: 100.0%)[0m
+
+[1mCenário: BURST[0m
+  Total de requisições: 3000
+  └─ Sucessos: 3000 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+[92m✓   Avaliação: EXCELENTE (taxa de sucesso: 100.0%)[0m
+
+[1mCenário: CONCURRENT[0m
+  Total de requisições: 900
+  └─ Sucessos: 900 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+[92m✓   Avaliação: EXCELENTE (taxa de sucesso: 100.0%)[0m
+
+[1mCenário: MASSIVE_CREATE[0m
+  Total de requisições: 900
+  └─ Sucessos: 900 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+[92m✓   Avaliação: EXCELENTE (taxa de sucesso: 100.0%)[0m
+
+[1mCenário: CHECKPOINTS[0m
+  Total de requisições: 50
+  └─ Sucessos: 50 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+[92m✓   Avaliação: EXCELENTE (taxa de sucesso: 100.0%)[0m
+
+[1m[95m======================================================================[0m
+[1m[95m                     RESUMO GERAL DA SIMULAÇÃO 2                      [0m
+[1m[95m======================================================================[0m
+
+[1mEstatísticas Globais:[0m
+  Total de requisições: 5750
+  └─ Sucessos: 5750 (100.0%)
+  └─ Erros HTTP: 0 (0.0%)
+  └─ Timeouts: 0 (0.0%)
+  └─ Exceções: 0 (0.0%)
+
+[1mProblemas Identificados:[0m
+[92m✓ Nenhum problema crítico identificado![0m
+
+[1mRecomendações:[0m
+[92m✓ • Sistema se comporta bem em cenários adversos[0m
+  → Monitorar continuamente
+  → Implementar alertas para anomalias
+
+[1m[95m======================================================================[0m
+[1m[95m                        SIMULAÇÃO 2 CONCLUÍDA                         [0m
+[1m[95m======================================================================[0m
+
