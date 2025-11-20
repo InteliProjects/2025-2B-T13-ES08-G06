@@ -528,3 +528,13 @@ docs/_build/
 auto-save-list
 tramp
 .\#*
+
+# ===========================================
+# Evidências de Testes (INCLUIR no repositório)
+# ===========================================
+
+# Incluir evidências de testes não funcionais
+!documentos/testes_nfunc/evidencias/**/*.log
+!documentos/testes_nfunc/evidencias/**/*.csv
+!documentos/testes_nfunc/evidencias/logs/
+!documentos/testes_nfunc/evidencias/logs/*.log
