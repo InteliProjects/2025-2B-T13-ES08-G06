@@ -1846,6 +1846,201 @@ Essa priorização permite validar de forma controlada o desempenho e a robustez
 
 ---
 
+# Implementação dos Mecanismos Arquiteturais em FastAPI
+
+Este documento descreve a implementação simples e funcional dos mecanismos arquiteturais para rastreabilidade, integridade de dados e disponibilidade, utilizando FastAPI em Python. Cada mecanismo é implementado como uma API separada, containerizada com Docker, e orquestrada via Docker Compose. O foco é em simplicidade, compactação e testabilidade via terminal (usando `curl`).
+
+O projeto simula operações CRUD em documentos (armazenados como arquivos `.txt`), com autenticação básica (email/senha cadastrados em SQLite). Cada API roda em uma porta diferente e pode ser testada independentemente.
+
+## Estrutura do Projeto
+
+A estrutura de pastas e arquivos está diretório raiz do projeto (`architecture/`):
+
+```
+architecture/
+├── docker-compose.yml          # Arquivo de orquestração Docker
+├── rastreabilidade/
+│   ├── app.py                  # Código da API de Rastreabilidade
+│   └── Dockerfile              # Dockerfile para build da imagem
+├── integridade_dados/
+│   ├── app.py                  # Código da API de Integridade de Dados
+│   └── Dockerfile              # Dockerfile para build da imagem
+└── disponibilidade/
+    ├── app.py                  # Código da API de Disponibilidade
+    └── Dockerfile              # Dockerfile para build da imagem
+```
+
+
+
+## Pré-requisitos
+
+- **Docker e Docker Compose**: Instale o Docker (incluindo Docker Compose) no seu ambiente. Verifique com `docker --version` e `docker compose --version`.
+- **Python**: Não é necessário para rodar (pois usa Docker), mas útil para desenvolvimento local.
+- **Terminal/Shell**: Para executar comandos `docker` e `curl`.
+- **Portas Livres**: Certifique-se de que as portas 8001, 8002 e 8003 estejam livres no host.
+
+## Como Rodar o Projeto
+
+1. **Navegue para a raiz do projeto**:
+   ```
+   cd architecture
+   ```
+
+2. **Build e Inicie os Containers**:
+   ```
+   docker compose up --build
+   ```
+   - Isso constrói as imagens Docker para cada serviço e inicia os containers.
+   - Os serviços estarão disponíveis em:
+     - Rastreabilidade: `http://localhost:8001`
+     - Integridade de Dados: `http://localhost:8002`
+     - Disponibilidade: `http://localhost:8003`
+   - Para parar: Pressione `Ctrl+C` ou execute `docker compose down` em outro terminal.
+
+3. **Volumes e Persistência**:
+   - Os volumes montados permitem que arquivos `.txt`, `db.sqlite` e `logs.txt` sejam persistidos no host (nas pastas correspondentes).
+   - Para depuração, acesse as pastas no host para inspecionar arquivos gerados.
+
+## Testando Cada Mecanismo Arquitetural
+
+Todos os testes são feitos via `curl` no terminal. Certifique-se de que os serviços estejam rodando (via `docker compose up`).
+
+- **Autenticação**: Todos os endpoints (exceto `/register` e `/health` em disponibilidade) requerem `email` e `password` como query params. Use um usuário registrado (ex: `test@example.com` / `pass`).
+- **Fluxo Geral**: Sempre registre um usuário primeiro. Use `testdoc` como nome de documento exemplo e `Conteudo%20inicial` como conteúdo (URL-encoded).
+- **Observações**:
+  - Respostas são em JSON.
+  - Para erros: Verifique o status HTTP (ex: 401 para auth inválida).
+  - Execute em um terminal separado enquanto os containers rodam.
+
+### Testando Rastreabilidade (Porta 8001)
+
+Esta API registra logs de todas as ações CRUD em `logs.txt`. Após operações, visualize os logs para confirmar rastreabilidade.
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8001/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Listar documentos**:
+   ```
+   curl "http://localhost:8001/documents?email=test@example.com&password=pass"
+   ```
+
+3. **Criar um documento**:
+   ```
+   curl -X POST "http://localhost:8001/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+4. **Ler um documento**:
+   ```
+   curl "http://localhost:8001/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+5. **Atualizar um documento**:
+   ```
+   curl -X PUT "http://localhost:8001/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+6. **Deletar um documento**:
+   ```
+   curl -X DELETE "http://localhost:8001/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+7. **Visualizar logs**:
+   ```
+   curl "http://localhost:8001/logs?email=test@example.com&password=pass"
+   ```
+
+**Teste de Rastreabilidade**: Após CRUD, o `/logs` deve mostrar entradas como "User test@example.com performed create on testdoc".
+
+### Testando Integridade de Dados (Porta 8002)
+
+Esta API verifica checksum (SHA-256) em leituras/atualizações para detectar corrupção. Para simular falha: Edite manualmente `testdoc.txt` na pasta `./integridade_dados` e tente ler/atualizar.
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8002/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Listar documentos**:
+   ```
+   curl "http://localhost:8002/documents?email=test@example.com&password=pass"
+   ```
+
+3. **Criar um documento**:
+   ```
+   curl -X POST "http://localhost:8002/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+4. **Ler um documento** (verifica integridade):
+   ```
+   curl "http://localhost:8002/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+5. **Atualizar um documento** (verifica integridade antes):
+   ```
+   curl -X PUT "http://localhost:8002/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+6. **Deletar um documento**:
+   ```
+   curl -X DELETE "http://localhost:8002/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+**Teste de Integridade**: Após criar, edite `testdoc.txt` manualmente (ex: adicione texto). Tente ler: Deve retornar erro 400 ("Integrity check failed").
+
+### Testando Disponibilidade (Porta 8003)
+
+Esta API simula falhas aleatórias (~10%) em autenticação e health check para testar resiliência. Execute comandos múltiplas vezes para observar falhas (HTTP 503).
+
+1. **Registrar um usuário**:
+   ```
+   curl -X POST "http://localhost:8003/register" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"pass"}'
+   ```
+
+2. **Verificar health check**:
+   ```
+   curl "http://localhost:8003/health"
+   ```
+
+3. **Listar documentos** (pode falhar aleatoriamente):
+   ```
+   curl "http://localhost:8003/documents?email=test@example.com&password=pass"
+   ```
+
+4. **Criar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X POST "http://localhost:8003/documents/testdoc?content=Conteudo%20inicial&email=test@example.com&password=pass"
+   ```
+
+5. **Ler um documento** (pode falhar aleatoriamente):
+   ```
+   curl "http://localhost:8003/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+6. **Atualizar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X PUT "http://localhost:8003/documents/testdoc?content=Conteudo%20atualizado&email=test@example.com&password=pass"
+   ```
+
+7. **Deletar um documento** (pode falhar aleatoriamente):
+   ```
+   curl -X DELETE "http://localhost:8003/documents/testdoc?email=test@example.com&password=pass"
+   ```
+
+**Teste de Disponibilidade**: Repita chamadas ao `/health` ou CRUD: Em ~10% dos casos, deve retornar 503 ("Service temporarily unavailable" ou "Unhealthy").
+
+## Depuração e Considerações
+
+- **Logs e Arquivos**: Acesse as pastas no host para ver `logs.txt` (rastreabilidade), `db.sqlite` e `.txt` files.
+- **Segurança**: Esta é uma implementação simples; em produção, use autenticação segura (ex: JWT) e HTTPS.
+- **Extensões**: Para escalar, adicione Redis/Azure equivalents como mencionado na spec original.
+- **Problemas Comuns**: Se portas conflitam, edite `docker-compose.yml`. Para rebuild: `docker compose down && docker compose up --build`.
+
+Este documento é auto-contido para copiar/colar em um arquivo `.md` e integrar ao seu projeto.
+
+---
+
 # 9. Revisão do Modelo de Simulação do Sistema Novo
 
 Esta seção apresenta a revisão do modelo de simulação do **sistema novo**, bem como a **comparação entre o sistema atual (AS-IS) e o sistema novo (TO-BE)** em três perspectivas principais:
