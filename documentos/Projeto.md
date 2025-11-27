@@ -2442,7 +2442,58 @@ _(Descreva como as medições estruturais e comportamentais comprovam o aprimora
 ---
 
 # 13. Tradeoffs Arquiteturais
-_(Analise os ganhos e perdas resultantes das decisões arquiteturais e o impacto sobre os requisitos não funcionais e o negócio.)_
+As decisões arquiteturais trazem ganhos e perdas. A seguir estão mapeados os principais tradeoffs (relação custo/benefício) identificados e as respectivas evidências empíricas.
+
+## 13.1 Mapeamento de Tradeoffs de Arquitetura de Acordo com Requisitos Conflitantes
+
+### A. Análise de Conflitos Custo-Benefício
+- **Disponibilidade vs Latência (cauda)**
+  - Benefício: 100% de sucesso até 200 usuários na carga progressiva, sem timeouts observados.
+  - Custo: aumento de latência sob carga; P95 dentro do SLO (≤300 ms) até ~110 usuários; degradação perceptível acima de 120 usuários (P95 chegando a ~505 ms em 140 usuários e P99 com picos >1 s entre 170–200 usuários).
+- **Throughput sustentado vs Latência de cauda**
+  - Benefício: throughput alto e estável (pico ~1006,39 req/s em 100 usuários), sem erros operacionais.
+  - Custo: crescimento da cauda (P99) em cargas elevadas, afetando uma parcela pequena de requisições.
+- **Resiliência/Observabilidade vs Complexidade e OPEX**
+  - Benefício: táticas de resiliência operacionais (health check, heartbeat, checkpoint, rollback, restoration) com 5/5 funcionando; detecção precoce e recuperação consistente.
+  - Custo: maior complexidade técnica, overhead de monitoramento e custos de operação/infraestrutura.
+- **Segurança (WAF/ABAC/Auditoria) vs Desempenho/UX e Esforço de Governança**
+  - Benefício: redução drástica do risco (defesa em camadas, auditoria imutável com cobertura total).
+  - Custo: pequena sobrecarga de latência, complexidade de políticas e manutenção de trilhas de auditoria.
+- **Escalabilidade horizontal para manter experiência vs Eficiência de recursos**
+  - Benefício: manutenção de SLOs sob picos e concorrência sem erros.
+  - Custo: necessidade de capacidade adicional (autoscaling/cache/CDN) para segurar P95 abaixo da meta em cargas >~120 usuários, aumentando OPEX em picos e ociosidade em vales.
+- **Checkpoints/rollback e integridade vs I/O/armazenamento e tempo de operação**
+  - Benefício: restauração confiável de estado e prevenção de perdas.
+  - Custo: operações adicionais de persistência/validação e espaço em disco.
+
+### B. Destaque dos Impactos nos Negócios
+- **Disponibilidade elevada**: reduz risco operacional e eventuais penalidades de SLA; melhora confiança executiva e NPS interno.
+- **Throughput maior**: atende mais usuários simultaneamente em janelas críticas (fechamento/relatórios), reduzindo filas e atrasos.
+- **Cauda de latência**: pode afetar uma minoria de usuários sob carga elevada; exige plano de capacidade e autoscaling para manter UX consistente.
+- **Segurança e rastreabilidade**: mitigam riscos regulatórios (LGPD), litígios e fraude; aumentam transparência e governança.
+- **Custo total de propriedade (TCO)**: mecanismos de resiliência, cache/CDN, observabilidade e segurança aumentam OPEX, porém com ROI positivo ao evitar downtime, retrabalho e incidentes.
+
+## 13.2 Evidência dos Tradeoffs com Base em Medidas Realizadas
+
+### A. Apresentação de Evidências dos Tradeoffs
+- **Simulação 1 – Táticas de Resiliência**  
+  - Resultado: 5/5 táticas PASSARAM (health check, heartbeat, checkpoint, rollback, restoration).  
+  - Evidência: `documentos/testes_nfunc/evidencias/csv/simulation-1-tactics.csv`.
+- **Simulação 2 – Cenários de Exceção (NORMAL, BURST, CONCURRENT, MASSIVE_CREATE, CHECKPOINTS)**  
+  - Resultado: 5.750 requisições no total, 100% de sucesso, 0 erros/timeouts.  
+  - Evidência: `documentos/testes_nfunc/evidencias/csv/simulation-2-scenarios.csv`.
+- **Simulação 3 – Carga Progressiva (10–200 usuários)**  
+  - Disponibilidade: 100% de sucesso em todos os níveis.  
+  - Throughput: pico ~1006,39 req/s em 100 usuários; mantido ≥~536 req/s até 200 usuários.  
+  - Latência: P95 de ~14 ms (10 usuários) até ~505 ms (140 usuários); P99 com picos >1 s entre 170–200.  
+  - Evidências: `documentos/testes_nfunc/evidencias/csv/simulation-3-progressive-load.csv`, além dos gráficos `simulation-3-availability.png`, `simulation-3-latency.png`, `simulation-3-throughput.png` em `documentos/testes_nfunc/evidencias/graficos/`.
+
+Esses dados demonstram o tradeoff central do sistema novo: prioriza-se disponibilidade absoluta e throughput sob carga, aceitando aumento na cauda de latência quando a utilização se aproxima do limite, o que é mitigável com escalabilidade horizontal e cache/CDN.
+
+### B. Discussão sobre Impactos no Sistema Antigo
+- Documentação preliminar apontava ponto de quebra em 100 usuários (42,9% de sucesso). As medições recentes mostram 100% até 200 usuários, sem quebras, com degradação principalmente na cauda de latência. Ver `documentos/testes_nfunc/evidencias/VALIDACAO.md`.
+- Interpretação: os tradeoffs migraram de indisponibilidade/erros para latência de outliers sob pico. As decisões de resiliência, cache/CDN e preparação para escalabilidade eliminaram falhas sob carga típica, à custa de maior complexidade e custos operacionais.
+- Implicação: para manter experiência premium acima de ~120 usuários, recomenda-se autoscaling agressivo, filas assíncronas e otimizações de hot paths, com planejamento financeiro (OPEX) e governança de capacidade.
 
 ---
 
