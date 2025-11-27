@@ -2500,6 +2500,39 @@ Esses dados demonstram o tradeoff central do sistema novo: prioriza-se disponibi
 # 14. [A construir]
 _(As próximas seções serão adicionadas conforme os artefatos da Sprint 5 forem definidos.)_
 
+# 15. Orçamento do Projeto
+
+Este orçamento estima o preço de venda para a entrega da solução proposta a um cliente real.
+
+- Arquivo detalhado (CSV): `documentos/orcamento_projeto.csv`
+- Moeda: BRL. Impostos estimados.
+
+### Premissas principais
+- Rates por hora: PM (R$ 160), Tech Lead (R$ 180), Backend (R$ 140), DevOps (R$ 170), QA (R$ 110).
+- Escopo incluso: 3 microserviços (disponibilidade, integridade, rastreabilidade), CI/CD, observabilidade, testes/QA, documentação, implantação, treinamento (16h) e suporte do 1º mês (40h totais).
+- OPEX (12 meses): VM, banco gerenciado, monitoring/APM, storage/backups, domínio/SSL (R$ 8.640/ano).
+- Contingência: 10% sobre serviços. Margem: 20% sobre a base. Impostos: 15% sobre base + margem.
+
+### Capacidade e esforço do time (contexto acadêmico)
+- Equipe: 7 membros; dedicação: 2h/dia; 5 sprints; 10 dias úteis/sprint.  
+  Esforço total estimado do time: 7 × 2h × 10d × 5 = **700 horas**.
+- O orçamento de serviços detalhado contempla ~**616 horas** distribuídas por papéis (PM, Tech Lead, Backend, DevOps, QA), com **contingência de 10%** para absorver variações e riscos.  
+- A diferença entre a capacidade total (700h) e as horas previstas (616h) é tratada como folga para: ajustes finos, estabilização pós-implantação e cobertura de riscos não mapeados.  
+- Referência registrada no CSV: linha “Capacidade do time (7 x 2h x 10d x 5 sprints)” (sem impacto financeiro).
+
+### Resumo financeiro
+- Custo de serviços (mão de obra): R$ 94.530,00
+- Contingência (10% serviços): R$ 9.453,00
+- OPEX (12 meses): R$ 8.640,00
+- Subtotal (base): R$ 112.623,00
+- Margem (20% sobre base): R$ 22.524,60
+- Impostos (15% sobre base + margem): R$ 20.272,14
+- Preço de venda total (impostos inclusos): **R$ 155.419,74**
+
+Observações:
+- Valores estimados e ajustáveis conforme escopo, SLAs e regime tributário do fornecedor.
+- Alternativa sem OPEX anual (cliente assume OPEX): preço estimado ≈ R$ 143.513,54.
+
 # Referências
 _conteúdo_
 
