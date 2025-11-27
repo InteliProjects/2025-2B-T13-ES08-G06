@@ -2495,6 +2495,33 @@ Esses dados demonstram o tradeoff central do sistema novo: prioriza-se disponibi
 - Interpretação: os tradeoffs migraram de indisponibilidade/erros para latência de outliers sob pico. As decisões de resiliência, cache/CDN e preparação para escalabilidade eliminaram falhas sob carga típica, à custa de maior complexidade e custos operacionais.
 - Implicação: para manter experiência premium acima de ~120 usuários, recomenda-se autoscaling agressivo, filas assíncronas e otimizações de hot paths, com planejamento financeiro (OPEX) e governança de capacidade.
 
+## 13.3 Conexão com o ATAM (Diagnóstico)
+
+Esta subseção vincula os tradeoffs acima ao diagnóstico realizado via ATAM (ver Seção 5 – “Avaliação dos Mecanismos Utilizados no Sistema Atual (Diagnóstico ATAM)” e 5.3 “Diagnóstico Final”).
+
+### A. Pontos Sensíveis (Sensitivity Points)
+- Thresholds de autoscaling e tamanho de fila (impactam p95/p99 e throughput) – relacionados a “Escalabilidade e Desempenho” (Seção 5.1/5.3). Evidências: Simulação 3 (progressive load).
+- Taxa de cache hit (Redis/CDN) e políticas de expiração – afetam latência e custo de backend. Evidências: Simulação 3 (degradação de cauda em altas cargas).
+- Políticas WAF/ABAC (granularidade) – afetam latência e taxa de falsos negativos/positivos. Evidências: Simulação 2 (cenários adversos).
+- Frequência de health checks e política de circuit breaker – influenciam MTTD/MTTR e estabilidade. Evidências: Simulação 1 (táticas) e comparativos TO-BE (Seção 7.2.4).
+
+### B. Pontos de Tradeoff (Tradeoff Points)
+- Disponibilidade vs Custo: multi-AZ, observabilidade e redundância elevam OPEX, mas reduzem MTTR e riscos (5.1/5.3). Evidências: falha de zona TO-BE (Seção 7.2.4).
+- Segurança/Rastreabilidade vs Desempenho/UX: defesa em camadas e auditoria imutável adicionam overhead, porém mitigam riscos LGPD e fraude (5.1/5.3). Evidências: Simulação 2.
+- Throughput vs Latência de Cauda: maximização de capacidade pode aumentar P99 em picos sem erros (5.1/5.3). Evidências: Simulação 3.
+- Integridade/Versionamento vs I/O/Tempo de operação: validações, checkpoints e rollback aumentam I/O/armazenamento, mas garantem não repúdio e consistência (5.1/5.3). Evidências: Simulação 1 e 2.
+
+### C. Riscos (segundo ATAM) e Mitigações
+- Risco de degradação de cauda em alta concorrência (picos > ~120 usuários) – Mitigação: autoscaling proativo, limites de concorrência, priorização por fila e otimização de hot paths. Evidências: Simulação 3.
+- Risco de falsa sensação de segurança sem telemetria integrada – Mitigação: observabilidade de três pilares (logs/métricas/tracing) e alertas baseados em SLO. Relacionado à lacuna de observabilidade do AS-IS (Seção 5.1/5.2.1).
+- Risco de custo recorrente elevado – Mitigação: tuning de políticas (cache TTL, escalas mín./máx.), right-sizing e janelas de economia (Seção 6.2).
+- Risco de políticas de segurança excessivamente restritivas prejudicarem UX – Mitigação: iteração de políticas ABAC, monitoramento de falsos positivos e feature flags (Seção 6.2/7.2.3).
+
+### D. Não-Riscos (Non-risks) evidenciados
+- Táticas de resiliência (health check, heartbeat, checkpoint, rollback, restoration) funcionais e consistentes – Simulação 1 (100% de sucesso).
+- Robustez operacional sob cenários adversos (burst, concorrência, criação massiva, checkpoints) – Simulação 2 (100% sucesso; 0 timeouts/erros).
+- Eliminação do ponto de quebra reportado previamente – medições reais indicam 100% de sucesso até 200 usuários; foco deslocado para controle da cauda de latência (VALIDACAO.md).
+
 ---
 
 # 14. [A construir]
