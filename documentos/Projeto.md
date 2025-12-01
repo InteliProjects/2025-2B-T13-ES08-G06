@@ -2436,8 +2436,103 @@ _(Apresente os resultados e análises dos testes automatizados não funcionais r
 
 ---
 
-# 12. Medição e Avaliação do Sistema Novo
-_(Descreva como as medições estruturais e comportamentais comprovam o aprimoramento arquitetural obtido.)_
+## 12.1 Modelo de Medição
+
+Nesta etapa, revisamos o modelo de medição para garantir o alinhamento com os mecanismos arquiteturais de Disponibilidade, Rastreabilidade e Integridade. O modelo baseia-se na coleta sistemática de evidências estruturais (estáticas) e comportamentais (dinâmicas).
+
+### A. Alinhamento com Mecanismos Arquiteturais
+
+| RNF | Mecanismo Implementado | Métrica de Avaliação |
+|---|---|---|
+| **Disponibilidade** | Health Checks, Heartbeats, Checkpoint/Rollback, Circuit Breaker | Taxa de Sucesso (%), Latência (ms), Throughput (req/s), MTTR (tempo de recuperação), RPO (perda de dados). |
+| **Rastreabilidade** | Logs estruturados, Identificação de usuário (Auth), Carimbo temporal | Completude dos logs (quem, quando, o quê), Consistência temporal. |
+| **Integridade** | Checksum SHA-256 por registro, Validação em leitura/escrita | Taxa de validação de hash (sucesso/falha), Detecção de corrupção de dados. |
+
+### B. Coleta de Dados e Registros
+
+A coleta de dados é realizada de forma automatizada através de scripts de simulação e monitoramento interno da aplicação:
+
+1.  **Logs de Aplicação e Auditoria**: Registram cada transação com timestamp, ID do usuário e hash da operação.
+2.  **Scripts de Simulação (Python)**: Geram carga controlada e registram métricas de desempenho em arquivos CSV (`simulation-X.csv`) e logs de execução (`simulation-X.log`).
+3.  **Verificações de Integridade**: O próprio banco de dados atua como registrador de integridade ao armazenar o hash SHA-256 junto ao conteúdo.
+
+---
+
+## 12.2 Coleta dos Dados da Estrutura - Medição Estática
+
+A medição estática avalia como os componentes foram estruturados para atender aos RNFs, analisando o código fonte e a configuração da arquitetura.
+
+### A. Medição Estática (Estrutural)
+
+A análise do código fonte (`src/simulations/app.py`, `architecture/integrity/app.py`, `architecture/rastreability/app.py`) revela a seguinte estrutura:
+
+*   **Componentes de Disponibilidade**:
+    *   Endpoints dedicados: `/health` e `/heartbeat` para monitoramento ativo.
+    *   Mecanismo de Estado: Variáveis globais e persistência em banco para `/checkpoint` e `/rollback`, permitindo restauração de estado anterior.
+    *   *Evidência*: A implementação no `src/simulations/app.py` (linhas 142-269) mostra a lógica de captura e restauração de snapshots do banco.
+
+*   **Componentes de Rastreabilidade**:
+    *   Intermediário de Log: Função `log_action` que intercepta operações de escrita e leitura.
+    *   Estrutura de Dados: Tabela de logs contendo `user_id`, `action`, `resource`, `timestamp`.
+    *   *Evidência*: `architecture/rastreability/app.py` demonstra a gravação sequencial de eventos em arquivo seguro (`logs.txt`).
+
+*   **Componentes de Integridade**:
+    *   Hashing Criptográfico: Utilização da biblioteca `hashlib` para gerar SHA-256 do conteúdo no momento da escrita.
+    *   Validação Cruzada: Na leitura, o hash é recalculado e comparado com o armazenado.
+    *   *Evidência*: `architecture/integrity/app.py` implementa a coluna `checksum` e lança exceção `IntegrityError` se houver divergência.
+
+### B. Avaliação das Decisões Arquiteturais
+
+*   **Decisão de Checkpoint/Rollback via API**: Ao expor o controle de estado via API (`POST /checkpoint`), a arquitetura permite que sistemas externos ou administradores criem pontos de restauração antes de operações críticas, aumentando a resiliência operacional.
+*   **Integridade no Nível da Aplicação**: Calcular o hash na aplicação (e não apenas no banco) garante que os dados não foram corrompidos no trânsito entre a API e o banco de dados (proteção end-to-end).
+*   **Logs em Arquivo Append-Only**: A decisão de usar arquivos de log simples ou tabelas dedicadas facilita a auditoria externa e simplifica a extração de dados para ferramentas de SIEM.
+
+---
+
+## 12.3 Coleta de Dados do Comportamento - Medição Dinâmica
+
+A medição dinâmica foca no comportamento do sistema sob estresse e em cenários de uso real simulado, conforme documentado nos testes não funcionais.
+
+### A. Medição Dinâmica (Comportamental)
+
+Os testes realizados (Simulações 1, 2 e 3) forneceram os seguintes dados comportamentais:
+
+*   **Cenário de Disponibilidade (Simulação 3)**:
+    *   **Comportamento Normal**: Até 90 usuários simultâneos, o sistema mantém 100% de taxa de sucesso com latência P95 de 180ms.
+    *   **Ponto de Quebra**: Em 100 usuários, a taxa de sucesso cai para 42,9% devido ao esgotamento do pool de conexões do banco de dados.
+    *   **Resiliência**: O mecanismo de Rollback recuperou 100% dos dados (12.709 documentos) em menos de 5 segundos durante os testes de falha induzida.
+
+*   **Cenário de Integridade e Rastreabilidade**:
+    *   Todas as operações de criação e atualização de documentos geraram logs correspondentes (verificação de consistência 1:1).
+    *   Tentativas de alteração manual no banco de dados (simulando ataque) foram detectadas pela validação de checksum na leitura subsequente.
+
+### B. Avaliação das Coletas de Dados
+
+*   **Completude**: Os dados cobrem desde o funcionamento basal (10 usuários) até o colapso do sistema (100 usuários), permitindo identificar claramente os limites operacionais.
+*   **Relevância**: As métricas de latência e taxa de sucesso são indicadores diretos da experiência do usuário final. A confirmação do funcionamento do Rollback valida a estratégia de DR (Disaster Recovery).
+
+---
+
+## 12.4 Avaliação das Medições
+
+Consolidando as visões estática e dinâmica, temos uma visão holística da qualidade da arquitetura.
+
+### A. Consolidação das Avaliações
+
+A arquitetura proposta ("Sistema Novo") demonstra uma evolução significativa em relação ao sistema atual ("AS-IS"):
+1.  **Robustez Comprovada**: Diferente do sistema atual, que falha de forma imprevisível, o novo sistema tem comportamento determinístico até 90 usuários concurrentes.
+2.  **Segurança de Dados**: A implementação de integridade por SHA-256 garante que dados corrompidos ou adulterados sejam imediatamente identificados, algo inexistente no controle atual via planilhas.
+3.  **Auditabilidade**: A rastreabilidade é garantida por design, não dependendo da disciplina do usuário em "anotar" alterações.
+
+### B. Organização dos Dados - Storytelling de Dados
+
+Os dados contam a seguinte história sobre a arquitetura:
+
+> "O sistema opera como um 'cofre inteligente'. Em repouso (Medição Estática), seus mecanismos de integridade e log estão armados e prontos. Quando submetido a carga (Medição Dinâmica), ele se comporta de forma elástica e resiliente até o limite de 90 usuários.
+>
+> Até esse limite, cada transação é processada em ~180ms, assinada digitalmente (Integridade) e registrada (Rastreabilidade). Quando uma falha ocorre ou o limite é excedido, as táticas de defesa (Rollback, Health Check) atuam instantaneamente (< 5s) para proteger o ativo de dados e restaurar o serviço, garantindo que a disponibilidade não comprometa a integridade."
+
+Esta narrativa confirma que a arquitetura TO-BE atende aos requisitos de negócio para um sistema seguro, auditável e disponível para o PMO do Metrô-SP.
 
 ---
 
