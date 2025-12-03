@@ -1,22 +1,22 @@
 
 services:
   rastreabilidade:
-    build: ./rastreabilidade
+    build: ./rastreability
     ports:
       - "8001:8001"
     volumes:
-      - ./rastreabilidade:/app
+      - ./rastreability:/app
 
   integridade_dados:
-    build: ./integridade_dados
+    build: ./integrity
     ports:
       - "8002:8002"
     volumes:
-      - ./integridade_dados:/app
+      - ./integrity:/app
 
   disponibilidade:
-    build: ./disponibilidade
+    build: ./disponibility
     ports:
       - "8003:8003"
     volumes:
-      - ./disponibilidade:/app
+      - ./disponibility:/app

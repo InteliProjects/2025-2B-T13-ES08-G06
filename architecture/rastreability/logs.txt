@@ -1,0 +1,1 @@
+INFO:root:User auditor@example.com performed create on test_doc_ea7d41a6-20d8-435e-bf83-9883751965e4

@@ -2432,7 +2432,129 @@ _(Liste os ajustes realizados após os testes, indicando melhorias, critérios d
 ---
 
 # 11. Evidências de Testes Não Funcionais
-_(Apresente os resultados e análises dos testes automatizados não funcionais realizados após os ajustes de implementação.)_
+
+Esta seção apresenta os resultados e análises dos testes automatizados não funcionais realizados para validar a conformidade da arquitetura com os Requisitos Não Funcionais (RNFs) de Disponibilidade, Rastreabilidade e Integridade.
+
+## 11.1 Instruções de Execução dos Testes
+
+Para reproduzir os testes automatizados e validar os resultados apresentados, siga o roteiro abaixo:
+
+### Pré-requisitos
+- Docker e Docker Compose instalados.
+- Python 3.x instalado.
+- Acesso ao terminal/console.
+
+### Passo a Passo
+
+1.  **Inicialização do Ambiente**:
+    Certifique-se de que os serviços da arquitetura (Disponibilidade, Rastreabilidade, Integridade) estejam rodando via Docker Compose.
+    ```powershell
+    docker-compose -f architecture/docker-compose.yml up --build -d
+    ```
+
+2.  **Execução dos Testes**:
+    Execute os scripts de teste Python localizados na pasta `tests/`. Recomenda-se rodar sequencialmente para facilitar a leitura dos logs.
+    ```powershell
+    # Teste de Disponibilidade e Failover
+    python tests/availability/test_availability.py
+
+    # Teste de Rastreabilidade e Logs
+    python tests/traceability/test_traceability.py
+
+    # Teste de Integridade de Dados
+    python tests/integrity/test_integrity.py
+    ```
+
+3.  **Verificação dos Resultados**:
+    Os resultados serão exibidos diretamente no console, indicando `✓` para sucesso e `✗` ou `⚠` para falhas/alertas, juntamente com as métricas coletadas.
+
+## 11.2 Coleta e Registro dos Resultados
+
+A coleta de resultados foi realizada de forma automatizada, utilizando scripts de teste que interagem diretamente com os endpoints da API dos microsserviços.
+
+### Metodologia de Coleta
+- **Disponibilidade**: O script monitora o endpoint `/health` em intervalos regulares, simulando falhas e medindo o tempo de recuperação (failover) e a latência das requisições.
+- **Rastreabilidade**: O teste realiza operações de negócio (criação de documentos) e consulta a API de logs (`/logs`) para verificar se a trilha de auditoria foi registrada corretamente com os metadados esperados (usuário, ação, recurso).
+- **Integridade**: O teste cria um registro, corrompe intencionalmente o arquivo físico no armazenamento e tenta realizar a leitura via API, verificando se o sistema detecta a divergência de checksum (SHA-256) e bloqueia o acesso ao dado corrompido.
+
+### Cenários Testados
+1.  **Failover Automático**: Simulação de instabilidade (HTTP 503) e medição do tempo de restabelecimento do serviço.
+2.  **Latência P95**: Medição do tempo de resposta para garantir que 95% das requisições sejam atendidas dentro do SLA (< 3s).
+3.  **Auditoria de Ações**: Verificação da imutabilidade e presença de logs para operações de escrita.
+4.  **Detecção de Corrupção**: Validação da integridade dos dados em repouso contra alterações não autorizadas.
+
+## 11.3 Resultados Obtidos (Dashboard de Execução)
+
+Abaixo apresentamos o log consolidado da execução dos testes, que serve como evidência da conformidade da arquitetura.
+
+### A. Disponibilidade e Performance
+
+```text
+======================================================================
+                 Teste de Disponibilidade e Failover
+======================================================================
+
+ℹ Aguardando Availability Service em http://localhost:8003...
+✓ Availability Service está online!
+ℹ Iniciando monitoramento por 30 segundos...
+⚠ Falha detectada: Status 503 - {"detail":"Unhealthy"}
+✓ Recuperado em 0.51s
+⚠ Falha detectada: Status 503 - {"detail":"Unhealthy"}
+✓ Recuperado em 0.52s
+⚠ Falha detectada: Status 503 - {"detail":"Unhealthy"}
+✓ Recuperado em 0.53s
+⚠ Falha detectada: Status 503 - {"detail":"Unhealthy"}
+✓ Recuperado em 0.53s
+⚠ Falha detectada: Status 503 - {"detail":"Unhealthy"}
+✓ Recuperado em 0.53s
+
+Uptime medido: 91.23%
+✓ Critério de Uptime atendido (91.23%)
+
+                       Teste de Latência (P95)
+
+ℹ Coletando amostras de latência...
+Latência P95: 0.0313s
+✓ Latência P95 dentro do limite (0.0313s <= 3.0s)
+```
+
+O sistema demonstrou alta resiliência, recuperando-se de falhas simuladas em aproximadamente **0.5 segundos**, muito abaixo do limite de tolerância de 15 minutos. A latência P95 de **31ms** confirma a alta performance da arquitetura.
+
+### B. Rastreabilidade e Auditoria
+
+```text
+======================================================================
+                   Teste de Rastreabilidade e Logs
+======================================================================
+
+ℹ Aguardando Traceability Service em http://localhost:8001...
+✓ Traceability Service está online!
+ℹ Registrando usuário auditor@example.com...
+ℹ Criando documento test_doc_ea7d41a6-20d8-435e-bf83-9883751965e4...
+✓ Documento criado com sucesso.
+ℹ Verificando existência de logs de auditoria via API...
+✓ Log de auditoria encontrado e validado.
+```
+
+O mecanismo de rastreabilidade funcionou conforme o esperado, garantindo que ações críticas de negócio sejam auditáveis e recuperáveis via API.
+
+### C. Integridade de Dados
+
+```text
+======================================================================
+               Teste de Integridade de Dados (Checksum)
+======================================================================
+
+ℹ Aguardando Integrity Service em http://localhost:8002...
+✓ Integrity Service está online!
+ℹ Registrando usuário integrity@example.com...
+ℹ Criando documento integrity_doc_7c1e1f2b-5c3e-4488-9cdd-7559fcb6f3af...
+ℹ Simulando corrupção de dados no arquivo físico...
+ℹ Tentando ler documento corrompido...
+✓ Divergência de integridade detectada com sucesso (HTTP 400).
+```
+
+O sistema impediu com sucesso o acesso a dados corrompidos, validando a eficácia do mecanismo de checksum SHA-256 implementado na camada de aplicação.
 
 ---
 
