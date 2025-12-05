@@ -100,6 +100,60 @@ docs | `docs/<slug>` | `docs/atualiza-projeto-rnfs`
 - Commits diretos em `main` e `develop` são proibidos; configure Proteções de Branch no GitHub para reforçar a regra.
 - Apague branches remotas após o merge para evitar acúmulo de trabalho obsoleto.
 
+## 2.4 Proteções de Branch no GitHub (obrigatórias)
+Configure em Settings → Branches → Branch protection rules:
+
+`main`
+- Exigir Pull Request (sem push direto).
+- Aprovações: mínimo de 2 revisores; descartar aprovações obsoletas após novos commits.
+- Status checks obrigatórios antes do merge: lint, testes, verificação de links e security scan (nomes devem coincidir com os workflows do repositório).
+- Exigir que a branch esteja atualizada com a base antes do merge.
+- Exigir resolução de conversas/comentários pendentes.
+- Exigir commits assinados (se possível).
+- Estratégia de merge permitida: somente Merge commit.
+- Bloquear force push e deleção.
+
+`develop`
+- Exigir Pull Request (sem push direto).
+- Aprovações: pelo menos 1 revisor.
+- Status checks obrigatórios: mesmos de `main`.
+- Exigir resolução de conversas/comentários pendentes.
+- Estratégia de merge permitida: somente Squash merge.
+- Bloquear force push e deleção.
+
+`release/*` e `hotfix/*` (regras por padrão de nome)
+- Exigir Pull Request para merges direcionados a `main`.
+- Aprovações: 2 para `release/*` → `main`; 2 para `hotfix/*` → `main` (pode ser reduzido para 1 em incidentes, mediante anuência do time).
+- Status checks obrigatórios e resolução de conversas.
+
+Configurações adicionais no repositório
+- Habilitar “Automatically delete head branches” após merge.
+- Opcional: habilitar Merge Queue em `main` para filas de merges com checks consistentes.
+
+## 2.5 Estratégias de Merge permitidas (GitHub)
+- `main`: permitir apenas Merge commit.
+- `develop`: permitir apenas Squash merge.
+- Desabilitar Rebase merge no repositório para evitar reescrita indevida de histórico em PRs.
+
+## 2.6 Guia rápido — criação de branches (CLI)
+Criação de feature a partir de `develop`:
+```
+git switch develop
+git pull origin develop
+git switch -c feature/<slug-descritivo>
+git push -u origin feature/<slug-descritivo>
+```
+Abrir PR no GitHub: base = `develop`, compare = `feature/<slug...>`.
+
+Criação de hotfix a partir de `main`:
+```
+git switch main
+git pull origin main
+git switch -c hotfix/<slug-descritivo>
+git push -u origin hotfix/<slug-descritivo>
+```
+Abrir PR no GitHub: base = `main`, compare = `hotfix/<slug...>`. Após merge em `main`, faça back-merge para `develop`.
+
 # 3. Políticas de Commit
 Adote **Conventional Commits** para padronizar o histórico e facilitar automações (changelogs, versionamento semântico).
 
@@ -140,6 +194,8 @@ Inclua referências a PRs e, quando aplicável, ao card do Trello (ex.: `Refs #4
 - É proibido fazer `push` diretamente para `main` ou `develop`; toda contribuição passa por branch dedicada + PR.
 - Garanta que a branch local esteja atualizada com `develop` antes de enviar novos commits.
 - Configure o repositório com Proteção de Branches para bloquear merges sem revisão e status checks aprovados.
+- Habilite no repositório: “Automatically delete head branches” após merge para manter a higiene.
+- Estratégias de merge alinhadas às regras: `main` somente Merge commit; `develop` somente Squash merge (desabilitar rebase no repositório).
 
 ## 4.2 Pull Requests
 - Título seguindo Conventional Commits simplificado (ex.: `docs: atualiza política de rollback`).
