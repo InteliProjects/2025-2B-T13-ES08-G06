@@ -60,6 +60,10 @@ def register(user: User, conn: sqlite3.Connection = Depends(get_db)):
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=400, detail="User already exists")
 
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
 @app.get("/documents", response_model=List[str])
 def list_documents(email: str, password: str, _ = Depends(authenticate)):
     files = [f for f in os.listdir('.') if f.endswith('.txt')]
@@ -98,6 +102,21 @@ def update_document(name: str, content: str, email: str, password: str, _ = Depe
         checksum = hashlib.sha256(content.encode()).hexdigest()
         c.execute("UPDATE documents SET checksum=? WHERE name=?", (checksum, name))
         conn.commit()
+        log_action(email, "update", name)
+        return {"message": "Document updated"}
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+@app.get("/logs")
+def get_logs():
+    """Endpoint auxiliar para testes de rastreabilidade"""
+    try:
+        if os.path.exists('logs.txt'):
+            with open('logs.txt', 'r') as f:
+                return {"logs": f.read().splitlines()}
+        return {"logs": []}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
         log_action(email, "update", name)
         return {"message": "Document updated"}
     except FileNotFoundError:
