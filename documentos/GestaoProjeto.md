@@ -130,6 +130,27 @@ registramos apenas o *link* e o racional das decisões.
   - Documentação de decisões técnicas em `docs/adr/` (Architecture Decision Records)
   - Reviews técnicos semanais para compartilhar aprendizados
 
+**Planning (Sprint Planning):**
+- Frequência: 1x por sprint (início da sprint), 60-90 minutos
+- Pauta fixa: (1) Capacidade do time, (2) Priorização pelo PO, (3) Quebra em cards Trello com DoR/DoD, (4) Riscos e dependências
+- Critérios: DoR definido por card (aceite claro, dependências mapeadas) e estimativa T‑shirt
+- Evidências/Outputs: Sprint backlog no Trello com links previstos para PRs; ata no card “Planning Sprint X”
+- Responsável: PO conduz priorização; SM facilita e garante critérios/tempo
+
+**Review (Sprint Review):**
+- Frequência: 1x por sprint (final da sprint), 45-60 minutos
+- Pauta fixa: (1) Demonstração das entregas com evidências, (2) Métricas principais (commits/PRs, testes, riscos), (3) Feedback dos stakeholders
+- Critérios: Demonstração deve referenciar PRs e evidências armazenadas no repositório (`documentos/*`, `tests/*`)
+- Evidências/Outputs: Resumo com links (PRs, gráficos, logs) no card “Review Sprint X”
+- Responsável: Time técnico apresenta; PO coleta feedback; SM registra evidências
+
+**Retrospectiva (Sprint Retro):**
+- Frequência: 1x por sprint (após a Review), 45-60 minutos
+- Pauta fixa: (1) Continuar/Parar/Começar, (2) Top 3 bloqueios e ações, (3) Acompanhamento de ações da retro anterior
+- Critérios: Ações devem ser verificáveis, com dono e prazo; vínculos a PRs/Trello quando aplicável
+- Evidências/Outputs: Lista de ações no Trello (“Ações de Retro Sprint X”) com responsáveis e prazos
+- Responsável: SM facilita; donos atribuídos por ação
+
 ---
 
 # 2. Avaliação das Sprints
@@ -367,6 +388,39 @@ A Sprint 3 marcou a **passagem da arquitetura conceitual para experimentos técn
 - Os **tradeoffs arquiteturais** foram mapeados com clareza, mostrando decisões conscientes entre disponibilidade, custo, complexidade e performance.
 - O **orçamento do projeto** demonstra viabilidade financeira e transparência de custos para stakeholders.
 - As evidências de testes (PyTest, logs estruturados, análise de cobertura) permitem auditoria completa da qualidade técnica.
+
+### 2.4.6 Análise da Sprint 4 
+
+**Forças (perspectiva individual)**
+- Consolidação técnica dos artefatos com foco em qualidade de testes e documentação rastreável.
+- Colaboração efetiva em revisões de PRs e alinhamento com critérios de DoR/DoD.
+
+**Fraquezas (oportunidades de melhoria)**
+- Conhecimento de testes automatizados concentrado em poucas pessoas.
+- Reprodutibilidade do ambiente ainda exige passos manuais.
+
+**Ações de Melhoria (verificáveis) — responsabilidade: Giacomo**
+
+| Ação | Critério impactado | Evidência esperada | Prazo |
+|---|---|---|---|
+| Documentar guia prático de testes (PyTest/fixtures) e disseminar | Compartilhamento de conhecimento | PR atualizando `GestaoConfiguracao.md` compartilhada | Sprint 5 (semana 1) |
+| Publicar `setup.sh` para ambiente reprodutível e validar em máquina limpa | Reprodutibilidade | Script na raiz + prints/vídeo de execução limpa | Sprint 5 (semana 1) |
+| Ampliar cenários de falha na simulação (timeouts, jitter, retries) | Disponibilidade / Resiliência | CSVs e gráficos atualizados em `documentos/testes_nfunc/evidencias` + PR | Sprint 5 (semana 2) |
+
+**Propostas de melhoria para a Sprint 5**
+- Agendar 2 sessões/semana de pair programming focadas em testes e simulações.
+- Adicionar etapa no CI para executar PyTest e gerar métricas/artefatos automaticamente.
+- Reforçar checklist de revisão com validação explícita de riscos críticos e evidências anexas.
+
+**Riscos identificados e acompanhamento (foco pessoal)**
+- R‑01 (Disponibilidade/Performance): ampliar cobertura de cenários e monitorar p95/p99 nas simulações; atualizar evidências por sprint.
+- R‑03 (Qualidade de dados): validar entradas sintéticas vs limites esperados e registrar inconsistências; propor validações automáticas.
+- R‑04 (Integração): explicitar timeouts e mecanismos de retry/backoff nos diagramas e simulações; verificar logs de integração.
+
+**Alinhamento com o Escritório de Projetos (PMO)**
+- Manter evidências objetivas, rastreáveis e comparáveis entre sprints (mesmos critérios).
+- Garantir DoR/DoD claros por tarefa e PR, com links cruzados Trello ↔ GitHub ↔ docs.
+- Registrar decisões e lições aprendidas para auditoria e apresentação final.
 
 ### Conclusão da Sprint 4
 A Sprint 4 consolidou a maturidade técnica e de processo do time, com entregas de alta qualidade, documentação profissional e alinhamento total com os critérios do PMO. O grupo está preparado para finalizar o projeto na Sprint 5 com implementações em Azure, testes finais de RNFs pendentes e apresentação consolidada de resultados.
