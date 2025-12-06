@@ -53,6 +53,10 @@ def register(user: User, conn: sqlite3.Connection = Depends(get_db)):
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=400, detail="User already exists")
 
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
 @app.get("/documents", response_model=List[str])
 def list_documents(email: str, password: str, _ = Depends(authenticate)):
     files = [f for f in os.listdir('.') if f.endswith('.txt')]
