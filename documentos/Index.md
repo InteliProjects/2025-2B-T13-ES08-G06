@@ -30,7 +30,7 @@ Esta documentação está organizada em diferentes arquivos conforme apresentado
 
 ### Rituais e Políticas Internas (resumo)
 - **Planning**: capacidade, priorização, cards com DoR/DoD, riscos/dependências, ata e sprint backlog no Trello.
-- **Daily**: 3x semana, pauta 1‑2‑3, registro no card “Dailies Sprint X”.
+- **Daily**: 5x semana, pauta 1‑2‑3, registro no card “Dailies Sprint X”.
 - **Review**: demo com links para PRs/evidências, métricas e feedback; resumo no card “Review Sprint X”.
 - **Retrospectiva**: ações verificáveis com dono e prazo; card “Ações de Retro Sprint X”.
 
