@@ -146,6 +146,39 @@ O objetivo é garantir que as entregas sejam frequentes, testáveis e rastreáve
 
 - Sugestão: Utilizar ESLint para análise estática de código JavaScript/TypeScript.
 
+## 4.3 Gestão de Qualidade Contínua
+
+### 4.3.1 Cobertura de Testes
+- **Meta de Cobertura:** Mínimo 80% para código de produção
+- **Ferramentas:** PyTest para backend, Jest para frontend (se aplicável)
+- **Comando de Verificação:**
+  ```bash
+  pytest --cov=architecture --cov=src --cov-report=html
+  ```
+- **Exceções:** Código de infraestrutura (Dockerfiles, docker-compose.yml) e scripts de automação podem ter cobertura menor
+
+### 4.3.2 Revisão de PRs
+- **Checklist de Revisão:**
+  - [ ] Código segue padrões de nomenclatura (camelCase, PascalCase, UPPER_CASE)
+  - [ ] Funções e classes possuem docstrings (JSDoc/Python docstring)
+  - [ ] Testes automatizados incluídos (quando aplicável)
+  - [ ] Documentação atualizada (README, Projeto.md, etc.)
+  - [ ] Sem duplicação de código
+  - [ ] Sem hardcoded credentials ou segredos
+  - [ ] CI/CD verde (lint, testes, security scan)
+
+### 4.3.3 Dailies e Comunicação
+- **Formato de Daily:**
+  - Breve (15-20 min máximo)
+  - Foco em bloqueios e alinhamento
+  - Sem discussões técnicas aprofundadas (agendar separadamente)
+
+- **Canais de Comunicação:**
+  - **Slack/Discord:** Comunicação assíncrona, dúvidas rápidas
+  - **Dailies:** Alinhamento síncrono 3x/semana
+  - **PRs/Issues:** Discussões técnicas documentadas
+  - **Notion/Trello:** Gestão de tarefas e conhecimento
+
 # 5. Ferramentas e Tecnologias
 
 ## 5.1 Ferramentas de Desenvolvimento
