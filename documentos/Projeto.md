@@ -16,10 +16,10 @@ Este projeto desenvolve uma arquitetura de software flexível e sustentável par
 
 ## Integrantes:
 
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/felipezillo/">Felipe Zillo</a>
 - <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Giacomo Zema</a>
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/giacomo-zema-matizonkas-7ab9072b2/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/henrique-botti-6272571a0/">Henrique Botti</a>
 - <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
 - <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
 - <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
