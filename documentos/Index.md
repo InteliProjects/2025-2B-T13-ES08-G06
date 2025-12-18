@@ -1,6 +1,6 @@
 <Table>
   <tr>
-    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Centro Paula Souza" border="0"></td>
+    <td><a href= "https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Centro Paula Souza" border="0" width="200"></td>
     <td>
       <a href= "https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0"></a>
     </td>
@@ -16,17 +16,17 @@ Esta documentação está organizada em diferentes arquivos conforme apresentado
 
 ### Gestão do Projeto
 
-- **GestaoProjeto.md**: Avaliação por sprint, políticas de trabalho (planning, daily, review e retro), acompanhamento de riscos e evidências. Mantém critérios consistentes de avaliação e links cruzados com PRs/Trello.
+- <a href="./GestaoProjeto.md">**GestaoProjeto.md**</a>: Avaliação por sprint, políticas de trabalho (planning, daily, review e retro), acompanhamento de riscos e evidências. Mantém critérios consistentes de avaliação e links cruzados com PRs/Trello.
 
 ### Processo de Desenvolvimento de Software
 
-- **GestaoConfiguracao.md**: Padrões de GitFlow, proteções de branch, CI/CD, convenções de commits/PRs, segredos e governança.
-- **GuiaPadroesDesenvolvimento.md**: Padrões de código, formatação, testes, naming e boas práticas de revisão.
+- <a href="./GestaoConfiguracao.md">**GestaoConfiguracao.md**</a>: Padrões de GitFlow, proteções de branch, CI/CD, convenções de commits/PRs, segredos e governança.
+- <a href="./GuiaPadroesDesenvolvimento.md">**GuiaPadroesDesenvolvimento.md**</a>: Padrões de código, formatação, testes, naming e boas práticas de revisão.
 
 ### Desenvolvimento do Produto
 
-- **Projeto.md**: Documento técnico do produto (visão, RNFs, arquitetura C1–C4, simulações, tradeoffs, métricas e evidências).
-- **Manual-instalacao.md**: Guia de instalação/execução do ambiente e do sistema, pré‑requisitos e troubleshooting.
+- <a href="./Projeto.md">**Projeto.md**</a>: Documento técnico do produto (visão, RNFs, arquitetura C1–C4, simulações, tradeoffs, métricas e evidências).
+- <a href="./arquitetura_final.md">**arquitetura_final.md**</a>: Storytelling de dados da evolução arquitetural. Consolida a jornada desde os drivers de negócio e riscos até a seleção de RNFs, apresentando simulações comparativas (sistema atual vs. novo), táticas aplicadas e as medições finais (estruturais e comportamentais) que validam a nova solução.
 
 ### Rituais e Políticas Internas (resumo)
 - **Planning**: capacidade, priorização, cards com DoR/DoD, riscos/dependências, ata e sprint backlog no Trello.

@@ -16,18 +16,87 @@ Este projeto desenvolve uma arquitetura de software flexível e sustentável par
 
 ## Integrantes:
 
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/felipezillo/">Felipe Zillo</a>
 - <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Giacomo Zema</a>
-- <a href="https://www.linkedin.com/in/fernandobertholdo/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/giacomo-zema-matizonkas-7ab9072b2/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/henrique-botti-6272571a0/">Henrique Botti</a>
 - <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
 - <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
 - <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
 
 
 # Sumário
-Incluir Sumário
 
+- [1. Introdução](#1-introdução)
+  - [1.1 Termos e Abreviações](#11-termos-e-abreviações)
+  - [1.2 Contexto e Motivação](#12-contexto-e-motivação)
+  - [1.3 Objetivo](#13-objetivo)
+- [2. Descrição do Sistema Atual](#2-descrição-do-sistema-atual)
+  - [2.1 Visão Geral e Contexto de Negócio](#21-visão-geral-e-contexto-de-negócio)
+  - [2.2 Riscos e Oportunidades](#22-riscos-e-oportunidades)
+- [3. Visão de Modelo Comportamental (Simulação do Sistema Atual)](#3-visão-de-modelo-comportamental-simulação-do-sistema-atual)
+  - [3.1 Estrutura Estática do Modelo](#31-estrutura-estática-do-modelo)
+  - [3.2 Modelagem Comportamental e Simulação dos RNFs](#32-modelagem-comportamental-e-simulação-dos-rnfs)
+  - [3.3 Consolidação dos Resultados da Simulação](#33-consolidação-dos-resultados-da-simulação)
+- [4. Arquitetura do Sistema Novo – Especificação de Requisitos](#4-arquitetura-do-sistema-novo--especificação-de-requisitos)
+  - [4.1 Requisitos Não Funcionais do Sistema Novo](#41-requisitos-não-funcionais-do-sistema-novo)
+  - [4.2 Justificativas e Melhorias Esperadas](#42-justificativas-e-melhorias-esperadas)
+  - [4.3 Consolidação dos Requisitos e Diretrizes para a Nova Arquitetura](#43-consolidação-dos-requisitos-e-diretrizes-para-a-nova-arquitetura)
+- [5. Avaliação dos Mecanismos Utilizados no Sistema Atual (Diagnóstico ATAM)](#5-avaliação-dos-mecanismos-utilizados-no-sistema-atual-diagnóstico-atam)
+  - [5.1 Revisão do Mapa de RNFs e Vulnerabilidades](#51-revisão-do-mapa-de-rnfs-e-vulnerabilidades)
+  - [5.2 Táticas Arquiteturais e Componentes Adotados](#52-táticas-arquiteturais-e-componentes-adotados)
+  - [5.3 Diagnóstico Final do Sistema Atual (ATAM)](#53-diagnóstico-final-do-sistema-atual-atam)
+- [6. Especificação da Solução Técnica do Sistema Novo](#6-especificação-da-solução-técnica-do-sistema-novo)
+  - [6.1 Revisão do Mapa de RNFs do Sistema Novo](#61-revisão-do-mapa-de-rnfs-do-sistema-novo)
+  - [6.2 Táticas Arquiteturais e Componentes Adotados](#62-táticas-arquiteturais-e-componentes-adotados)
+  - [6.3 Justificativas Arquiteturais e Racional das Decisões](#63-justificativas-arquiteturais-e-racional-das-decisões)
+  - [6.4 Consolidação Técnica da Solução](#64-consolidação-técnica-da-solução)
+- [7. Simulação do Sistema Novo](#7-simulação-do-sistema-novo)
+  - [7.1 Simulação do Sistema Atual (AS-IS)](#71-simulação-do-sistema-atual-as-is)
+  - [7.2 Simulação do Sistema Novo (TO-BE)](#72-simulação-do-sistema-novo-to-be)
+  - [7.3 Comparação Estrutural e Justificativa das Melhorias](#73-comparação-estrutural-e-justificativa-das-melhorias)
+- [8. Implementação dos Mecanismos Arquiteturais](#8-implementação-dos-mecanismos-arquiteturais)
+  - [8.1 Especificação dos Testes Não Funcionais dos Componentes (TDD)](#81-especificação-dos-testes-não-funcionais-dos-componentes-tdd)
+- [9. Revisão do Modelo de Simulação do Sistema Novo](#9-revisão-do-modelo-de-simulação-do-sistema-novo)
+  - [9.1 Visão Geral do Modelo de Simulação](#91-visão-geral-do-modelo-de-simulação)
+  - [9.2 Simulação 1 – Verificação das Melhorias e Táticas de Resiliência](#92-simulação-1--verificação-das-melhorias-e-táticas-de-resiliência)
+  - [9.3 Simulação 2 – Cenários de Exceção](#93-simulação-2--cenários-de-exceção)
+  - [9.4 Simulação 3 – Limites de Utilização e Capacidade do Sistema](#94-simulação-3--limites-de-utilização-e-capacidade-do-sistema)
+  - [9.5 Síntese Comparativa: Sistema Atual x Sistema Novo](#95-síntese-comparativa-sistema-atual-x-sistema-novo)
+  - [9.6 Conclusão da Revisão do Modelo de Simulação](#96-conclusão-da-revisão-do-modelo-de-simulação)
+- [10. Ajustes na Implementação](#10-ajustes-na-implementação)
+  - [10.1 Contexto da Avaliação](#101-contexto-da-avaliação)
+  - [10.2 Ajuste Crítico Implementado](#102-ajuste-crítico-implementado)
+  - [10.3 Ajustes de Otimização Implementados](#103-ajustes-de-otimização-implementados)
+  - [10.4 Ajustes Propostos (Backlog Futuro)](#104-ajustes-propostos-backlog-futuro)
+  - [10.5 Conclusão](#105-conclusão)
+- [11. Evidências de Testes Não Funcionais](#11-evidências-de-testes-não-funcionais)
+  - [11.1 Instruções de Execução dos Testes](#111-instruções-de-execução-dos-testes)
+  - [11.2 Coleta e Registro dos Resultados](#112-coleta-e-registro-dos-resultados)
+  - [11.3 Resultados Obtidos (Dashboard de Execução)](#113-resultados-obtidos-dashboard-de-execução)
+- [12. Modelo de Medição](#12-modelo-de-medição)
+  - [12.1 Modelo de Medição](#121-modelo-de-medição)
+  - [12.2 Coleta dos Dados da Estrutura - Medição Estática](#122-coleta-dos-dados-da-estrutura--medição-estática)
+  - [12.3 Coleta de Dados do Comportamento - Medição Dinâmica](#123-coleta-de-dados-do-comportamento--medição-dinâmica)
+  - [12.4 Avaliação das Medições](#124-avaliação-das-medições)
+- [13. Tradeoffs Arquiteturais](#13-tradeoffs-arquiteturais)
+  - [13.1 Mapeamento de Tradeoffs de Arquitetura de Acordo com Requisitos Conflitantes](#131-mapeamento-de-tradeoffs-de-arquitetura-de-acordo-com-requisitos-conflitantes)
+  - [13.2 Evidência dos Tradeoffs com Base em Medidas Realizadas](#132-evidência-dos-tradeoffs-com-base-em-medidas-realizadas)
+  - [13.3 Conexão com o ATAM (Diagnóstico)](#133-conexão-com-o-atam-diagnóstico)
+- [14. Aperfeiçoamentos Futuros](#14-aperfeiçoamentos-futuros)
+  - [14.1 Implementação de Disponibilidade](#141-implementação-de-disponibilidade)
+  - [14.2 Implementação de Rastreabilidade](#142-implementação-de-rastreabilidade)
+  - [14.3 Implementação de Integridade](#143-implementação-de-integridade)
+  - [14.4 Otimizações de Longo Prazo e Melhoria Contínua](#144-otimizações-de-longo-prazo-e-melhoria-contínua)
+- [15. Orçamento do Projeto](#15-orçamento-do-projeto)
+- [16. Tecnologias Utilizadas](#16-tecnologias-utilizadas)
+  - [16.1 Linguagem e Ambiente](#161-linguagem-e-ambiente)
+  - [16.2 Backend e API Simulados](#162-backend-e-api-simulados)
+  - [16.3 Persistência e Segurança](#163-persistência-e-segurança)
+  - [16.4 Simulação e Testes de Carga](#164-simulação-e-testes-de-carga)
+  - [16.5 Análise de Dados e Visualização](#165-análise-de-dados-e-visualização)
+
+  
 # Projeto · Módulo 08 – Arquitetura Digital Segura e Tolerante a Falhas
 
 ---
@@ -2944,8 +3013,49 @@ Esta subseção vincula os tradeoffs acima ao diagnóstico realizado via ATAM (v
 
 ---
 
-# 14. [A construir]
-_(As próximas seções serão adicionadas conforme os artefatos da Sprint 5 forem definidos.)_
+# 14. Aperfeiçoamentos Futuros
+
+Após a validação da arquitetura através das simulações realizadas, os próximos passos concentram-se na implementação técnica definitiva dos mecanismos que garantem os requisitos não funcionais críticos do sistema. O roteiro de desenvolvimento deve priorizar a materialização dos controles de Disponibilidade, Rastreabilidade e Integridade.
+
+## 14.1 Implementação de Disponibilidade
+O foco será transformar as estratégias de resiliência simuladas em configurações ativas na infraestrutura de orquestração e no código dos serviços:
+
+* **Monitoramento Ativo:** Implementação de endpoints de Health Checks e Heartbeats em todos os microsserviços para que o orquestrador (Kubernetes) possa reiniciar automaticamente instâncias travadas.
+
+* **Resiliência de Comunicação:** Codificação do padrão Circuit Breaker nas chamadas entre serviços para evitar falhas em cascata quando um componente estiver indisponível.
+
+* **Recuperação:** Configuração automatizada de Checkpoints no banco de dados e rotinas de Rollback transacional para garantir o retorno a um estado consistente (RPO controlado) em caso de falhas críticas.
+
+## 14.2 Implementação de Rastreabilidade
+A evolução visa garantir que cada ação dentro do sistema seja auditável e atribuível, integrando segurança e observabilidade:
+
+* **Logs Estruturados:** Centralização dos logs em formato JSON padronizado, facilitando a ingestão por ferramentas de monitoramento e busca.
+
+* **Identificação Unívoca:** Integração compulsória do serviço de Autenticação (Auth) nos logs, garantindo que o ID do usuário responsável e o carimbo temporal (timestamp sincronizado) sejam gravados em todas as operações de criação, leitura, atualização ou exclusão.
+
+## 14.3 Implementação de Integridade
+Para assegurar a confiabilidade dos dados do portfólio, serão implementados controles criptográficos diretamente na camada de persistência:
+
+* **Assinatura de Dados:** Implementação da lógica de geração de Checksum SHA-256 para cada registro gravado no banco de dados.
+
+* **Validação Contínua:** Desenvolvimento de interceptadores na camada de acesso a dados que realizem a validação automática do hash nas operações de leitura e escrita, disparando alertas imediatos caso seja detectada qualquer corrupção de dados ou alteração não autorizada.
+
+## 14.4 Otimizações de Longo Prazo e Melhoria Contínua
+Enquanto os passos iniciais garantem a segurança e a estabilidade do sistema, o levantamento de requisitos não funcionais (RNF) apontou necessidades críticas de usabilidade e eficiência que devem ser abordadas em um segundo ciclo de evolução. O objetivo é transformar o sistema de um repositório seguro para uma ferramenta de alta performance e fácil adoção.
+
+### 14.4.1 Evolução da Usabilidade e Descoberta (Search & Discovery)
+Para mitigar o risco de "baixa encontrabilidade" e "buscas literais em PDFs" que geram retrabalho, a solução deve evoluir para além da busca textual simples:
+
+* **Busca Semântica (Vector Search):** Implementação de um banco de dados vetorial (ex: PGVector ou Qdrant) para indexar o conteúdo dos documentos. Isso permitirá que o usuário encontre informações pelo contexto e não apenas por palavras-chave exatas (ex: buscar por "atraso na via permanente" e encontrar documentos que citam "demora na instalação de trilhos").
+
+* **Interface Orientada a Tarefas:** Reformulação do frontend para oferecer dashboards personalizados por perfil, reduzindo o tempo de navegação até o artefato desejado e aumentando a taxa de sucesso na primeira busca.
+
+### 14.4.2 Observabilidade Avançada (Manutenibilidade)
+Para resolver o problema de "logs dispersos sem correlação" e reduzir o MTTR (Tempo Médio de Reparo), a monitorização deve evoluir de logs básicos para uma visão holística:
+
+* **Distributed Tracing (Rastreamento Distribuído):** Implementação do padrão OpenTelemetry para rastrear uma requisição desde o clique do usuário no frontend, passando por todos os microsserviços, até o banco de dados. Isso permitirá identificar exatamente em qual ponto ocorre uma lentidão ou falha.
+
+* **Correlação de Eventos:** Configuração de dashboards unificados (ex: Grafana) que correlacionam métricas de infraestrutura (CPU/Memória) com logs de aplicação e traços de latência, facilitando o diagnóstico rápido de incidentes complexos.
 
 # 15. Orçamento do Projeto
 
@@ -2979,6 +3089,50 @@ Este orçamento estima o preço de venda para a entrega da solução proposta a 
 Observações:
 - Valores estimados e ajustáveis conforme escopo, SLAs e regime tributário do fornecedor.
 - Alternativa sem OPEX anual (cliente assume OPEX): preço estimado ≈ R$ 143.513,54.
+
+---
+
+# 16. Tecnologias Utilizadas
+
+A implementação do protótipo e das simulações de arquitetura foi realizada utilizando um conjunto de tecnologias focadas em agilidade de desenvolvimento, performance assíncrona e capacidade analítica. Abaixo estão detalhadas as ferramentas e bibliotecas empregadas na construção da Prova de Conceito (PoC).
+
+## 16.1 Linguagem e Ambiente
+**Python 3:** Linguagem base escolhida para todo o projeto, permitindo unificar o desenvolvimento da API, os scripts de automação de testes e a geração de gráficos analíticos em um único ecossistema.
+
+## 16.2 Backend e API Simulados
+A camada de serviços (presente em `./architecture`) foi construída com:
+
+* **FastAPI:** Framework web moderno e de alta performance utilizado para criar os endpoints REST. Foi escolhido pela sua rapidez e suporte nativo a operações assíncronas, essenciais para simular a disponibilidade e latência da arquitetura.
+
+* **Pydantic:** Utilizado para validação de dados e definição de schemas (modelos User e Document), garantindo a tipagem forte e a integridade das requisições recebidas pela API.
+
+* **Uvicorn:** Servidor ASGI utilizado para executar a aplicação FastAPI, permitindo o tratamento de múltiplas requisições simultâneas durante os testes de estresse.
+
+## 16.3 Persistência e Segurança
+Para validar os requisitos de Integridade e Rastreabilidade:
+
+* **SQLite3:** Banco de dados relacional leve utilizado para simular a persistência de metadados, usuários e logs de auditoria sem a necessidade de infraestrutura complexa nesta fase de validação.
+
+* **Hashlib (SHA-256):** Biblioteca de criptografia utilizada para implementar a verificação de integridade (checksum). Cada documento salvo ou alterado teve seu hash calculado e validado para garantir a imutabilidade e detectar corrupção de dados.
+
+* **Logging:** Módulo nativo configurado para estruturar os registros de auditoria (quem, quando, o quê), fundamentais para o requisito de rastreabilidade.
+
+## 16.4 Simulação e Testes de Carga
+Para os testes não funcionais (presentes em `./src/simulations`):
+
+* **Requests:** Biblioteca HTTP utilizada para atuar como "cliente", enviando requisições para a API e coletando métricas de códigos de status (HTTP 200, 500, 503).
+
+* **Concurrent.futures (ThreadPoolExecutor):** Utilizado para paralelizar as requisições, simulando múltiplos usuários acessando o sistema simultaneamente. Essencial para os testes de Escalabilidade e Disponibilidade (cenários de pico e carga progressiva).
+
+* **Threading e Time:** Empregados para sincronização de threads e medição precisa de latência (tempo de resposta) e controle de intervalos entre requisições (jitter).
+
+## 16.5 Análise de Dados e Visualização
+Para o processamento das evidências geradas pelas simulações:
+
+* **CSV:** Formato padrão utilizado para exportar os dados brutos dos testes, facilitando a portabilidade e auditoria dos resultados.
+
+* **Matplotlib:** Biblioteca de plotagem utilizada (generate_charts.py) para transformar os logs de teste em gráficos visuais (linhas e barras), permitindo a análise clara do comportamento do sistema (Taxa de Sucesso vs. Carga, Latência p95).
+
 
 # Referências
 _conteúdo_
