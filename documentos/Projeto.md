@@ -2944,8 +2944,49 @@ Esta subseção vincula os tradeoffs acima ao diagnóstico realizado via ATAM (v
 
 ---
 
-# 14. [A construir]
-_(As próximas seções serão adicionadas conforme os artefatos da Sprint 5 forem definidos.)_
+# 14. Aperfeiçoamentos Futuros
+
+Após a validação da arquitetura através das simulações realizadas, os próximos passos concentram-se na implementação técnica definitiva dos mecanismos que garantem os requisitos não funcionais críticos do sistema. O roteiro de desenvolvimento deve priorizar a materialização dos controles de Disponibilidade, Rastreabilidade e Integridade.
+
+## 14.1 Implementação de Disponibilidade
+O foco será transformar as estratégias de resiliência simuladas em configurações ativas na infraestrutura de orquestração e no código dos serviços:
+
+* **Monitoramento Ativo:** Implementação de endpoints de Health Checks e Heartbeats em todos os microsserviços para que o orquestrador (Kubernetes) possa reiniciar automaticamente instâncias travadas.
+
+* **Resiliência de Comunicação:** Codificação do padrão Circuit Breaker nas chamadas entre serviços para evitar falhas em cascata quando um componente estiver indisponível.
+
+* **Recuperação:** Configuração automatizada de Checkpoints no banco de dados e rotinas de Rollback transacional para garantir o retorno a um estado consistente (RPO controlado) em caso de falhas críticas.
+
+## 14.2 Implementação de Rastreabilidade
+A evolução visa garantir que cada ação dentro do sistema seja auditável e atribuível, integrando segurança e observabilidade:
+
+* **Logs Estruturados:** Centralização dos logs em formato JSON padronizado, facilitando a ingestão por ferramentas de monitoramento e busca.
+
+* **Identificação Unívoca:** Integração compulsória do serviço de Autenticação (Auth) nos logs, garantindo que o ID do usuário responsável e o carimbo temporal (timestamp sincronizado) sejam gravados em todas as operações de criação, leitura, atualização ou exclusão.
+
+## 14.3 Implementação de Integridade
+Para assegurar a confiabilidade dos dados do portfólio, serão implementados controles criptográficos diretamente na camada de persistência:
+
+* **Assinatura de Dados:** Implementação da lógica de geração de Checksum SHA-256 para cada registro gravado no banco de dados.
+
+* **Validação Contínua:** Desenvolvimento de interceptadores na camada de acesso a dados que realizem a validação automática do hash nas operações de leitura e escrita, disparando alertas imediatos caso seja detectada qualquer corrupção de dados ou alteração não autorizada.
+
+## 14.4 Otimizações de Longo Prazo e Melhoria Contínua
+Enquanto os passos iniciais garantem a segurança e a estabilidade do sistema, o levantamento de requisitos não funcionais (RNF) apontou necessidades críticas de usabilidade e eficiência que devem ser abordadas em um segundo ciclo de evolução. O objetivo é transformar o sistema de um repositório seguro para uma ferramenta de alta performance e fácil adoção.
+
+### 14.4.1 Evolução da Usabilidade e Descoberta (Search & Discovery)
+Para mitigar o risco de "baixa encontrabilidade" e "buscas literais em PDFs" que geram retrabalho, a solução deve evoluir para além da busca textual simples:
+
+* **Busca Semântica (Vector Search):** Implementação de um banco de dados vetorial (ex: PGVector ou Qdrant) para indexar o conteúdo dos documentos. Isso permitirá que o usuário encontre informações pelo contexto e não apenas por palavras-chave exatas (ex: buscar por "atraso na via permanente" e encontrar documentos que citam "demora na instalação de trilhos").
+
+* **Interface Orientada a Tarefas:** Reformulação do frontend para oferecer dashboards personalizados por perfil, reduzindo o tempo de navegação até o artefato desejado e aumentando a taxa de sucesso na primeira busca.
+
+### 14.4.2 Observabilidade Avançada (Manutenibilidade)
+Para resolver o problema de "logs dispersos sem correlação" e reduzir o MTTR (Tempo Médio de Reparo), a monitorização deve evoluir de logs básicos para uma visão holística:
+
+* **Distributed Tracing (Rastreamento Distribuído):** Implementação do padrão OpenTelemetry para rastrear uma requisição desde o clique do usuário no frontend, passando por todos os microsserviços, até o banco de dados. Isso permitirá identificar exatamente em qual ponto ocorre uma lentidão ou falha.
+
+* **Correlação de Eventos:** Configuração de dashboards unificados (ex: Grafana) que correlacionam métricas de infraestrutura (CPU/Memória) com logs de aplicação e traços de latência, facilitando o diagnóstico rápido de incidentes complexos.
 
 # 15. Orçamento do Projeto
 
