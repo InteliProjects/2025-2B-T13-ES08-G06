@@ -1,6 +1,6 @@
 <Table>
   <tr>
-    <td><a href="https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Metrô SP" border="0" width="120" height="150"></a></td>
+    <td><a href="https://www.metro.sp.gov.br/"><img src="img/logo-metrosp.png" alt="Metrô SP" border="0" width="200"></a></td>
     <td>
       <a href="https://www.inteli.edu.br/"><img src="img/logo-Inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0" width="200" height="80"></a>
     </td>
@@ -12,14 +12,15 @@
 
 ## Nome do Grupo: Estação JCPB (Grupo 6)
 
-## Integrantes
-- [Felipe Zillo](https://www.linkedin.com/in/fernandobertholdo/)
-- [Fernando Bertholdo](https://www.linkedin.com/in/fernandobertholdo/)
-- [Giacomo Zema](https://www.linkedin.com/in/fernandobertholdo/)
-- [Henrique Botti](https://www.linkedin.com/in/fernandobertholdo/)
-- [João Guilherme Salomão](https://www.linkedin.com/in/joao-guilherme-salomao/)
-- [Lucca Henrique Pereira](https://www.linkedin.com/in/lucca-henrique-pereira/)
-- [Vinícius Maciel Flor](https://www.linkedin.com/in/vinicius-maciel-flor/)
+## Integrantes:
+
+- <a href="https://www.linkedin.com/in/felipezillo/">Felipe Zillo</a>
+- <a href="https://www.linkedin.com/in/fernandobertholdo/">Fernando Bertholdo</a>
+- <a href="https://www.linkedin.com/in/giacomo-zema-matizonkas-7ab9072b2/">Giacomo Zema</a>
+- <a href="https://www.linkedin.com/in/henrique-botti-6272571a0/">Henrique Botti</a>
+- <a href="https://www.linkedin.com/in/joao-guilherme-salomao/">João Guilherme Salomão</a>
+- <a href="https://www.linkedin.com/in/lucca-henrique-pereira/">Lucca Henrique Pereira</a>
+- <a href="https://www.linkedin.com/in/vinicius-maciel-flor/">Vinícius Maciel Flor</a>
 
 ---
 
@@ -428,23 +429,68 @@ A Sprint 4 consolidou a maturidade técnica e de processo do time, com entregas 
 ---
 
 ## 2.5 Sprint 5
-> **Nota:** Manter os mesmos critérios e estrutura.
 
 ### 2.5.1 Resumo da Sprint
-- _Foco, entregas e PRs._
+- **Foco:** Finalização do projeto, consolidação da documentação técnica, revisão completa de conformidade e preparação da apresentação final.
+- **Principais entregas (evidências):**
+  - **Revisão e consolidação de documentação**: Atualização do `Projeto.md` com análises finais, refinamento de diagramas e seções técnicas (Seções 12, 13 e 15).
+  - **Documentação de evidências de testes**: Consolidação final das evidências de testes não funcionais em `/documentos/testes_nfunc/` com validação de consistência e rastreabilidade completa.
+  - **Gestão de Projeto Sprint 5**: Preenchimento desta seção (2.5) com análise retrospectiva do módulo completo e lições aprendidas.
+  - **Post-Mortem do Projeto**: Estruturação da Seção 4 de `GestaoProjeto.md` para registro de sucessos, oportunidades de melhoria e lições aprendidas consolidadas.
+  - **Conformidade e ajustes finais**: Revisão de todos os artefatos com foco em aderência aos critérios do Escritório de Projetos e preparação para entrega final.
+  - **Preparação da apresentação**: Estruturação do material de apresentação final com storytelling de dados, evidências técnicas e demonstração de valor.
+
+**Evidências:** Documentação consolidada, análise de gestão de projeto completa, material de apresentação estruturado
 
 ### 2.5.2 Forças e Fraquezas
-- **Forças:** _…_
-- **Fraquezas:** _…_
+
+**Forças**
+- **Documentação técnica abrangente**: Consolidação de todas as seções técnicas do `Projeto.md` com clareza, rastreabilidade e profundidade adequada para auditoria.
+- **Conformidade com critérios do PMO**: Todos os artefatos obrigatórios entregues e documentados com evidências verificáveis e rastreabilidade completa.
+- **Maturidade metodológica**: Uso consistente de Gitflow, dailies estruturadas, PRs com DoR/DoD e políticas de desenvolvimento bem estabelecidas ao longo das 5 sprints.
+- **Visão sistêmica do projeto**: Capacidade do time de conectar requisitos de negócio, arquitetura técnica, simulações e evidências em uma narrativa coesa.
+- **Retrospectiva e aprendizado**: Análise crítica das 5 sprints permitiu identificar padrões de sucesso e áreas de melhoria para projetos futuros.
+
+**Fraquezas**
+- **Tempo limitado para implementações em Azure**: Algumas melhorias propostas (PgBouncer, Circuit Breaker, KEDA) ficaram como roadmap futuro devido a restrições de tempo e ambiente.
+- **Testes manuais em produção**: Validações end-to-end em ambiente Azure ainda não foram automatizadas, dependendo de testes manuais.
+- **Conhecimento técnico concentrado**: Algumas áreas críticas (testes automatizados, infraestrutura Docker) ainda concentradas em subgrupo do time.
+- **Documentação de deploy incompleta**: Guia passo-a-passo de reprodução do ambiente completo ainda necessita refinamento para usuários externos.
+- **Pressão de prazo na fase final**: Ajustes de última hora e revisão de documentação consumiram capacidade significativa nas últimas semanas.
 
 ### 2.5.3 Ações de Melhoria (verificáveis)
-- _Tabela com ações, responsáveis e prazos._
+
+| Ação | Critério impactado | Evidência esperada | Prazo |
+|------|-------------------|-------------------|-------|
+| Institucionalizar template de documentação para projetos futuros | Consistência documental | Template em `.github/DOCS_TEMPLATE.md` + guia de uso | Pós-Sprint 5 |
+| Criar guia completo de reprodução do ambiente | Reprodutibilidade | `Manual-instalacao.md` expandido com troubleshooting detalhado | Pós-Sprint 5 |
+| Sessões de transferência de conhecimento técnico | Compartilhamento de conhecimento | Documentação de sessões + materiais de referência compartilhados | Pós-Sprint 5 |
+| Automatizar validações de conformidade de documentação | Qualidade de documentação | Script CI/CD para validar estrutura de docs e links quebrados | Pós-Sprint 5 |
+| Documentar lições aprendidas para módulos futuros | Gestão de conhecimento | Seção 4.3 de `GestaoProjeto.md` preenchida + apresentação final | Sprint 5 (semana 2) |
 
 ### 2.5.4 Evolução vs Sprint 4
-- _Comparação dos mesmos critérios._
+
+| Aspecto | Sprint 4 | Sprint 5 | Evolução |
+|---------|----------|----------|----------|
+| **Pontualidade** | 100% entregas no prazo | Ajustes finais e revisões concluídos conforme cronograma | ✅ Mantida |
+| **Divisão de tarefas** | Distribuição equilibrada com concentração em testes | Distribuição focada em documentação e revisão final, com colaboração em pares | ✅ Melhorou |
+| **Comunicação** | Dailies com foco em desbloqueio técnico | Dailies com foco em alinhamento final, revisão de pendências e preparação de apresentação | ➡️ Ajustada ao contexto |
+| **Documentação técnica** | Consolidação de artefatos 01-04 | Revisão completa de todo o `Projeto.md` + análise post-mortem em `GestaoProjeto.md` | ✅ Completude |
+| **Gestão de riscos** | Matriz atualizada com evidências de testes | Revisão final de riscos residuais com plano de mitigação para produção | ✅ Consolidação |
+| **Revisões (PRs)** | PRs com DoR/DoD e aprovações duplas | PRs focados em refinamento de documentação com revisões finais rigorosas | ✅ Maturidade mantida |
+| **Integração com PMO** | Alinhamento completo com critérios | Conformidade final validada com todos os critérios do Escritório de Projetos | ✅ Aderência total |
+| **Preparação para entrega** | Artefatos técnicos consolidados | Material de apresentação preparado com storytelling e demonstração de valor | ✅ Finalização |
 
 ### 2.5.5 Alinhamento com PMO
-- _Notas e evidências._
+- A Sprint 5 representou a **finalização e validação completa** de todos os critérios de avaliação definidos pelo Escritório de Projetos e pela banca.
+- Todos os documentos obrigatórios (`Projeto.md`, `GestaoProjeto.md`, `GestaoConfiguracao.md`, `GuiaPadroesDesenvolvimento.md`) foram revisados e consolidados com rastreabilidade total.
+- A estruturação da **análise post-mortem** (Seção 4) preparou o registro de sucessos, oportunidades de melhoria e lições aprendidas ao longo das 5 sprints.
+- As evidências de testes não funcionais foram validadas quanto à consistência, completude e reprodutibilidade, permitindo auditoria completa da qualidade técnica.
+- O **orçamento do projeto** demonstra viabilidade financeira e transparência de custos para stakeholders.
+- A preparação da **apresentação final** integrou storytelling de dados, evidências técnicas e demonstração clara do valor entregue ao Metrô-SP.
+
+### Conclusão da Sprint 5
+A Sprint 5 marcou a **conclusão bem-sucedida do projeto**, com entrega de todos os artefatos obrigatórios, conformidade total com os critérios do PMO e preparação adequada para a apresentação final. O time demonstrou maturidade técnica e metodológica ao longo das 5 sprints, consolidando aprendizados significativos em arquitetura de software, gestão de projetos ágeis e governança de artefatos. O projeto está pronto para entrega e apresentação, com documentação auditável, evidências técnicas sólidas e narrativa de valor clara para o Metrô-SP.
 
 ---
 
