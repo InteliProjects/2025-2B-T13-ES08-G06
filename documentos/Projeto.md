@@ -3021,6 +3021,50 @@ Observações:
 - Valores estimados e ajustáveis conforme escopo, SLAs e regime tributário do fornecedor.
 - Alternativa sem OPEX anual (cliente assume OPEX): preço estimado ≈ R$ 143.513,54.
 
+---
+
+# 16. Tecnologias Utilizadas
+
+A implementação do protótipo e das simulações de arquitetura foi realizada utilizando um conjunto de tecnologias focadas em agilidade de desenvolvimento, performance assíncrona e capacidade analítica. Abaixo estão detalhadas as ferramentas e bibliotecas empregadas na construção da Prova de Conceito (PoC).
+
+## 16.1 Linguagem e Ambiente
+**Python 3:** Linguagem base escolhida para todo o projeto, permitindo unificar o desenvolvimento da API, os scripts de automação de testes e a geração de gráficos analíticos em um único ecossistema.
+
+## 16.2 Backend e API Simulados
+A camada de serviços (presente em `./architecture`) foi construída com:
+
+* **FastAPI:** Framework web moderno e de alta performance utilizado para criar os endpoints REST. Foi escolhido pela sua rapidez e suporte nativo a operações assíncronas, essenciais para simular a disponibilidade e latência da arquitetura.
+
+* **Pydantic:** Utilizado para validação de dados e definição de schemas (modelos User e Document), garantindo a tipagem forte e a integridade das requisições recebidas pela API.
+
+* **Uvicorn:** Servidor ASGI utilizado para executar a aplicação FastAPI, permitindo o tratamento de múltiplas requisições simultâneas durante os testes de estresse.
+
+## 16.3 Persistência e Segurança
+Para validar os requisitos de Integridade e Rastreabilidade:
+
+* **SQLite3:** Banco de dados relacional leve utilizado para simular a persistência de metadados, usuários e logs de auditoria sem a necessidade de infraestrutura complexa nesta fase de validação.
+
+* **Hashlib (SHA-256):** Biblioteca de criptografia utilizada para implementar a verificação de integridade (checksum). Cada documento salvo ou alterado teve seu hash calculado e validado para garantir a imutabilidade e detectar corrupção de dados.
+
+* **Logging:** Módulo nativo configurado para estruturar os registros de auditoria (quem, quando, o quê), fundamentais para o requisito de rastreabilidade.
+
+## 16.4 Simulação e Testes de Carga
+Para os testes não funcionais (presentes em `./src/simulations`):
+
+* **Requests:** Biblioteca HTTP utilizada para atuar como "cliente", enviando requisições para a API e coletando métricas de códigos de status (HTTP 200, 500, 503).
+
+* **Concurrent.futures (ThreadPoolExecutor):** Utilizado para paralelizar as requisições, simulando múltiplos usuários acessando o sistema simultaneamente. Essencial para os testes de Escalabilidade e Disponibilidade (cenários de pico e carga progressiva).
+
+* **Threading e Time:** Empregados para sincronização de threads e medição precisa de latência (tempo de resposta) e controle de intervalos entre requisições (jitter).
+
+## 16.5 Análise de Dados e Visualização
+Para o processamento das evidências geradas pelas simulações:
+
+* **CSV:** Formato padrão utilizado para exportar os dados brutos dos testes, facilitando a portabilidade e auditoria dos resultados.
+
+* **Matplotlib:** Biblioteca de plotagem utilizada (generate_charts.py) para transformar os logs de teste em gráficos visuais (linhas e barras), permitindo a análise clara do comportamento do sistema (Taxa de Sucesso vs. Carga, Latência p95).
+
+
 # Referências
 _conteúdo_
 
